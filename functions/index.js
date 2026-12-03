@@ -46,13 +46,14 @@ function page(title, lines, link) {
   <div style="font-weight:700;letter-spacing:.32em;font-size:15px"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#D4F25A;box-shadow:0 0 0 3px #1F5C42;margin-right:8px"></span>VEIN</div>
   <h2 style="font-size:22px;margin:22px 0 10px">${esc(title)}</h2>${body}
   <p style="margin-top:24px"><a href="${SITE}${link || '/'}" style="display:inline-block;background:#1F5C42;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">前往 VEIN</a></p>
-  <p style="color:#999;font-size:12px;margin-top:34px">這封信由 VEIN 自動寄出，請勿直接回覆。</p></div>`;
+  <p style="color:#999;font-size:12px;margin-top:34px">這封信由 VEIN 自動寄出，請勿直接回覆。<br>不想再收到 Email 通知？<a href="${SITE}/#/me/unsub" style="color:#1F5C42">取消訂閱 / 通知設定</a></p></div>`;
 }
 async function send(uid, title, lines, link) {
+  try { const pf = await db.doc(`data/users/${uid}/prefs`).get(); if (pf.exists && pf.data().mailOff) { logger.info('mail off', { uid }); return; } } catch (e) {}
   const to = await emailOf(uid);
   if (!to) { logger.warn('no email for', uid); return; }
   try {
-    await mailer().sendMail({ from: `VEIN <${SMTP_USER.value()}>`, to, subject: `[VEIN] ${title}`, html: page(title, lines, link), text: [title, ...lines.filter(Boolean), SITE + (link || '/')].join('\n') });
+    await mailer().sendMail({ from: `VEIN <${SMTP_USER.value()}>`, to, subject: `[VEIN] ${title}`, html: page(title, lines, link), text: [title, ...lines.filter(Boolean), SITE + (link || '/'), '', '取消訂閱 Email 通知：' + SITE + '/#/me/unsub'].join('\n'), headers: { 'List-Unsubscribe': `<${SITE}/#/me/unsub>` } });
     logger.info('mail sent', { uid, title });
   } catch (e) { logger.error('mail failed', { uid, title, err: String(e) }); }
 }

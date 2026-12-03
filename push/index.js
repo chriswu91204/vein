@@ -705,6 +705,11 @@ exports.adminPhoneBind = onDocumentWritten({ document: 'phoneBind/{uid}' }, asyn
 // 收不到驗證碼的申請：新申請通知管理員；不通過通知會員
 async function adminUids() { const out = new Set(); try { const a = await db.doc('site/admins').get(); const u = a.exists ? a.data().uids : null; (Array.isArray(u) ? u : Object.keys(u || {})).forEach(x => out.add(x)); } catch (e) {}
   for (const em of OWNER_EMAILS) { try { out.add((await admin.auth().getUserByEmail(em)).uid); } catch (e) {} } return [...out]; }
+exports.delReqNotify = onDocumentWritten({ document: 'delReq/{uid}' }, async ev => {
+  const a = ev.data.after.exists ? ev.data.after.data() : null, b = ev.data.before.exists ? ev.data.before.data() : null; if (!a) return;
+  if (a.status === 'pending' && (!b || b.status !== 'pending')) { const nm = await displayName(ev.params.uid); for (const u of await adminUids()) { try { await push(u, '🗑 刪除帳號申請', nm + ' 申請刪除帳號與資料，請在 30 天內處理', '/#admin/delreq', 'delreq-' + ev.params.uid); } catch (e) {} } return; }
+  if (a.status === 'done' && b && b.status !== 'done') { try { await push(ev.params.uid, '刪除申請已處理', String(a.note || '你的帳號資料已依申請處理完成').slice(0, 60), '/#/', 'delreq-done'); } catch (e) {} }
+});
 exports.phoneReqNotify = onDocumentWritten({ document: 'phoneReq/{uid}' }, async ev => {
   const a = ev.data.after.exists ? ev.data.after.data() : null, b = ev.data.before.exists ? ev.data.before.data() : null; if (!a) return;
   if (a.st === 'wait' && (!b || b.st !== 'wait')) { const nm = await displayName(ev.params.uid); for (const u of await adminUids()) { try { await push(u, '📱 手機審核申請', nm + ' 收不到驗證碼，申請人工審核', '/#admin/phreq', 'phreq-' + ev.params.uid); } catch (e) {} } return; }

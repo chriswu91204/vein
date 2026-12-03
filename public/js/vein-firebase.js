@@ -89,7 +89,8 @@ async function start() {
       const perm = await Notification.requestPermission(); if (perm !== 'granted') { const e = new Error('denied'); e.code = 'denied'; throw e; }
       const M = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js');
       return await M.getToken(M.getMessaging(app), { vapidKey, serviceWorkerRegistration: reg });
-    }
+    },
+    async disable() { try { const M = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js'); await M.deleteToken(M.getMessaging(app)); } catch (e) {} }
   };
 
   /* ---------- db ---------- */

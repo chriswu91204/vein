@@ -9,7 +9,7 @@ const docs = { 'shops/S1': { name: 'SlowLeaf', owner: 'S1' }, 'site/sellers': { 
 let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(c ? '✓' : '✗', m); };
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-  await ctx.addInitScript(d => { window.__SEED = d; }, { me: 'S1', names: { S1: 'SlowLeaf' }, docs });
+  await ctx.addInitScript(d => { window.__SEED = d; new MutationObserver(() => document.querySelectorAll('.gt-ov').forEach(x => x.remove())).observe(document, { childList: true, subtree: true }); }, { me: 'S1', names: { S1: 'SlowLeaf' }, docs });
   await ctx.route('**/*', r => { const u = r.request().url(); if (u.includes('/js/vein-firebase.js')) return r.fulfill({ contentType: 'text/javascript', body: FAKE }); if (u.startsWith('http://localhost:8767')) return r.continue(); return r.abort(); });
   let p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); let dlgs = []; p.on('dialog', d => { dlgs.push(d.message()); d.accept(); });
   const shot = n => p.screenshot({ path: path.join(OUT, n + '.png') }); const W = ms => p.waitForTimeout(ms);

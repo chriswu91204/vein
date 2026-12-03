@@ -4257,6 +4257,37 @@ body.ar-shake .pp,body.ar-shake #pgPlant{animation:arShakeP .6s cubic-bezier(.36
 .xm-ti .st{position:absolute;top:7px;left:50%;margin-left:-5px;font-size:10px;line-height:1;color:#FFD66B;text-shadow:0 0 6px #FFD66B;animation:xmTw 1.6s ease-in-out infinite}
 .xm-ti .swp{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-15px 0 0 -17px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);animation:xmRot 2.8s linear infinite}
 @keyframes xmRot{to{transform:rotate(360deg)}}
+/* ===== 法律與隱私、無障礙 ===== */
+:focus-visible{outline:3px solid #D2FF00;outline-offset:2px;box-shadow:0 0 0 5px #111312}
+[role=button]{cursor:pointer}
+.vck-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:95;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:720px;margin:0 auto;background:#111312;color:#F4F4F1;border:1.5px solid #D2FF00;border-radius:18px;padding:12px 14px;box-shadow:0 18px 40px -16px rgba(0,0,0,.55);animation:vckIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+.vck-bar p{flex:1 1 240px;margin:0;font-size:13px;line-height:1.55}
+.vck-bar a:not(.btn){color:#D2FF00;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.vck-bs{display:flex;gap:8px;margin-left:auto}
+.vck-bar .btn.soft{background:rgba(255,255,255,.14);color:#fff}
+@keyframes vckIn{from{transform:translateY(30px);opacity:0}}
+@media (max-width:860px){.vck-bar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
+.lg-ag{display:flex;gap:10px;align-items:flex-start;background:#111312;color:#F4F4F1;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.55;cursor:pointer}
+.lg-ag input{width:22px;height:22px;flex:none;margin:0;accent-color:#D2FF00}
+.lg-ag a{color:#D2FF00;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.btn.pri:disabled{opacity:.45;cursor:not-allowed}
+.legal-l{display:flex;flex-wrap:wrap;gap:6px 16px;margin:18px 0 6px;font-size:13px}
+.legal-l a{color:var(--fg);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.pv-lks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pv-lk{display:block;background:#111312;color:#D2FF00;font-weight:800;font-size:13.5px;text-decoration:none;border-radius:12px;padding:12px}
+.pv-dz .pf-it{width:100%}.pf-it.danger{background:#FFF0EC}.pf-it.danger b{color:#B42318}
+.pv-pend{display:grid;gap:6px;background:#FFF4D6;border-radius:14px;padding:12px}.pv-pend small{color:#5C4400}
+.pv-ul{margin:0;padding:12px 12px 12px 30px;background:#FFF0EC;border-radius:14px;display:grid;gap:6px;font-size:13.5px;line-height:1.55;color:#5A1D12}
+.pv-ck{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px}.pv-ck input{width:20px;height:20px;accent-color:#B42318}
+.btn.danger.lg{background:#B42318;color:#fff}.btn.danger.lg:disabled{opacity:.4}
+/* 對比度修正 */
+.ctas .link{color:#1F5C42;font-weight:700}
+body .af-code{opacity:1;color:#5E625F}
+.ab-hero h1 em,.sl-ht h1 em{color:#111312;background:#D2FF00;padding:0 .12em;border-radius:.12em}
+.ab-3 em{color:#4A6200}
+.mp-tag.ok{color:#04672F}
+body #playTabs.pt-story .ptb.hot>small{color:#B8430A!important}
+.xm-card .hint{color:#A9ADA6}
 /* ===== 福利組合 ===== */
 .dp{position:relative;border-radius:28px;padding:18px 16px 18px;background:linear-gradient(160deg,#17121F,#08060B 70%);color:#fff;overflow:hidden;isolation:isolate;box-shadow:0 30px 70px -36px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.08);margin:0 0 16px}
 .dp.t-lime{background:linear-gradient(160deg,#1B2A12,#070A05 70%)}.dp.t-sunset{background:linear-gradient(160deg,#3A1A10,#0E0705 70%)}
@@ -6846,7 +6877,8 @@ dialog.nm{position:fixed;inset:0;margin:auto;z-index:1999999000}
       <div><h5>溯源</h5><a href="#/verify">怎麼運作</a><a href="#/verify">查驗編號</a><h5 style="margin-top:14px">教學</h5><a href="#/guide">新手教學中心</a><a href="#/guide/new">植物上架</a><a href="#/guide/trace">溯源查驗</a></div>
       <div><h5>帳號</h5><button type="button" data-me="orders">我的訂單</button><button type="button" data-me="favs">我的收藏</button><button type="button" data-me="raffles">我的抽獎</button><button type="button" data-me="sell">成為賣家</button></div>
     </div>
-    <div class="legal"><span>© VEIN</span><span id="footContact"></span></div>
+    <nav class="legal-l" aria-label="政策"><a href="#/rules/terms">服務條款</a><a href="#/rules/privacy">隱私權政策</a><a href="#/rules/refund">退款政策</a><a href="#/rules/cookie">Cookie</a><a href="#/rules/credits">授權</a></nav>
+    <div class="legal"><span>© VEIN · 個人非營利經營，非公司組織</span><span id="footContact"></span></div>
   </footer>
 </main>
 
@@ -7137,10 +7169,13 @@ renderBlocks();
 
 /* ================= store app ================= */
 (() => {
+const H_NATIVE=new Set(['button','a','input','select','textarea','label','summary','option','dialog','form','video','audio','canvas','details']);
 function h(tag, attrs={}, ...kids){
   const e=document.createElement(tag);
   for (const [k,v] of Object.entries(attrs||{})){ if(v==null||v===false) continue; if(k==='class') e.className=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(k==='text') e.textContent=v; else e.setAttribute(k, v===true?'':v); }
   for (const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); }
+  if (tag==='img'&&!e.hasAttribute('alt')) e.setAttribute('alt','');
+  else if (attrs&&attrs.onclick&&!attrs.onkeydown&&!H_NATIVE.has(tag)&&attrs.tabindex!=='-1'&&!/(^|[\s-])ov(\s|$)|-ov(\s|$)|backdrop|-bg(\s|$)/.test(e.className)){ if(!e.hasAttribute('tabindex')) e.tabIndex=0; if(!e.hasAttribute('role')) e.setAttribute('role','button'); e.addEventListener('keydown',ev=>{ if(ev.target===e&&(ev.key==='Enter'||ev.key===' ')){ ev.preventDefault(); e.click(); } }); }
   return e;
 }
 const svg=id=>{ const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('class','i'); const u=document.createElementNS('http://www.w3.org/2000/svg','use'); u.setAttribute('href','#'+id); s.append(u); return s; };
@@ -8730,7 +8765,7 @@ Object.assign(SFH_COMP,{
       const R=shopList().filter(u=>u!==S.me).map(u=>[u,afAvail().filter(p=>p.shop===u)]).filter(([,L])=>L.length).sort((a,b)=>b[1].length-a[1].length).slice(0,10); if(!R.length) return null;
       return h('section',{class:'af-sec af-lime'}, afHead('推薦店家','','#/store/sellers'),
         h('div',{class:'af-rail'}, ...R.map(([u,L])=>h('div',{class:'af-shop'}, h('a',{class:'af-shh',href:'#/seller/'+u}, avatar(u,40), h('span',{}, h('b',{text:shopName(u)}), h('small',{text:L.length+' 株'}))),
-          h('a',{class:'af-sht',href:'#/seller/'+u}, ...L.slice(0,3).map(p=>h('img',{src:cover(p),alt:'',loading:'lazy'}))), followBtn(u,'ink'))))); } },
+          h('a',{class:'af-sht',href:'#/seller/'+u,'aria-label':'逛 '+shopName(u)+' 的商品'}, ...L.slice(0,3).map(p=>h('img',{src:cover(p),alt:'',loading:'lazy'}))), followBtn(u,'ink'))))); } },
   allfeed:{n:'全部植物',ic:'🛍',g:'hub',d:'整齊兩欄＋排序、快速篩選、篩選面板，滑到底自動載入更多',styles:[],def:()=>({title:'全部植物'}),f:[['text','title','標題']],
     r:(c)=>afFeed(c) }
 });
@@ -9884,8 +9919,9 @@ function openLogin(){
   if (INAPP){ inAppLogin(); return; }
   openDialog('登入', h('div',{class:'form'}, h('h3',{style:'font-size:30px;font-weight:600',text:'登入 VEIN'}),
     h('p',{style:'color:var(--fg2)',text:'瀏覽與查驗不需要登入；收藏、下單、出價、抽獎與提問需要登入。'}),
-    h('div',{class:'row'}, h('button',{class:'btn pri lg',type:'button',onclick:async e=>{ e.currentTarget.disabled=true; try{ await window.__veinAuth.signIn(); }catch(x){ e.currentTarget.disabled=false; toast('登入沒有完成，請再試一次'); } },text:'使用 Google 登入'})),
-    h('p',{class:'hint',text:'登入即表示你同意本站的服務條款與隱私權政策。'})), true);
+    ...(()=>{ const ag=lsGet('vein.agree',null), ck=h('input',{type:'checkbox',id:'lgAgree',checked:!!ag}), bt=h('button',{class:'btn pri lg',type:'button',disabled:!ag,onclick:async e=>{ if(!ck.checked) return; lsSet('vein.agree',{at:Date.now(),v:POL_VER}); e.currentTarget.disabled=true; try{ await window.__veinAuth.signIn(); }catch(x){ e.currentTarget.disabled=false; toast('登入沒有完成，請再試一次'); } },text:'使用 Google 登入'});
+      ck.addEventListener('change',()=>{ bt.disabled=!ck.checked; });
+      return [h('label',{class:'lg-ag',for:'lgAgree'}, ck, h('span',{}, '我已閱讀並同意', h('a',{href:'#/rules/terms',onclick:()=>dlg.close(),text:'服務條款'}), '與', h('a',{href:'#/rules/privacy',onclick:()=>dlg.close(),text:'隱私權政策'}), '，且年滿 18 歲或已取得家長同意。')), h('div',{class:'row'}, bt)]; })()), true);
 }
 function openMe(tab){ if(!S.me){ openLogin(); return; } try{ if(sheet.open) sheet.close(); if(dlg.open) dlg.close(); if(adm.open) adm.close(); }catch(e){} if(tab) S.meTab=tab; go('#/me'+(tab&&tab!=='home'?'/'+tab:'')); }
 /* 「我的」待處理：被超標、得標、中獎、議價成立——每一項都能直接動作 */
@@ -10977,7 +11013,7 @@ function renderCart(){
     const pm=h('select',{}, h('option',{value:'transfer',text:'銀行匯款（賣家確認後提供帳號）'}), h('option',{value:'other',text:'其他（面交、貨到付款，與賣家聯絡）'}));
     const btn=h('button',{class:'btn pri lg',type:'submit',text:'向 '+shopName(shop)+' 送出訂單'});
     const SO=shipOpts(shop); let shSel=SO.length===1?0:-1; const totEl=h('b',{style:'font-size:22px',text:money(total)}), feeEl=h('span',{class:'hint'});
-    const shBox=h('div',{class:'shpick'}); const paintSh=()=>{ shBox.replaceChildren(...SO.map((x,k)=>h('button',{type:'button',class:'shp'+(k===shSel?' on':''),onclick:()=>{ shSel=k; paintSh(); }}, h('i',{text:SHIP_IC[x.k]||'📦'}), h('span',{}, h('b',{text:x.n}), x.n===SHIP_KIND[x.k]?null:h('small',{text:SHIP_KIND[x.k]||''})), h('em',{text:feeTxt(x.fee)})))); const f=shSel>=0?SO[shSel].fee:0; totEl.textContent=money(total+(+f||0)); feeEl.textContent=shSel<0?'':(f==null?'運費由賣家另計':f?'含運費 '+money(f):'免運費'); };
+    const shBox=h('div',{class:'shpick'}); const paintSh=()=>{ shBox.replaceChildren(...SO.map((x,k)=>h('button',{type:'button',class:'shp'+(k===shSel?' on':''),onclick:()=>{ shSel=k; paintSh(); }}, h('i',{text:SHIP_IC[x.k]||'📦'}), h('span',{}, h('b',{text:x.n}), x.n===SHIP_KIND[x.k]?null:h('small',{text:SHIP_KIND[x.k]||''})), h('em',{text:feeTxt(x.fee)})))); const f=shSel>=0?SO[shSel].fee:0; totEl.textContent=money(total+(+f||0)); feeEl.textContent=shSel<0?'':(f==null?'⚠ 未含運費（賣家另計，可先聊聊詢問）':f?'含運費 '+money(f):'免運費'); };
     paintSh();
     return h('form',{class:'cgroup',onsubmit:e=>{ e.preventDefault(); if(shSel<0){ toast('請選擇收貨方式'); shBox.scrollIntoView({block:'center',behavior:'smooth'}); return; } const x=SO[shSel]; placeOrder(shop,ps,note.value.trim(),btn,pm.value,{n:x.n,fee:x.fee??null,k:x.k||'home',at:Date.now(),by:S.me}); }},
       h('div',{class:'row',style:'justify-content:space-between'}, shopChip(shop,true), h('span',{class:'hint',text:ps.reduce((n,p)=>n+cartQty(p.id),0)+(ps.every(isGoods)?' 件':ps.some(isGoods)?' 件':' 株')})),
@@ -11075,7 +11111,7 @@ async function boot(){
     // 小編模式：用自己的帳號登入，但以受邀賣場的身分管理（資料庫規則會依權限把關）
     let act=null; try{ act=sessionStorage.getItem('vein.actAs'); }catch(e){}
     if (act&&act!==S.realMe&&db){ try{ const d=await db.doc(`shops/${act}/staff/${S.realMe}`).get(); if(d.exists){ S.work={shop:act,perms:d.data().perms||{}}; S.me=act; S.admin=false; S.isOwner=false; } else { sessionStorage.removeItem('vein.actAs'); setTimeout(()=>toast('你已經不是這個賣場的小編'),1500); } }catch(e){ try{ sessionStorage.removeItem('vein.actAs'); }catch(x){} } } }
-  S.booted=true; if(user) setTimeout(()=>{ try{ xrListen(); }catch(e){} },1500); renderNav(); try{ workBar(); }catch(e){} setTimeout(()=>{ try{ installNudge(); }catch(e){} },1500); setTimeout(()=>{ try{ verWatch(); }catch(e){} },4000); setTimeout(()=>{ try{ guardBoot(); }catch(e){} },2500);
+  S.booted=true; setTimeout(()=>{ try{ ckBanner(); }catch(e){} },900); if(user) setTimeout(()=>{ try{ xrListen(); }catch(e){} },1500); renderNav(); try{ workBar(); }catch(e){} setTimeout(()=>{ try{ installNudge(); }catch(e){} },1500); setTimeout(()=>{ try{ verWatch(); }catch(e){} },4000); setTimeout(()=>{ try{ guardBoot(); }catch(e){} },2500);
   if (db&&S.admin) db.collection('upreq').onSnapshot(sn=>{ S.upreqN=sn.size; if(adm.open) renderAdmNav(); }, ()=>{});
   if (db&&S.admin) db.collection('phoneReq').onSnapshot(sn=>{ S.phreq=sn.docs.map(d=>({id:d.id,...d.data()})); S.phreqN=S.phreq.filter(x=>x.st==='wait').length; if(adm.open){ renderAdmNav(); if(S.admTab==='phreq') renderAdmin(true); } }, ()=>{});
   if (db&&S.admin) db.collection('abuse').onSnapshot(sn=>{ S.abuseN=sn.docs.filter(d=>d.id!=='_budget').length; if(adm.open) renderAdmNav(); }, ()=>{});
@@ -11118,7 +11154,7 @@ async function boot(){
     db.doc(`data/users/${S.me}/bank`).onSnapshot(d=>{ S.bank=d.exists?d.data():null; },()=>{});
     if(!S.work) chatBoot(db); careBoot(db);
   }
-  if (S.me) db.doc(`data/users/${ME()}/prefs`).onSnapshot(d=>{ if(!d.metadata.fromCache) S.prefsReady=true; if(d.exists&&!d.metadata.hasPendingWrites) S.prefs={favs:[],cart:[],...d.data()}; renderAll(); setTimeout(favLoad,300); }, ()=>{ S.prefsReady=true; }, {meta:true}); if (S.me) setTimeout(()=>{ S.prefsReady=true; },8000);
+  if (S.me) db.doc(`data/users/${ME()}/prefs`).onSnapshot(d=>{ if(!d.metadata.fromCache) S.prefsReady=true; if(d.exists&&!d.metadata.hasPendingWrites) S.prefs={favs:[],cart:[],...d.data()}; if(S.prefsReady&&!d.metadata.fromCache&&!S.prefs.agree){ const ag=lsGet('vein.agree',null); if(ag) prefsUp({agree:ag}).catch(()=>{}); } renderAll(); setTimeout(favLoad,300); }, ()=>{ S.prefsReady=true; }, {meta:true}); if (S.me) setTimeout(()=>{ S.prefsReady=true; },8000);
   setTimeout(()=>{ if(!S.ready){ S.ready=true; renderAll(); } }, 4000);
   if (isAdmHash(location.hash)) route();
 }
@@ -11176,6 +11212,8 @@ function route(){ const POPY=scrPopFor(), POP=POPY!=null; S.navPop=POP; updBack(
     if (S.admTab==='reg'){ const R0=S.rg||(S.rg={q:'',g:'',kind:'',sale:'',tag:'',sort:'code',view:'tier',path:[],open:{}}); if(ed&&ed[0]==='~'){ R0.path=ed.slice(1).split(',').map(decodeURIComponent).filter(Boolean); R0.view='tier'; S.admEdit=null; } else if(!ed) R0.path=[]; } S.batchDone=null; S.newPreset=null; S.admDepth=history.state?.adm||0;
     try{ if(!adm.open){ S.admBaseVi=S.prevHash!=null&&!isAdmHash(S.prevHash)&&NAV.idx()>0?NAV.idx()-1:null; renderAdmin(true); adm.showModal(); } else renderAdmin(true); } finally { S.admFromRoute=false; } if(location.hash!==admHash()) history.replaceState(history.state,'',admHash()); return; }
   if (adm.open){ S.admClosingByRoute=true; try{ adm.close(); }catch(e){} S.admClosingByRoute=false; }
+  { const pa={'#/privacy':'privacy','#/terms':'terms','#/refund':'refund','#/cookies':'cookie','#/cookie':'cookie','#/licenses':'credits'}[hs]; if(pa){ history.replaceState(null,'','#/rules/'+pa); return route(); } }
+  if (hs==='#/me/unsub'){ history.replaceState(null,'','#/me'); setTimeout(()=>{ if(!S.me){ openLogin(); return; } openPrivacy(); },S.booted?50:1500); }
   if (hs==='#/xmas'){ S.playTab='xmas'; S.ptWant='xmas'; history.replaceState(null,'','#/raffle'); return route(); }
   let pg='home', sec=null, arg='';
   const m=hs.match(/^#\/(\w+)(?:\/(.+))?$/);
@@ -14250,6 +14288,7 @@ function renderAdmin(force){ try{ ordAlert(); }catch(e){}
   if (T==='house'&&S.admin) return admHouse(main);
   if (T==='mod'&&S.admin) return admMod(main);
   if (T==='phreq'&&S.admin) return admPhoneReq(main);
+  if (T==='delreq'&&S.admin) return admDelReq(main);
   if (T==='users'&&S.admin) return admUsers(main);
   if (T==='bcast'&&S.admin) return admBcast(main);
   if (T==='chatmon'&&S.admin) return admChatMon(main);
@@ -14281,7 +14320,8 @@ function renderAdmNav(){
     {k:'sell',t:'銷售',ic:'🏷',items:[['list','上架販售'],['plants','商品管理',mine().filter(listed).length],['goods','🛍 周邊商品',goodsMine().filter(p=>p.listed!==false&&!gSoldOut(p)).length],...(S.work?[]:[['gacha','🎰 轉蛋機'+(isVerified(S.me)?'':' 🔒'),(()=>{ try{ return sellerOrders(S.me).filter(o=>{ const sr=ordSo(o)?.src||o.src; return (sr==='gacha'&&(o.status==='paid'||o.status==='apply'))||(sr==='gship'&&['paid','preparing'].includes(o.status)); }).length; }catch(e){ return 0; } })()]]),['auc','競標',liveN],['enc','遭遇戰'+(isVerified(S.work?.shop||S.me)?'':' 🔒'),mine().filter(p=>isEnc(p)&&['soon','live','catch'].includes(encState(p))).length],['groups','群組販售',Object.keys(shopOf(S.me)?.groups||{}).length],['drops','福利組合'+(isVerified(S.work?.shop||S.me)?'':' 🔒'),[...S.drops.values()].filter(d=>d.shop===(S.work?.shop||S.me)&&dropState(d)!=='end').length],['raffle','抽獎',rOpen],...(S.work?[]:[['boost','精選與點數',isVerified(S.me)?(S.pts?.bal??''):'🔒']])]},
     {k:'shop',t:'賣場',ic:'🏠',items:[['shop:basic','賣場設定'],['shop:ship','運送方式'],['shop:design','賣場裝修'+(proOf(S.me)?'':' 🔒')],['mytags','我的立牌'],...(S.work?[]:[['staff','小編管理'+(proOf(S.me)?'':' 🔒'),(S.staffL||[]).length],['expo','🎪 展會管理',(S.expoL||[]).filter(x=>x.on&&(!x.until||x.until>Date.now())).length]])]});
   if (S.work) G.forEach(g=>{ g.items=g.items.filter(it=>tabOK(it[0].split(':')[0])); });
-  if (S.admin&&!PM&&!OM) G.push({k:'admin',t:'平台管理',ic:'🛡',items:[['sellers','賣家審核',apps],['events','市集／拍賣會'],['xmas','🎁 交換禮物',(XM.admL||[]).filter(e=>(e.status||'pending')==='pending').length||''],['canned','罐頭訊息'],['mod','內容管理'],['phreq','📱 手機審核',S.phreqN||0],['users','會員中心',Object.keys(S.bans||{}).length],['tiers','認證會員',S.upreqN||0],['bcast','推播通知'],['chatmon','對話監控'],['tags','立牌 QR／NFC'],['standee','立牌設計'],['site','網站設定'],['sfront','頁面設計'],['spot','競標焦點',spotEvents().length],['pts','精選點數'],['guard','安全與流量',S.abuseN||0],...(S.isOwner?[['media','主頁編輯']]:[]),...(!hasShop()?[['house','開設官方賣場']]:[])]});
+  if (S.admin&&S.delReqN==null&&S.db){ S.delReqN=''; S.db.collection('delReq').where('status','==','pending').get().then(sn=>{ S.delReqN=sn.size||''; if(sn.size&&adm.open) renderAdmin(true); }).catch(()=>{}); }
+  if (S.admin&&!PM&&!OM) G.push({k:'admin',t:'平台管理',ic:'🛡',items:[['sellers','賣家審核',apps],['events','市集／拍賣會'],['xmas','🎁 交換禮物',(XM.admL||[]).filter(e=>(e.status||'pending')==='pending').length||''],['canned','罐頭訊息'],['mod','內容管理'],['phreq','📱 手機審核',S.phreqN||0],['delreq','🗑 刪除申請',S.delReqN||''],['users','會員中心',Object.keys(S.bans||{}).length],['tiers','認證會員',S.upreqN||0],['bcast','推播通知'],['chatmon','對話監控'],['tags','立牌 QR／NFC'],['standee','立牌設計'],['site','網站設定'],['sfront','頁面設計'],['spot','競標焦點',spotEvents().length],['pts','精選點數'],['guard','安全與流量',S.abuseN||0],...(S.isOwner?[['media','主頁編輯']]:[]),...(!hasShop()?[['house','開設官方賣場']]:[])]});
   const curK=it=>{ const [k]=it; const [base,sub]=k.split(':'); return (S.admTab==='lot'||(S.admTab==='new'&&S.newPreset?.list)?'list':S.admTab)===base&&(!sub||(S.shopTab||'basic')===sub); };
   S.navOpen=S.navOpen||{};
   G.forEach(g=>{ if(g.t&&g.items.some(curK)) S.navOpen[g.k]=true; });
@@ -15146,6 +15186,7 @@ function openProfile(){ if(needLogin()) return; const I=S.meInfo||{};
     h('section',{class:'pf-sec'}, h('h4',{text:'基本資料'}), field('顯示名稱',nm), h('label',{class:'field'}, h('span',{text:'會員 ID（別人用它加你好友、轉移植物給你）'}), h('div',{class:'pf-id'}, h('i',{text:'@'}), hid)), h('small',{class:'hint',text:'系統編號：'+S.me})),
     h('section',{class:'pf-sec'}, h('h4',{text:'隱私'}), h('label',{class:'pf-tg'}, h('span',{}, h('b',{text:'競標、購買紀錄隱藏我的名字'}), prev), pv)),
     h('section',{class:'pf-sec'}, h('h4',{text:'驗證與收件'}), item('📱','手機驗證',ver?'已驗證，可以參加限定競標與抽獎':'驗證後才能下單、出價',ver,()=>{ dlg.close(); openVerify(); }), item('📮','收件資料',rv?'已填寫，下單時自動帶入':'下單前要先填',rv,()=>{ dlg.close(); openRecv(); }), (()=>{ const on=lsGet('vein.pushOn',false)&&'Notification' in window&&Notification.permission==='granted'; return item('🔔','手機通知',on?'已開啟：出價、訂單、聊天會通知你':'開啟後才收得到得標、訂單通知',on,()=>{ dlg.close(); enablePush(); }); })(), !isStandalone()?item('📲','加到主畫面','像 App 一樣開啟',false,()=>{ dlg.close(); openInstall(); }):null),
+    h('section',{class:'pf-sec'}, h('h4',{text:'隱私與資料'}), item('🛡','隱私與資料','通知開關、政策、申請刪除資料',true,()=>{ dlg.close(); openPrivacy(); })),
     h('section',{class:'pf-sec'}, h('h4',{text:'好友與名片'}), item('👥','好友',friendsOk().length+' 位好友'+(frInN()?' · '+frInN()+' 個邀請':''),true,()=>{ dlg.close(); openFriends(); }), item('🔳','我的會員 QR','多種模板，掃了就能加你好友',true,()=>{ dlg.close(); openMemberQR(); })),
     err, save);
   openDialog('個人資料設定',box,true); }
@@ -15967,24 +16008,103 @@ function renderSell(){ const box=$('#sellPage'), st=platStats();
     h('section',{class:'sl-sec'}, secHead('HOW IT WORKS','三步驟開店'), h('ol',{class:'sl-st'}, ...steps.map(([t,d],k)=>h('li',{}, h('em',{text:String(k+1)}), h('b',{text:t}), h('p',{text:d}))))),
     h('section',{class:'sl-sec'}, secHead('FOR EVERYONE','不賣也可以用',''), h('div',{class:'sl-ev'}, ...[['🔍','買家','買之前先查編號、看母本與成長紀錄，買到的是有來歷的植株。'],['📒','收藏家','免費登錄自己的收藏，照片自動按時間排好，轉手時一鍵轉移所有權。'],['🏡','溫室與賣家','開店、上架、標籤、聊天、訂單一個地方搞定。']].map(([i,t,d])=>h('div',{}, h('span',{text:i}), h('b',{text:t}), h('p',{text:d})))), h('div',{class:'row',style:'gap:10px;margin-top:16px;flex-wrap:wrap'}, h('button',{class:'btn pri',type:'button',onclick:goRegister,text:'免費幫我的植物建履歷'}))),
     h('section',{class:'sl-sec'}, secHead('FAQ','常見問題'), h('div',{class:'sc-fq'}, ...faq.map(([q,a],i)=>h('details',{open:i<1}, h('summary',{}, h('span',{text:q}), h('i',{text:'+'})), h('p',{text:a}))))),
-    h('section',{class:'sl-end'}, h('h2',{text:'第 '+(st.shops+1)+' 間溫室，可以是你。'}), h('p',{text:'名額有限，創始徽章永久保留。'}), isSeller()?h('button',{class:'btn lime lg',type:'button',onclick:()=>openAdmin(),text:'進入商店管理 →'}):h('button',{class:'btn lime lg',type:'button',onclick:goOpenShop,text:'免費開店 →'}), h('p',{class:'hint',style:'margin-top:14px'}, '開店前想先了解規範？ ', h('a',{href:'#/rules',text:'交易保障與規範'}), '・', h('a',{href:'#/about',text:'關於 VEIN'})))));
+    h('section',{class:'sl-end'}, h('h2',{text:'第 '+(st.shops+1)+' 間溫室，可以是你。'}), h('p',{text:'創始徽章只給前 '+FOUNDER_N+' 間，永久保留。'}), isSeller()?h('button',{class:'btn lime lg',type:'button',onclick:()=>openAdmin(),text:'進入商店管理 →'}):h('button',{class:'btn lime lg',type:'button',onclick:goOpenShop,text:'免費開店 →'}), h('p',{class:'hint',style:'margin-top:14px'}, '開店前想先了解規範？ ', h('a',{href:'#/rules',text:'交易保障與規範'}), '・', h('a',{href:'#/about',text:'關於 VEIN'})))));
 }
 
 /* ---- 關於 VEIN ---- */
 function renderAbout(){ const box=$('#aboutPage'), st=platStats(), sc=storeContact();
   box.replaceChildren(h('div',{class:'ab'},
     h('section',{class:'ab-hero'}, h('span',{class:'tr-k mono'}, h('i'), 'ABOUT VEIN'), h('h1',{}, 'Every leaf, ', h('em',{text:'traced.'})), h('p',{class:'ab-lead',text:'VEIN 是給所有植物玩家的溯源市集。我們相信一株植物的價值，不只在它現在的樣子，也在它從哪裡來、怎麼長大。'})),
-    h('section',{class:'ab-3'}, ...[['01','編號跟著植株走','每一株都有唯一編號，側芽接在母株後面、實生苗連回父母本，一路查得到家族。'],['02','紀錄不能事後改','照片保留原始拍攝時間；登錄後編號與紀錄不能修改，轉手後血統資料會鎖定。'],['03','平台，不是賣家','VEIN 提供工具與規範，商品由各個獨立溫室與玩家販售，交易直接在買賣雙方之間進行。']].map(([n,t,d])=>scReveal(h('div',{}, h('em',{class:'mono',text:n}), h('h3',{text:t}), h('p',{text:d}))))),
+    h('section',{class:'ab-3'}, ...[['01','編號跟著植株走','每一株都有唯一編號，側芽接在母株後面、實生苗連回父母本，一路查得到家族。'],['02','轉手就鎖定','編號一經登錄不會變更；轉手後血統資料會鎖定、植株不能刪除。'],['03','平台，不是賣家','VEIN 提供工具與規範，商品由各個獨立溫室與玩家販售，交易直接在買賣雙方之間進行。']].map(([n,t,d])=>scReveal(h('div',{}, h('em',{class:'mono',text:n}), h('h3',{text:t}), h('p',{text:d}))))),
     h('section',{class:'ab-sec'}, h('h2',{text:'誰在用 VEIN'}), h('p',{text:'買家用它查來歷、比較血統；收藏家用它免費管理自己的植物、轉手時轉移所有權；溫室與賣家用它上架、印標籤、跟買家聊天與成立訂單。VEIN 不限定植物種類，從花燭、蔓綠絨、鹿角蕨到多肉與塊根，只要能編號、能紀錄，都歡迎。'})),
     h('section',{class:'ab-sec'}, h('h2',{text:'我們剛起步'}), h('p',{text:'VEIN 正在招募第一批創始溫室。如果你有一間溫室、一個陽台，或只是一盆很寶貝的植物，都歡迎一起把紀錄留下來。'}), h('div',{class:'row',style:'gap:10px;flex-wrap:wrap'}, h('a',{class:'btn lime',href:'#/sell',text:'開店招募 →'}), h('button',{class:'btn soft',type:'button',onclick:goRegister,text:'免費建立履歷'}), h('a',{class:'btn soft',href:'#/rules',text:'交易保障與規範'}))),
     h('section',{class:'ab-sec'}, h('h2',{text:'聯絡我們'}), h('p',{text:sc?'有任何問題、合作或檢舉，歡迎聯絡平台：'+sc:'有任何問題、合作或檢舉，歡迎透過網站內的聊天或頁尾聯絡方式與平台聯繫。'}))));
 }
 
+/* ---- 法律與隱私：政策頁、本機儲存提示、隱私與資料設定、刪除申請 ---- */
+const POL_VER='2026-12-03';
+function polData(){ const sc=storeContact(), ct=sc?'官方聯絡：'+sc+'，或站內聊天。':'聯絡方式：站內聊天，或頁尾的聯絡方式。';
+  return {
+  terms:{k:'TERMS OF SERVICE',t:'服務條款',lead:'登入或使用 VEIN，即表示你同意以下條款。',secs:[
+    ['👤 營運者資訊',['VEIN 由個人以非營利方式經營，沒有成立公司。','平台不收上架費、成交手續費或會員費，也不經手任何交易款項。',ct]],
+    ['🏪 服務內容',['VEIN 提供植物登錄、溯源查驗、社群與買賣媒合工具。','商品由各個獨立賣家與會員販售，買賣契約存在於買賣雙方之間，VEIN 不是交易當事人。']],
+    ['🔑 帳號',['請用自己的 Google 帳號登入，一人一個帳號，不可轉讓或冒用他人。','未滿 18 歲請取得法定代理人（家長）同意後使用；未滿 13 歲請勿註冊。','帳號下的行為由帳號持有人負責，請妥善保管。']],
+    ['📷 你的內容',['你上傳的照片與文字版權仍屬於你。','你同意 VEIN 為提供服務使用這些內容（顯示、縮圖、分享卡片、溯源紀錄）。','請只上傳自己拍攝或有權使用的素材，侵權內容會被移除。']],
+    ['🚫 禁止行為',['詐騙、假出價、盜圖、冒充他人、公開他人個資。','販售違法或未取得檢疫許可的植物。','干擾網站運作、大量自動化存取或嘗試入侵。']],
+    ['⚖️ 違規處理與變更',['違規時平台可以隱藏內容、限制功能或停權。','條款更新會在網站公告，更新後繼續使用即表示同意。','本條款以中華民國（台灣）法律為準據法。']]]},
+  privacy:{k:'PRIVACY POLICY',t:'隱私權政策',lead:'只收集提供服務需要的資料。不賣資料、不放廣告、不做追蹤分析。',secs:[
+    ['📋 我們收集什麼',['Google 登入：名稱、Email、頭貼與帳號編號（Email 不公開）。','你填的資料：顯示名稱、會員 ID、頭貼、手機號碼（驗證用，不公開）、收件資料。','你建立的內容：植物資料與照片、成長紀錄、文章、留言、聊天、訂單、出價、議價與抽獎紀錄。','裝置資料：推播通知的裝置代碼；登入後的瀏覽紀錄保存 7 天。']],
+    ['🎯 用途',['登入、植物溯源、交易媒合、聊天與通知。','處理檢舉、交易糾紛、詐騙與帳號安全。','法律要求時配合提供。','不用於廣告，也不提供給任何第三方做行銷。']],
+    ['👀 誰看得到',['公開：顯示名稱（交易場合遮成「王*明」）、會員 ID、頭貼、你公開的植物與文章。','只有交易雙方：收件資料、匯款與物流資訊。','平台管理員：為了安全與糾紛處理，可以查看對話與紀錄。']],
+    ['🔌 第三方服務',['Google Firebase：登入、資料庫、檔案儲存、網站主機、雲端函式、推播。資料存放在 Google 雲端。','Google reCAPTCHA：只在手機驗證時載入，用來防機器人。','Google Fonts（字型）、cdnjs（QR Code、匯出檔案用的程式庫）。','分享到 LINE、Threads 等服務時，適用該服務自己的隱私權政策。','沒有使用任何廣告、追蹤或數據分析 SDK。']],
+    ['🗓 保存期限',['帳號存在期間保存你的資料；瀏覽紀錄 7 天後自動刪除。','訂單、出價與所有權轉移紀錄牽涉其他會員與植物履歷，刪除帳號後會去識別化保留（不留你的名字與聯絡資料）。','申請刪除後 30 天內處理完成。']],
+    ['✋ 你的權利',['查看與修改：「我的 → 個人資料設定」。','關閉通知：「隱私與資料」可以關閉手機推播與 Email 通知。','刪除：「隱私與資料 → 申請刪除帳號與資料」。',ct]],
+    ['👶 未成年人',['未滿 18 歲請在家長同意下使用；未滿 13 歲請勿註冊。','發現未經同意的兒童資料，我們接到通知後會刪除。']]]},
+  refund:{k:'REFUND POLICY',t:'退款政策',lead:'VEIN 只負責撮合，非營利、不收費、不經手金流，所以平台沒有收到你的錢，也就沒有平台端的退款。退款由買賣雙方直接處理。',secs:[
+    ['💸 為什麼平台不退款',['VEIN 不收手續費、上架費或會員費。','所有付款都是買家直接付給賣家，平台從頭到尾沒有經手。']],
+    ['🤝 怎麼申請退款',['收到植物有問題，請在收貨當天拍照或錄影（含外箱與開箱過程）。','用訂單聊天聯絡賣家，說明狀況並附上照片。','退款、退貨、補寄或部分退款，由買賣雙方協議；賣家有自己的退換貨規定時，以賣家公告為準。','退款由賣家直接退給買家，請在聊天中留下紀錄。']],
+    ['🌱 活體植物',['植物是活體，運送可能受溫度與時間影響，下單前請先和賣家確認運送方式與到貨保障。','因買家個人因素（改變心意、收件資料錯誤、沒有按時取件）造成的損失，賣家可以不退款。']],
+    ['🛟 平台可以幫什麼',['協商不成時可以聯絡平台，平台會提供訂單、聊天與出價紀錄協助釐清。','查證有詐騙或惡意行為的帳號，平台會下架商品、停權，必要時配合警方調查。','平台不負代償或賠償責任。']],
+    ['🎁 免費活動',['抽獎、交換禮物等免費活動不涉及付款，沒有退款問題。','獎品或禮物的寄送問題請直接聯絡對方，平台可以協助聯繫。']]]},
+  cookie:{k:'COOKIE POLICY',t:'Cookie 與本機儲存',lead:'VEIN 不使用廣告或追蹤 Cookie，只在你的瀏覽器存放網站運作必要的資料。',secs:[
+    ['🍪 存了什麼',['登入狀態（Firebase 登入），讓你不用每次重新登入。','偏好設定：上次看的分頁、篩選條件、通知開關、看過的教學。','購物車與還沒送出的草稿。']],
+    ['🚫 不做的事',['不使用第三方廣告 Cookie。','不做跨網站追蹤。','不使用 Google Analytics 或任何分析工具。']],
+    ['🧹 怎麼清除',['登出會清除登入狀態。','在瀏覽器設定清除「網站資料」可以清除全部本機資料。','清除後網站一樣能用，只是要重新登入，偏好會回到預設。']],
+    ['🔌 第三方',['Google Fonts 與 reCAPTCHA 依 Google 的政策運作；reCAPTCHA 只在手機驗證時載入。']]]},
+  credits:{k:'LICENSES',t:'授權與第三方',lead:'網站使用的字型、程式庫與服務，都在授權範圍內使用。',secs:[
+    ['🔤 字型（SIL Open Font License 1.1）',['Noto Sans TC、Noto Serif TC、霞鶩文楷 TC（LXGW WenKai TC）','Inter、Inter Tight、JetBrains Mono、Anton、Playfair Display','雜誌模板字型：Abril Fatface、Archivo Black、Bodoni Moda、Cinzel、Cormorant Garamond、DM Serif Display、Gloock、Great Vibes、Italiana、Oswald（授權文件在 /fonts/mag/OFL-NOTICE.txt）']],
+    ['🧩 程式庫',['Firebase JavaScript SDK（Apache License 2.0）','qrcode-generator（Kazuhiko Arase，MIT License）','JSZip（MIT License）、SheetJS（Apache License 2.0）']],
+    ['🖼 圖片與內容',['植物照片、文章與頭貼由會員上傳，版權屬於原作者。','網站圖示與介面為 VEIN 自製；表情符號使用你裝置內建的字型。','發現侵權內容請檢舉或聯絡平台，我們會盡快處理。']]]} }; }
+const POL_TABS=[['trade','🔒 交易保障'],['terms','📄 服務條款'],['privacy','🛡 隱私權'],['refund','💸 退款'],['community','🌿 社群公約'],['auction','🔨 拍賣公約'],['disclaimer','⚖️ 免責聲明'],['cookie','🍪 Cookie'],['credits','🔤 授權']];
+// 本機儲存提示：只用必要的，不追蹤；看過一次就不再出現
+function ckBanner(){ if(lsGet('vein.ck',0)||$('.vck-bar')) return;
+  const bar=h('div',{class:'vck-bar',role:'region','aria-label':'Cookie 與隱私說明'},
+    h('p',{}, '🍪 只用網站運作必要的本機儲存，不追蹤、不放廣告。使用 VEIN 即表示同意', h('a',{href:'#/rules/terms',text:'服務條款'}), '與', h('a',{href:'#/rules/privacy',text:'隱私權政策'}), '。'),
+    h('div',{class:'vck-bs'}, h('a',{class:'btn soft sm',href:'#/rules/cookie',text:'了解更多'}), h('button',{class:'btn lime sm',type:'button',text:'知道了',onclick:()=>{ lsSet('vein.ck',Date.now()); bar.remove(); }})));
+  document.body.append(bar); }
+async function pushOff(){ lsSet('vein.pushOn',false); const dk=devKey(), ua=UA.slice(0,160);
+  try{ const base='data/users/'+ME()+'/push/devices', sn=await S.db.collection(base).get(); for(const d of sn.docs){ const x=d.data(); if(x.dev===dk||x.ua===ua) await S.db.doc(base+'/'+d.id).delete().catch(()=>{}); } }catch(e){}
+  try{ await window.__veinPush?.disable?.(); }catch(e){} }
+function openPrivacy(){ if(needLogin()) return; const pOn=()=>lsGet('vein.pushOn',false)&&'Notification' in window&&Notification.permission==='granted';
+  const pu=h('input',{type:'checkbox',class:'sw','aria-label':'手機推播通知',checked:pOn()}), ml=h('input',{type:'checkbox',class:'sw','aria-label':'Email 通知',checked:!S.prefs?.mailOff});
+  const puS=h('small',{}), drawP=()=>{ puS.textContent=pu.checked?'出價、訂單、聊天會通知你':'已關閉'+(isMobile()?'（手機上出價、抽獎需要開啟）':''); }; drawP();
+  pu.addEventListener('change',async()=>{ if(pu.checked){ await enablePush(); pu.checked=pOn(); } else { await pushOff(); toast('已關閉這台裝置的推播'); } drawP(); });
+  ml.addEventListener('change',()=>savePrefs({mailOff:!ml.checked},ml.checked?'已開啟 Email 通知':'已取消訂閱 Email 通知'));
+  const dz=h('div',{class:'pv-dz'}), drawD=async()=>{ let r=null; try{ const d=await S.db.doc('delReq/'+S.me).get(); r=d.exists?d.data():null; }catch(e){}
+    dz.replaceChildren(r&&r.status==='pending'?h('div',{class:'pv-pend'}, h('b',{text:'⏳ 刪除申請處理中'}), h('small',{text:'送出時間 '+fmtDate(tsLocal(r.at))+'，會在 30 天內處理完成並通知你。'}), h('button',{class:'btn soft sm',type:'button',text:'撤回申請',onclick:async e=>{ e.currentTarget.disabled=true; try{ await S.db.doc('delReq/'+S.me).delete(); toast('已撤回刪除申請'); }catch(x){ toast('撤回失敗'); } drawD(); }}))
+      :h('button',{class:'pf-it danger',type:'button',onclick:delReqDlg}, h('i',{text:'🗑'}), h('span',{}, h('b',{text:'申請刪除帳號與資料'}), h('small',{text:'30 天內處理，無法復原'})), h('em',{class:'warn',text:'申請'}))); };
+  drawD();
+  const lk=(k,t)=>h('a',{class:'pv-lk',href:'#/rules/'+k,onclick:()=>dlg.close(),text:t});
+  openDialog('🛡 隱私與資料', h('div',{class:'pf'},
+    h('section',{class:'pf-sec'}, h('h4',{text:'通知'}), h('label',{class:'pf-tg'}, h('span',{}, h('b',{text:'🔔 手機推播'}), puS), pu), h('label',{class:'pf-tg'}, h('span',{}, h('b',{text:'✉️ Email 通知'}), h('small',{text:'訂單與得標通知信，可隨時取消訂閱'})), ml)),
+    h('section',{class:'pf-sec'}, h('h4',{text:'政策'}), h('div',{class:'pv-lks'}, lk('privacy','🛡 隱私權政策'), lk('terms','📄 服務條款'), lk('refund','💸 退款政策'), lk('cookie','🍪 Cookie'))),
+    h('section',{class:'pf-sec'}, h('h4',{text:'我的資料'}), dz)), true); }
+function delReqDlg(){ const why=h('textarea',{rows:3,maxlength:500,placeholder:'原因（選填）'}), ok=h('input',{type:'checkbox'}), err=h('div',{class:'err'});
+  const go2=h('button',{class:'btn danger lg',type:'button',disabled:true,text:'送出刪除申請',onclick:async()=>{ go2.disabled=true; try{ await S.db.doc('delReq/'+S.me).set({uid:S.me,at:Date.now(),why:why.value.trim().slice(0,500),name:nameOf(S.me)||'',status:'pending'}); toast('✓ 已送出，30 天內處理'); dlg.close(); }catch(e){ err.textContent='送出失敗，請稍後再試'; go2.disabled=false; } }});
+  ok.addEventListener('change',()=>{ go2.disabled=!ok.checked; });
+  openDialog('🗑 申請刪除帳號與資料', h('div',{class:'form pv-del'},
+    h('ul',{class:'pv-ul'}, h('li',{text:'會刪除：個人資料、頭貼、手機、收件資料、收藏、聊天、文章與留言、推播裝置。'}), h('li',{text:'會去識別化保留：訂單、出價與植物所有權紀錄（其他會員的交易與植物履歷需要）。'}), h('li',{text:'進行中的訂單請先完成或取消。30 天內處理完成，無法復原。'})),
+    why, h('label',{class:'pv-ck'}, ok, h('span',{text:'我了解刪除後無法復原'})), err, go2), true); }
+function admDelReq(main){ const box=h('div',{class:'phq-l'}, h('p',{class:'hint',text:'載入中…'}));
+  main.append(admTop('刪除帳號申請'), h('p',{class:'hint',text:'會員申請刪除帳號與資料，請在 30 天內處理：到「會員中心」清除個人資料、停用帳號，訂單與所有權紀錄改成去識別化。處理完按「已處理」會通知會員。'}), box);
+  S.db.collection('delReq').get().then(sn=>{ const L=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||(b.at||0)-(a.at||0)); resolveNames(L.map(x=>x.id)); S.delReqN=L.filter(x=>x.status==='pending').length;
+    box.replaceChildren(...(L.length?L.map(x=>{ const note=h('input',{maxlength:60,placeholder:'給會員的說明（選填）'});
+      return h('div',{class:'phq-r'}, h('div',{class:'phq-h'}, avatar(x.id,40), h('span',{}, h('b',{text:x.name||nameOf(x.id)}), h('small',{text:fmtDate(tsLocal(x.at))+' · 期限 '+fmtDay(tsLocal((x.at||0)+30*864e5))})), h('em',{class:'phq-t '+(x.status==='pending'?'w':'o'),text:x.status==='pending'?'⏳ 待處理':'✅ 已處理'})),
+        x.why?h('p',{class:'phq-w',text:'「'+x.why+'」'}):null,
+        x.status==='pending'?h('div',{class:'phq-a'}, note, h('button',{type:'button',class:'btn lime sm',text:'✅ 已處理',onclick:async e=>{ e.currentTarget.disabled=true; try{ await S.db.doc('delReq/'+x.id).update({status:'done',note:note.value.trim(),by:S.me,doneAt:Date.now()}); admLog(x.id,'del','刪除帳號申請已處理'); renderAdmin(true); }catch(er){ toast('失敗'); e.currentTarget.disabled=false; } }})):null,
+        h('button',{type:'button',class:'link',onclick:()=>{ S.admTab='users'; S.userSel=x.id; renderAdmin(true); },text:'看會員資料'})); }):[h('div',{class:'empty'}, h('h3',{text:'沒有刪除申請'}))])); }).catch(()=>box.replaceChildren(h('p',{class:'err',text:'讀取失敗'}))); }
+
 /* ---- 交易保障與規範 ---- */
 function renderRules(){ const box=$('#rulesPage'), T=(location.hash.match(/^#\/rules\/(\w+)/)||[])[1]||'trade';
   const sec=(t,items)=>h('section',{class:'ru-s'}, h('h2',{text:t}), h('ul',{}, ...items.map(x=>h('li',{text:x}))));
-  const tabs=h('nav',{class:'ru-tabs'}, ...[['trade','🔒 交易保障'],['community','🌿 社群公約'],['auction','🔨 拍賣公約'],['disclaimer','⚖️ 免責聲明']].map(([k,l])=>h('a',{href:'#/rules'+(k==='trade'?'':'/'+k),'aria-current':String(T===k),onclick:e=>{ e.preventDefault(); history.replaceState(history.state,'','#/rules'+(k==='trade'?'':'/'+k)); renderRules(); },text:l})));
+  const tabs=h('nav',{class:'ru-tabs'}, ...POL_TABS.map(([k,l])=>h('a',{href:'#/rules'+(k==='trade'?'':'/'+k),'aria-current':String(T===k),onclick:e=>{ e.preventDefault(); history.replaceState(history.state,'','#/rules'+(k==='trade'?'':'/'+k)); renderRules(); },text:l})));
   const foot=()=>h('p',{class:'hint',style:'margin-top:28px',text:'本公約會隨平台發展更新，重大變更會在網站公告。使用 VEIN 即表示同意遵守最新版本。'});
+  requestAnimationFrame(()=>{ try{ tabs.querySelector('[aria-current="true"]')?.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} });
+  const PD=polData()[T]; if(PD){ box.replaceChildren(h('div',{class:'ru'}, tabs,
+    h('section',{class:'ab-hero'}, h('span',{class:'tr-k mono'}, h('i'), PD.k), h('h1',{text:PD.t}), h('p',{class:'ab-lead',text:PD.lead})),
+    h('div',{class:'ru-g'}, ...PD.secs.map(([t,L])=>sec(t,L))),
+    h('p',{class:'hint',style:'margin-top:28px',text:'最後更新：'+POL_VER.replace(/-/g,'.')+'。政策更新會在網站公告。'}),
+    S.me&&(T==='privacy'||T==='cookie')?h('div',{class:'row',style:'gap:10px;flex-wrap:wrap;margin-top:12px'}, h('button',{class:'btn lime',type:'button',onclick:openPrivacy,text:'🛡 隱私與資料設定'})):null)); return; }
   if (T==='community'){ box.replaceChildren(h('div',{class:'ru'}, tabs,
     h('section',{class:'ab-hero'}, h('span',{class:'tr-k mono'}, h('i'), 'COMMUNITY GUIDELINES'), h('h1',{text:'植友社群公約'}), h('p',{class:'ab-lead',text:'植友社群是大家分享植物、交流養護經驗的地方。為了讓每個人都待得舒服，請一起遵守以下約定。'})),
     h('div',{class:'ru-g'},
@@ -16015,12 +16135,12 @@ function renderRules(){ const box=$('#rulesPage'), T=(location.hash.match(/^#\/r
   box.replaceChildren(h('div',{class:'ru'}, tabs,
     h('section',{class:'ab-hero'}, h('span',{class:'tr-k mono'}, h('i'), 'TRUST & RULES'), h('h1',{text:'交易保障與規範'}), h('p',{class:'ab-lead',text:'VEIN 是平台，商品由各個獨立賣家販售。以下是平台提供的保障機制，以及買賣雙方都需要遵守的規範。'})),
     h('div',{class:'ru-g'},
-      sec('🔒 平台提供的保障',['賣家需經平台審核才能公開商品；認證賣家另有標章。','每株植物有唯一編號，照片保留原始拍攝時間，登錄後編號與紀錄不能修改或刪除。','所有權轉移會寫進履歷；轉手後品種與父母本等血統資料會鎖定，避免事後竄改。','匯款帳號、匯款後五碼、物流資訊與聊天內容，只有該筆交易的買賣雙方看得到。','任何人都能用編號查驗一株植物的履歷與目前所有者。']),
+      sec('🔒 平台提供的保障',['賣家需經平台審核才能公開商品；認證賣家另有標章。','每株植物有唯一編號，一經登錄不會變更；照片有原始拍攝時間時會保留。','所有權轉移會寫進履歷；轉手後品種與父母本等血統資料會鎖定、植株不能刪除，避免事後竄改。','匯款帳號、匯款後五碼、物流資訊與聊天內容，只有該筆交易的買賣雙方看得到。','任何人都能用編號查驗一株植物的履歷與目前所有者。']),
       sec('🛒 交易流程',['直購：加入購物車送出訂單 → 賣家確認 → 依賣家提供的方式付款 → 賣家出貨 → 買家確認收貨並評價。','議價：買家出價，賣家同意後自動成立訂單；同一株的其他議價會自動婉拒。','競標：倒數結束時最高出價者得標，賣家會與得標者聯絡付款與出貨。','抽獎：免費參加，到點公開開獎。','VEIN 不經手金流，付款直接在買賣雙方之間進行，請保留匯款與對話紀錄。']),
       sec('✅ 賣家需要遵守',['照片與影片必須是該株植物本身，不可盜用他人照片。','品種、父母本、側芽或實生苗等資訊要如實填寫；不確定時請在備註說明。','不可販售法律禁止或需檢疫許可而未取得的植物。','收款後應在約定時間內出貨，並在聊天或訂單中提供出貨資訊。']),
       sec('🙋 買家需要遵守',['下單或得標後請在約定時間內付款。','出價與議價視為購買意願，請勿惡意出價。','收到植物有問題時，請先拍照並透過聊天與賣家聯絡。']),
       sec('⚖️ 爭議與檢舉',['交易爭議請先與對方溝通，並保留聊天與付款紀錄。','無法解決時可聯絡平台協助；平台可視情況下架商品、隱藏內容或停權帳號。','發現盜圖、假資料或可疑賣家，歡迎向平台檢舉。']),
-      sec('📚 其他公約',['社群發文與留言請看「社群公約」。','競標、遭遇戰、福利組合與抽獎請看「拍賣公約」。','平台責任範圍請看「免責聲明」。'])),
+      sec('📚 其他公約',['社群發文與留言請看「社群公約」。','競標、遭遇戰、福利組合與抽獎請看「拍賣公約」。','平台責任範圍請看「免責聲明」。','退款方式請看「退款政策」；資料處理請看「隱私權政策」。'])),
     h('p',{class:'hint',style:'margin-top:28px',text:'本規範會隨平台發展更新。使用 VEIN 即表示同意遵守最新版本。'}),
     h('div',{class:'row',style:'gap:10px;flex-wrap:wrap;margin-top:12px'}, h('a',{class:'btn soft',href:'#/about',text:'關於 VEIN'}), h('a',{class:'btn lime',href:'#/sell',text:'開店招募'}))));
 }
@@ -16066,7 +16186,7 @@ const BADGES=[
 ];
 const revOf=u=>[...S.sorders.values()].filter(o=>o.shop===u&&OK_ST.includes(o.status)).reduce((a,o)=>a+(+o.total||0),0);
 const SPECIAL_BADGES=[['honest','🛡','誠信賣家','平台確認交易紀錄良好'],['top','👑','年度溫室','VEIN 年度推薦溫室'],['pick','⭐','編輯精選','VEIN 編輯推薦'],['event','🎪','活動夥伴','與 VEIN 合作舉辦活動'],['rescue','🚑','救援達人','熱心協助其他玩家'],
-  ['quality','🌿','品質保證','平台抽查植株狀態優良'],['breedpro','🎓','育種專家','育種成果獲平台肯定'],['mentor','🧑‍🏫','熱心教學','常分享照顧與育種知識'],['photo','📷','攝影大師','植物照片拍得特別好'],['pack','🎁','包裝細心','買家一致稱讚包裝'],
+  ['quality','🌿','品質抽查','平台抽查過植株狀態'],['breedpro','🎓','育種專家','育種成果獲平台肯定'],['mentor','🧑‍🏫','熱心教學','常分享照顧與育種知識'],['photo','📷','攝影大師','植物照片拍得特別好'],['pack','🎁','包裝細心','買家一致稱讚包裝'],
   ['fastship','🚀','出貨神速','下單後很快就出貨'],['rare','💠','稀有品種','擁有少見的品種'],['media','📰','媒體推薦','曾被媒體或社群報導'],['ambassador','🏳️','VEIN 大使','協助推廣 VEIN'],['champion','🥇','比賽冠軍','植物比賽得獎'],['charity','❤️','公益夥伴','參與公益活動'],['comm','🌿','社群夥伴','經常在社群分享知識'],['live','🎬','直播賣家','定期直播介紹植物'],['eco','♻️','環保包裝','使用環保包材'],['local','📍','在地溫室','支持在地生產'],['newbie','🐣','新手友善','對新手特別有耐心']];
 // 會員（買家／收藏家）的平台頒發徽章，跟賣家共用 site/badges
 const MEMBER_SPECIAL=[['vip','💠','VIP 買家','平台認定的重要買家'],['trusted','🤝','誠信買家','付款、取貨都很準時'],['helper','🙋','熱心玩家','常幫忙解答問題'],['og','🐣','元老會員','VEIN 早期就加入的會員'],['reporter','🕵️','回報達人','幫忙回報問題或可疑內容'],['winner','🏆','活動得主','在 VEIN 活動中得獎'],['creator','🎥','內容創作者','分享優質植物內容'],['star','🌟','社群之星','社群裡特別活躍、受歡迎'],['doctor','🩺','植物醫生','常幫大家看病蟲害、救植物'],['guide','🧭','新手導師','耐心帶新手入門'],['shooter','📸','攝影師','植物照片拍得特別好'],['writer','✒️','優質作者','文章內容紮實、有幫助'],['champ','🏆','比賽冠軍','VEIN 活動或比賽冠軍'],['early','🌱','種子會員','VEIN 第一批社群會員'],['collector','🗝','稀有收藏家','擁有少見的品種'],['host','🎪','活動志工','協助舉辦社群活動'],['peace','🕊','和平使者','幫忙化解爭議、維持友善']];

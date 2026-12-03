@@ -497,6 +497,15 @@ service cloud.firestore {
         && request.resource.data.ua is string && request.resource.data.ua.size() <= 200;
       allow read, delete: if isAdmin();
     }
+    // 申請刪除帳號與資料：本人建立／撤回（未處理前），管理員處理
+    match /delReq/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create: if isMe(uid) && request.resource.data.keys().hasOnly(['uid', 'at', 'why', 'name', 'status'])
+        && request.resource.data.uid == uid && request.resource.data.status == 'pending'
+        && request.resource.data.at is number && request.resource.data.get('why', '') is string && request.resource.data.get('why', '').size() <= 500;
+      allow delete: if (isMe(uid) && resource.data.status == 'pending') || isAdmin();
+      allow update: if isAdmin();
+    }
     match /reports/{id} {
       allow create: if signedIn() && request.resource.data.by == request.auth.uid
         && (request.resource.data.get('kind', '') != 'lvchat' || (request.resource.data.keys().hasOnly(['kind', 'eid', 'mid', 'lid', 'why', 'by', 'at', 'text', 'uid']) && !('ctx' in request.resource.data)));
