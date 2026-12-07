@@ -1,0 +1,43 @@
+<style>
+.sg{position:relative;overflow:hidden;border-radius:26px;background:radial-gradient(120% 90% at 90% -10%,#2F6B1E 0%,#10260C 45%,#050805 100%);color:#fff;text-align:left;isolation:isolate;border:1.5px solid #D2FF00;box-shadow:0 0 0 4px rgba(210,255,0,.1),0 18px 50px rgba(150,220,0,.25)}
+.sg-rain{position:absolute;inset:-260px 0 0;z-index:-1;pointer-events:none;font-size:20px;line-height:1;opacity:.5;animation:sgR 9s linear infinite;background:none}
+.sg-rain span{position:absolute;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.sg-rain.b{opacity:.28;animation-duration:14s;font-size:15px}
+@keyframes sgR{to{transform:translateY(260px)}}
+.sg-band{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;background:repeating-linear-gradient(135deg,#D2FF00 0 18px,#B8E600 18px 36px);color:#050805;font:900 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;white-space:nowrap}
+.sg-band i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF2D55;margin-right:6px;animation:sgB 1s infinite}
+@keyframes sgB{50%{opacity:.2}}
+.sg-in{position:relative;padding:18px 18px 14px}
+.sg-big{position:absolute;right:-4px;top:2px;font:900 86px/1 system-ui;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px rgba(210,255,0,.3);z-index:-1;white-space:nowrap}
+.sg-dice{position:absolute;right:16px;top:64px;font-size:34px;animation:sgD 2.4s cubic-bezier(.5,0,.3,1.4) infinite;transform-origin:50% 50%}
+@keyframes sgD{0%,55%{transform:rotate(0) translateY(0)}70%{transform:rotate(200deg) translateY(-14px)}85%,100%{transform:rotate(360deg) translateY(0)}}
+.sg-k{font:800 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#D2FF00}
+.sg-t{margin:10px 0 0;font-weight:900;font-size:32px;line-height:1.08;text-shadow:0 0 18px rgba(210,255,0,.45);padding-right:44px}
+.sg-s{margin-top:8px;font-size:14px;font-weight:700;color:#DDF5C8}
+.sg-info{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.sg-info span{font-size:11.5px;font-weight:800;color:#F0FFE4;background:rgba(255,255,255,.08);border:1px solid rgba(210,255,0,.3);border-radius:999px;padding:6px 10px}
+.sg-info span.hl{background:#D2FF00;border-color:#D2FF00;color:#050805}
+.sg-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:14px;border-top:1px dashed rgba(210,255,0,.35)}
+.sg-when{display:grid}.sg-when small{font-size:11px;color:#D2FF00;font-weight:800}.sg-when b{font:900 18px ui-monospace,Menlo,monospace;color:#fff}
+.sg-go{position:relative;overflow:hidden;background:#D2FF00;color:#050805;font-weight:900;font-size:14px;border-radius:999px;padding:11px 16px;white-space:nowrap;box-shadow:0 0 22px rgba(210,255,0,.5)}
+.sg-go::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);animation:sgG 2.6s infinite}
+@keyframes sgG{60%,100%{left:130%}}
+.sg-tk{overflow:hidden;border-top:1px solid rgba(210,255,0,.25);background:rgba(210,255,0,.07)}
+.sg-tk div{display:flex;width:max-content;gap:26px;padding:8px 0;font:800 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#D2FF00;animation:sgT 18s linear infinite}
+@keyframes sgT{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.sg-rain,.sg-tk div,.sg-go::after,.sg-band i,.sg-dice{animation:none}}
+</style>
+<div class="sg">
+  <span class="sg-rain" aria-hidden="true"><span style="left:6%;top:30px">🌱</span><span style="left:30%;top:150px">🪴</span><span style="left:55%;top:60px">🌱</span><span style="left:78%;top:190px">🌿</span><span style="left:90%;top:20px">🌱</span><span style="left:18%;top:230px">🌿</span></span>
+  <span class="sg-rain b" aria-hidden="true"><span style="left:12%;top:110px">🌱</span><span style="left:44%;top:240px">🌱</span><span style="left:68%;top:130px">🪴</span><span style="left:86%;top:250px">🌱</span></span>
+  <div class="sg-band"><span><i></i>🎲 BONUS ROUND</span><span>GREENHOUSE FULL</span></div>
+  <div class="sg-in">
+    <span class="sg-big">賭苗</span><span class="sg-dice" aria-hidden="true">🎲</span>
+    <div class="sg-k">EXTRA AUCTION · 冬休前加開</div>
+    <div class="sg-t">{title}</div>
+    <div class="sg-s">{sub}</div>
+    <div class="sg-info"><span class="hl">🎲 實生小苗開賭</span><span>🪴 花房爆盆清一波</span><span>⏱ 每件 {dur} 秒</span><span>🛡 防尾刀 {snipe} 秒</span></div>
+    <div class="sg-foot"><div class="sg-when"><small>{status}</small><b>{start}</b></div><span class="sg-go">{cta}</span></div>
+  </div>
+  <div class="sg-tk"><div><span>GREENHOUSE FULL 🪴</span><span>🎲 賭苗加開場</span><span>GREENHOUSE FULL 🪴</span><span>🎲 賭苗加開場</span><span>GREENHOUSE FULL 🪴</span><span>🎲 賭苗加開場</span><span>GREENHOUSE FULL 🪴</span><span>🎲 賭苗加開場</span></div></div>
+</div>
