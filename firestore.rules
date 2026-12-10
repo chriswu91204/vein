@@ -394,7 +394,9 @@ service cloud.firestore {
       allow read: if isMe(uid) || isAdmin();
       allow update: if isMe(uid) && onlyKeys(['rcvAt']) && !('rcvAt' in resource.data) && request.resource.data.rcvAt is int;
     }
-    match /xgPair/{uid} { allow read, write: if false; }
+    match /xgPair/{uid} { allow read: if isAdmin(); allow write: if false; }
+    // 管理員指定配對（只有管理員看得到）
+    match /xgFix/{id} { allow read, write: if isAdmin(); }
 
     // ===== 轉蛋機（一番賞）=====
     // 機台：任何人可讀；認證賣家建立草稿、只能改草稿；上架／暫停／結束要送 gReq 給伺服器（伺服器才會改狀態、算名額）

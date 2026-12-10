@@ -4288,6 +4288,16 @@ body .af-code{opacity:1;color:#5E625F}
 .mp-tag.ok{color:#04672F}
 body #playTabs.pt-story .ptb.hot>small{color:#B8430A!important}
 .xm-card .hint{color:#A9ADA6}
+.xf-bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.xf-r{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid #E4E6E1;border-radius:16px;padding:10px;margin-bottom:8px}
+.xf-r.on{border-color:#111312;background:#F7FFD6}
+.xf-r img{width:56px;height:68px;border-radius:12px;object-fit:cover;flex:none}
+.xf-r>span{display:grid;gap:2px;min-width:0;flex:1}.xf-r small{color:#5E625F;font-size:12px}
+.xf-r>i{font-style:normal;font-weight:900;font-size:18px}
+.xf-g .xf-l{margin-top:4px;font-weight:800;color:#111312}
+.xf-s{width:100%;min-height:40px;border-radius:10px;border:1.5px solid #111312;padding:0 8px;font:inherit;font-size:14px;background:#fff}
+.xf-d{color:#04672F!important;font-weight:700}
+.xf-w{font-style:normal;background:#FFE1DA;color:#B42318;font-weight:800;font-size:11.5px;border-radius:999px;padding:4px 8px;white-space:nowrap}
 /* ===== 福利組合 ===== */
 .dp{position:relative;border-radius:28px;padding:18px 16px 18px;background:linear-gradient(160deg,#17121F,#08060B 70%);color:#fff;overflow:hidden;isolation:isolate;box-shadow:0 30px 70px -36px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.08);margin:0 0 16px}
 .dp.t-lime{background:linear-gradient(160deg,#1B2A12,#070A05 70%)}.dp.t-sunset{background:linear-gradient(160deg,#3A1A10,#0E0705 70%)}
@@ -9617,10 +9627,10 @@ function xmView(){ xmSub(); const c=XM.cfg, box=h('div',{class:'xm'}); XM.box=bo
     h('div',{class:'xm-hin'}, xmGift(), h('div',{style:'min-width:0'}, h('h2',{}, '聖誕', h('em',{text:'交換禮物'})), h('p',{text:'寄出一株植物，收到一份神秘禮物！'}), h('div',{class:'xm-min'}, '🌱 禮物價值至少 ', h('b',{text:'NT$'+(c.min||500)})))),
     xmSteps(c,ph),
     cd, h('div',{class:'xm-hb'}, h('button',{type:'button',class:'h',onclick:()=>xmTut(),text:'？怎麼玩'}), h('button',{type:'button',class:'s',onclick:()=>xmShare(),text:'↗ 轉發活動'}))));
-  if(c.feat&&c.feat.img) box.append(h('section',{class:'xm-feat'}, h('img',{src:c.feat.img,alt:c.feat.name||''}), h('div',{class:'xm-fi'}, h('span',{class:'xm-ft',text:'🎁 '+(c.feat.by||'SlowLeaf')+' 也放進禮物池'}), h('b',{text:c.feat.name||''}), h('div',{class:'xm-fv',text:'價值 NT$ '+Number(c.feat.val||0).toLocaleString('zh-TW')}), h('p',{text:c.feat.note||'配對完全隨機，說不定就是你收到！快來參加'})), h('span',{class:'xm-shine'})));
+  if(c.feat&&c.feat.img) box.append(h('section',{class:'xm-feat'}, h('img',{src:c.feat.img,alt:c.feat.name||''}), h('div',{class:'xm-fi'}, h('span',{class:'xm-ft',text:'🎁 '+(c.feat.by||'SlowLeaf')+' 也放進禮物池'}), h('b',{text:c.feat.name||''}), h('div',{class:'xm-fv',text:'價值 NT$ '+Number(c.feat.val||0).toLocaleString('zh-TW')}), h('p',{text:c.feat.note||'神秘配對，說不定就是你收到！快來參加'})), h('span',{class:'xm-shine'})));
   box.append(xmAction(ph,me));
   box.append(h('section',{class:'xm-card'}, h('div',{class:'xm-cnt'}, h('span',{text:'已確認的禮物'}), h('b',{text:String(+c.nOk||0)+' 份'})),
-    h('ol',{class:'xm-rules'}, h('li',{text:'登錄一株價值 NT$'+(c.min||500)+' 以上的植物（可從 VEIN 植物選，或直接拍照登錄）'}), h('li',{text:'管理員確認後才算報名成功'}), h('li',{text:xmCN(c.matchAt)+' 系統隨機配對，你只會拿到對方的收件資料'}), h('li',{text:xmCN(c.shipBy)+' 前把登錄的那株寄出、填物流單號'}), h('li',{text:'收到後按「收件完成」，就會揭曉是誰送你的'}), h('li',{text:'登錄截止：'+xmWhen(c.regEnd)}))));
+    h('ol',{class:'xm-rules'}, h('li',{text:'登錄一株價值 NT$'+(c.min||500)+' 以上的植物（可從 VEIN 植物選，或直接拍照登錄）'}), h('li',{text:'管理員確認後才算報名成功'}), h('li',{text:xmCN(c.matchAt)+' 系統配對，你只會拿到對方的收件資料'}), h('li',{text:xmCN(c.shipBy)+' 前把登錄的那株寄出、填物流單號'}), h('li',{text:'收到後按「收件完成」，就會揭曉是誰送你的'}), h('li',{text:'登錄截止：'+xmWhen(c.regEnd)}))));
   return box; }
 function xmAction(ph,me){ const c=XM.cfg;
   if(!S.me) return h('section',{class:'xm-card'}, h('h3',{text:'登入就能參加'}), h('button',{type:'button',class:'xm-go',onclick:()=>openLogin(),text:'🎁 登入參加'}));
@@ -9713,7 +9723,7 @@ function xmReveal(again){ const ov=h('div',{class:'xm-rv'}), big=h('div',{class:
 function xmTut(){ const c=XM.cfg||{}, MIN=c.min||500; let i=0, tm=0;
   const S5=[['t1','登錄一株植物',h('div',{class:'xm-pola',style:c.feat?.img?'background-image:url("'+c.feat.img+'")':''}, h('span',{class:'xm-tag',text:'≥ NT$'+MIN})),'價值至少 NT$'+MIN+'。可以直接從你的 VEIN 植物裡選，也可以拍照直接登錄，不用先上架。'],
     ['t2','管理員確認',h('div',{class:'xm-stamp',text:'✓'}),'管理員看過照片與價值，確認後就算報名成功。沒通過會告訴你原因，可以換一株再登錄。'],
-    ['t3',xmMD(c.matchAt)+' 神秘配對',h('div',{class:'xm-sh2'}, h('div',{class:'c a',text:'?'}), h('div',{class:'c b',text:'?'}), h('span',{class:'xm-lbl',text:'📦 你只會看到：收件人・電話・地址'})),'系統隨機配對。你看不到對方是誰，只拿到寄件需要的收件資料。'],
+    ['t3',xmMD(c.matchAt)+' 神秘配對',h('div',{class:'xm-sh2'}, h('div',{class:'c a',text:'?'}), h('div',{class:'c b',text:'?'}), h('span',{class:'xm-lbl',text:'📦 你只會看到：收件人・電話・地址'})),'系統神秘配對。你看不到對方是誰，只拿到寄件需要的收件資料。'],
     ['t4','照收件資料寄出',h('div',{class:'xm-road'}, h('span',{class:'tk',text:'🚚'}), h('span',{class:'hs',text:'🏠'})),'包好你登錄的那株寄給對方，填上物流單號、按「我已寄出」。'+xmMD(c.shipBy)+' 前寄出。'],
     ['t5','收到才揭曉',h('div',{class:'xm-flp'}, h('div',{class:'in'}, h('div',{class:'f',text:'🎁'}), h('div',{class:'bb',style:c.feat?.img?'background-image:url("'+c.feat.img+'")':''}))),'收到禮物按「收件完成」，卡片翻開：揭曉是誰送你的、送了什麼植物！']];
   const st=h('div',{class:'xm-st'}), dots=h('div',{class:'xm-dots'});
@@ -9728,7 +9738,7 @@ function xmTut(){ const c=XM.cfg||{}, MIN=c.min||500; let i=0, tm=0;
   document.body.append(ov); blPush('xmtut',()=>{ clearTimeout(tm); ov.remove(); }); show(0); }
 const xmUrl=()=>siteUrl()+'#/xmas';
 function xmShareText(fmt){ const c=XM.cfg||{}, f=c.feat;
-  return '🎄 VEIN 聖誕交換禮物｜一起來交換植物吧！\n\n怎麼玩：\n1️⃣ 登錄一株價值 NT$'+(c.min||500)+' 以上的植物（'+xmCN(c.regEnd)+'前）\n2️⃣ '+xmCN(c.matchAt)+'系統隨機配對，把你的植物寄給配對到的人\n3️⃣ 你也會收到別人寄來的植物，收到後才知道是誰送的🎁'+(f?'\n\n'+(f.by||'SlowLeaf')+' 也放了一株價值 NT$'+Number(f.val||0).toLocaleString('zh-TW')+' 的 '+f.name+'，說不定就是你收到！':'')+'\n\n👉 '+xmUrl(); }
+  return '🎄 VEIN 聖誕交換禮物｜一起來交換植物吧！\n\n怎麼玩：\n1️⃣ 登錄一株價值 NT$'+(c.min||500)+' 以上的植物（'+xmCN(c.regEnd)+'前）\n2️⃣ '+xmCN(c.matchAt)+'系統神秘配對，把你的植物寄給配對到的人\n3️⃣ 你也會收到別人寄來的植物，收到後才知道是誰送的🎁'+(f?'\n\n'+(f.by||'SlowLeaf')+' 也放了一株價值 NT$'+Number(f.val||0).toLocaleString('zh-TW')+' 的 '+f.name+'，說不定就是你收到！':'')+'\n\n👉 '+xmUrl(); }
 async function xmPoster(fmt){ const ST=fmt==='story', W=1080, H=ST?1920:1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'), c=XM.cfg||{}, f=c.feat||{}, F='"Noto Sans TC","PingFang TC",system-ui,sans-serif', MIN=c.min||500;
   const rr=(x,y,w,h2,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h2,r); g.arcTo(x+w,y+h2,x,y+h2,r); g.arcTo(x,y+h2,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
   const bg=g.createRadialGradient(W*.85,0,50,W*.6,H*.3,H); bg.addColorStop(0,'#5A1830'); bg.addColorStop(.5,'#1A0A10'); bg.addColorStop(1,'#0A0A0C'); g.fillStyle=bg; g.fillRect(0,0,W,H);
@@ -9746,7 +9756,7 @@ async function xmPoster(fmt){ const ST=fmt==='story', W=1080, H=ST?1920:1350, cv
   ty+=ST?64:56; g.fillStyle='#F2F2EE'; g.font='800 '+(ST?36:32)+'px '+F; g.fillText('說不定就是你收到！',tx,ty);
   const hy=py+ph+(ST?60:40), hh=ST?560:H-(py+ph+40)-80; g.fillStyle='rgba(255,255,255,.08)'; rr(60,hy,W-120,hh,32); g.fill(); g.strokeStyle='rgba(255,255,255,.18)'; g.lineWidth=2; rr(60,hy,W-120,hh,32); g.stroke();
   g.fillStyle='#FFD66B'; g.font='900 '+(ST?40:34)+'px '+F; g.fillText('怎麼玩？',96,hy+(ST?70:56));
-  const steps=[['#D2FF00','#0A0A0C','登錄一株價值 NT$'+MIN+' 以上的植物',xmCN(c.regEnd)+'前登錄・管理員確認'],['#FF3B5C','#fff',xmCN(c.matchAt)+' 隨機配對，寄給對方','只會拿到對方的收件地址'],['#1FA36A','#fff','你也會收到別人寄來的植物','收到後才知道是誰送的！']];
+  const steps=[['#D2FF00','#0A0A0C','登錄一株價值 NT$'+MIN+' 以上的植物',xmCN(c.regEnd)+'前登錄・管理員確認'],['#FF3B5C','#fff',xmCN(c.matchAt)+' 神秘配對，寄給對方','只會拿到對方的收件地址'],['#1FA36A','#fff','你也會收到別人寄來的植物','收到後才知道是誰送的！']];
   const gap=ST?150:(hh-80)/3; steps.forEach(([bc,fc,t1,t2],k)=>{ const yy=hy+(ST?150:110)+k*gap, cx=126; g.fillStyle=bc; g.beginPath(); g.arc(cx,yy,ST?34:30,0,7); g.fill(); g.fillStyle=fc; g.font='900 '+(ST?36:32)+'px '+F; g.textAlign='center'; g.fillText(String(k+1),cx,yy+(ST?13:11)); g.textAlign='left';
     g.fillStyle='#fff'; g.font='900 '+(ST?38:34)+'px '+F; g.fillText(t1,180,yy-2); g.fillStyle='#C9CCC4'; g.font='700 '+(ST?30:26)+'px '+F; g.fillText(t2,180,yy+(ST?40:36)); });
   if(ST){ const qr=await loadQR(); if(qr){ const q=qr(0,'M'); q.addData(xmUrl()); q.make(); const n=q.getModuleCount(), S2=200, cs=S2/n, qx=(W-S2)/2, qy=H-330; g.fillStyle='#fff'; rr(qx-14,qy-14,S2+28,S2+28,20); g.fill(); g.fillStyle='#0A0A0C'; for(let r=0;r<n;r++) for(let k=0;k<n;k++) if(q.isDark(r,k)) g.fillRect(qx+k*cs,qy+r*cs,cs+.5,cs+.5); } }
@@ -9755,12 +9765,39 @@ async function xmPoster(fmt){ const ST=fmt==='story', W=1080, H=ST?1920:1350, cv
 function xmShare(){ try{ lsSet('vein.didShare',true); }catch(e){}
   shareDialog({title:'↗ 轉發交換禮物活動',lead:'把活動圖和文字一起傳出去，朋友點連結就能參加。',modes:[{k:'post',label:'貼文',sub:'4:5',text:xmShareText('post'),image:()=>xmPoster('post')},{k:'story',label:'限動',sub:'9:16',aspect:'story',text:xmShareText('story'),image:()=>xmPoster('story')}]}); }
 /* 後台：審核登錄、看配對進度 */
+// 後台：指定交換對象（只有管理員看得到，會員端看起來跟隨機配對一樣）
+function xmFixView(L){ const c=XM.cfg||{}, box=h('div',{}), E=L.filter(e=>xmShipOK(e.ship)).sort((a,b)=>(+b.val||0)-(+a.val||0)), skip=L.filter(e=>!xmShipOK(e.ship));
+  lbl=e=>nameOf(e.uid)+'・'+money(e.val);
+  if(c.phase==='matched'||c.phase==='done'){ box.append(h('p',{class:'hint',text:'載入配對結果…'}));
+    S.db.collection('xgPair').get().then(sn=>{ const by={}; L.forEach(e=>by[e.uid]=e); const P=sn.docs.map(d=>({s:d.id,...d.data()})).sort((a,b)=>(+by[b.s]?.val||0)-(+by[a.s]?.val||0));
+      box.replaceChildren(h('p',{class:'hint',text:'配對結果（只有管理員看得到）'}), ...P.map(x=>{ const a=by[x.s]||{uid:x.s,val:0}, b=by[x.to]||{uid:x.to,val:0}, d=Math.abs((+a.val||0)-(+b.val||0));
+        return h('div',{class:'xf-r'}, h('span',{}, h('b',{text:nameOf(x.s)}), h('small',{text:(a.name||'')+'・'+money(a.val)})), h('i',{text:'→'}), h('span',{}, h('b',{text:nameOf(x.to)}), h('small',{text:'對方登錄 '+money(b.val)})), d>=1000?h('em',{class:'xf-w',text:'差 '+money(d)}):null); })); }).catch(e=>box.replaceChildren(h('p',{class:'err',text:'讀取失敗：'+e.message})));
+    return box; }
+  let fix={}; const sel={};
+  const draw=()=>{ const used=new Set(Object.values(fix));
+    const rows=E.map(e=>{ const s=h('select',{class:'xf-s','aria-label':nameOf(e.uid)+' 寄給誰'}, h('option',{value:'',text:'🎲 隨機'}), ...E.filter(x=>x.uid!==e.uid).map(x=>h('option',{value:x.uid,disabled:used.has(x.uid)&&fix[e.uid]!==x.uid,text:lbl(x)+(used.has(x.uid)&&fix[e.uid]!==x.uid?'（已被指定）':'')})));
+      s.value=fix[e.uid]||''; s.onchange=()=>{ if(s.value) fix[e.uid]=s.value; else delete fix[e.uid]; draw(); };
+      const r=fix[e.uid]?E.find(x=>x.uid===fix[e.uid]):null, d=r?Math.abs((+e.val||0)-(+r.val||0)):0;
+      return h('div',{class:'xf-r'+(fix[e.uid]?' on':'')}, h('img',{src:e.img||'m/p1.jpg',alt:''}), h('span',{class:'xf-g'}, h('b',{text:e.name}), h('small',{text:nameOf(e.uid)+'・'+money(e.val)}), h('small',{class:'xf-l',text:'寄給 ↓'}), s, r?h('small',{class:'xf-d',text:'對方登錄的禮物 '+money(r.val)+(d?'・差 '+money(d):'')}):null)); });
+    const nF=Object.keys(fix).length;
+    box.replaceChildren(
+      h('p',{class:'hint',text:'設定「誰寄給誰」。沒指定的人在配對時隨機分配。只有管理員看得到這頁，會員收到的通知和畫面跟隨機配對完全一樣。'}),
+      h('div',{class:'xf-bar'}, h('button',{type:'button',class:'btn soft sm',text:'💡 價值相近一鍵配',onclick:()=>{ fix={}; const A=E.slice(); const G=[]; for(let i=0;i<A.length;i+=2) G.push(A.slice(i,i+2)); if(G.length>1&&G[G.length-1].length<2) G[G.length-2].push(...G.pop()); G.forEach(g=>{ if(g.length<2) return; const R=g.slice().sort(()=>Math.random()-.5); R.forEach((x,i)=>{ fix[x.uid]=R[(i+1)%R.length].uid; }); }); draw(); }}),
+        h('button',{type:'button',class:'btn soft sm',text:'清除',onclick:()=>{ fix={}; draw(); }}),
+        h('button',{type:'button',class:'btn lime sm',text:'💾 儲存（'+nF+' 組）',onclick:async ev=>{ ev.currentTarget.disabled=true; try{ await S.db.doc('xgFix/main').set({pairs:fix,at:Date.now(),by:S.me}); toast('✓ 已儲存，配對時會套用'); }catch(er){ toast('失敗：'+er.message); } draw(); }})),
+      skip.length?h('p',{class:'hint',style:'color:#B42318',text:'⚠️ '+skip.length+' 份收件資料沒填，配對時會被跳過：'+skip.map(e=>nameOf(e.uid)).join('、')}):null,
+      ...(E.length?rows:[h('p',{class:'hint',text:'還沒有已通過的登錄'})]),
+      h('p',{class:'hint',text:'配對時間 '+xmWhen(c.matchAt)+' 自動配對；若指定的組合讓剩下的人只能寄給自己，系統會改成全部隨機。'})); };
+  box.append(h('p',{class:'hint',text:'載入中…'}));
+  S.db.doc('xgFix/main').get().then(d=>{ fix={...((d.exists&&d.data().pairs)||{})}; Object.keys(fix).forEach(k=>{ if(!E.some(e=>e.uid===k)||!E.some(e=>e.uid===fix[k])) delete fix[k]; }); draw(); }).catch(()=>draw());
+  return box; }
 function admXmas(main){ const c=XM.cfg||{}; xmSub(); main.append(admTop('🎁 聖誕交換禮物'));
   const wrap=h('div',{}); main.append(wrap);
   const paint=()=>{ const L=XM.admL||[]; const by=k=>L.filter(e=>(e.status||'pending')===k); const T=S.xmTab||'pending';
-    const tabs=h('div',{class:'sd-seg',style:'margin-bottom:12px'}, ...[['pending','待確認',by('pending').length],['ok','已通過',by('ok').length],['no','未通過',by('no').length]].map(([k,l,n])=>h('button',{type:'button','aria-pressed':String(T===k),onclick:()=>{ S.xmTab=k; paint(); },text:l+' '+n})));
+    const tabs=h('div',{class:'sd-seg',style:'margin-bottom:12px'}, ...[['pending','待確認',by('pending').length],['ok','已通過',by('ok').length],['no','未通過',by('no').length],['fix','🎯 配對','']].map(([k,l,n])=>h('button',{type:'button','aria-pressed':String(T===k),onclick:()=>{ S.xmTab=k; paint(); },text:l+' '+n})));
     const info=h('div',{class:'panel',style:'margin-bottom:12px'}, h('b',{text:'狀態：'+({reg:'登錄中',closed:'登錄截止、等配對',matched:'已配對',done:'已結束'}[xmPhase()]||'')}), h('p',{class:'hint',text:'登錄截止 '+xmWhen(c.regEnd)+'・配對 '+xmWhen(c.matchAt)+'・寄出期限 '+xmWhen(c.shipBy)+'・配對時只會配「已通過且收件資料完整」的登錄（至少 2 份）'}),
       c.phase==='matched'?h('p',{class:'hint',text:'已配對 '+(c.nPair||0)+' 組・已寄出 '+(c.nShip||0)+'・已收件 '+(c.nRcv||0)}):null);
+    if(T==='fix'){ wrap.replaceChildren(info, tabs, xmFixView(by('ok'))); return; }
     const rows=by(T).sort((a,b)=>(a.at||0)-(b.at||0)).map(e=>{ const ok=xmShipOK(e.ship);
       return h('div',{class:'panel',style:'display:flex;gap:10px;align-items:center;margin-bottom:8px'}, h('img',{src:e.img||'m/p1.jpg',alt:'',style:'width:64px;height:78px;border-radius:12px;object-fit:cover;flex:none'}),
         h('div',{style:'flex:1;min-width:0'}, h('b',{text:e.name}), h('div',{class:'hint',text:money(e.val)+'・'+(e.src==='vein'?'VEIN 植物 '+(e.code||''):'直接登錄')}), h('div',{class:'hint',text:'報名者 '+nameOf(e.uid)+(ok?'':'・⚠️ 收件資料未填')}), e.note?h('div',{class:'hint',text:'「'+e.note+'」'}):null, e.why?h('div',{class:'hint',style:'color:#c00',text:'原因：'+e.why}):null),

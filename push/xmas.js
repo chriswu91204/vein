@@ -26,18 +26,29 @@ module.exports = ctx => {
       const cfg = (await ref.get()).data();
       const E = (await db.collection('xgE').where('status', '==', 'ok').get()).docs.map(d => ({ uid: d.id, ...d.data() })).filter(e => shipOK(e.ship));
       if (E.length < 2) { await ref.update({ matching: null, matchFail: Date.now(), matchFailWhy: '符合資格的登錄不到 2 份' }); logger.warn('xmas match: not enough', { n: E.length }); return; }
-      const L = shuffle(E.slice()), n = L.length, now = Date.now();
+      const L = shuffle(E.slice()), n = L.length, now = Date.now(), by = {}; L.forEach(e => { by[e.uid] = e; });
+      // 管理員指定的配對（xgFix/main.pairs：寄件人 → 收件人）優先，其餘隨機；誰都不會寄給自己
+      let fix = {}; try { const f = await db.doc('xgFix/main').get(); fix = (f.exists && f.data().pairs) || {}; } catch (e) {}
+      const to = {}, used = new Set();
+      for (const [a, b] of Object.entries(fix)) if (by[a] && by[b] && a !== b && !used.has(b) && !to[a]) { to[a] = b; used.add(b); }
+      const S0 = L.map(e => e.uid).filter(u => !to[u]), R0 = L.map(e => e.uid).filter(u => !used.has(u));
+      let ok2 = false;
+      for (let t = 0; t < 2000 && !ok2; t++) { const R = shuffle(R0.slice()); if (S0.every((u, i) => u !== R[i])) { S0.forEach((u, i) => { to[u] = R[i]; }); ok2 = true; } }
+      if (!ok2) { // 指定的配對讓剩下的人只能寄給自己：放棄指定，全部隨機成一圈
+        logger.warn('xmas match: fixed pairs infeasible, fallback ring'); Object.keys(to).forEach(k => delete to[k]); L.forEach((e, k) => { to[e.uid] = L[(k + 1) % n].uid; });
+      }
+      const from = {}; Object.entries(to).forEach(([a, b]) => { from[b] = a; });
       for (let i = 0; i < n; i += 120) {
         const b = db.batch();
         for (let k = i; k < Math.min(n, i + 120); k++) {
-          const s = L[k], r = L[(k + 1) % n], f = L[(k - 1 + n) % n];
+          const s = L[k], r = by[to[s.uid]], f = by[from[s.uid]];
           b.set(db.doc('xgPair/' + s.uid), { to: r.uid, from: f.uid, at: now });
           b.set(db.doc('xgOut/' + s.uid), { ship: r.ship, gift: s.name, giftImg: s.img || '', shipBy: cfg.shipBy || 0, trk: '', at: now });
           b.set(db.doc('xgIn/' + r.uid), { at: now });
         }
         await b.commit();
       }
-      await ref.update({ phase: 'matched', matching: null, matchedAt: now, nPair: n, nShip: 0, nRcv: 0, matchNow: false, matchWhy: why || 'auto' });
+      await ref.update({ phase: 'matched', matching: null, matchedAt: now, nPair: n, nShip: 0, nRcv: 0, matchNow: false });
       for (const e of L) { try { await push(e.uid, '🎄 交換禮物配對完成！', '快去看要寄給誰，' + md(cfg.shipBy) + ' 前寄出', '/#/xmas', 'xmas-m'); } catch (x) {} }
       logger.info('xmas matched', { n });
     } catch (e) { logger.warn('xmas match', e.message); await ref.update({ matching: null }).catch(() => {}); }
