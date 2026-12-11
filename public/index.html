@@ -19468,6 +19468,9 @@ body:has(.gc-buy) #chDock,body:has(.gc-tray) #chDock{bottom:calc(160px + env(saf
 .gc-step button{width:38px;height:38px;border-radius:12px;background:#E6E7E3;font:700 18px var(--f-mono);border:0}
 .gc-step b{min-width:36px;text-align:center;font:800 20px var(--f-mono)}
 .gc-note{display:flex;gap:10px;background:#FFF7D6;border-radius:16px;padding:11px 13px;font-size:12.5px;line-height:1.5;margin-bottom:8px}
+.gc-sk2{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid #E4E6E1;border-radius:16px;padding:10px;margin-top:10px}.gc-sk2 img{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none}.gc-sk2>span{display:grid;gap:2px;flex:1;min-width:0}.gc-sk2 small{color:#5E625F;font-size:12px}.gc-sk2 label{display:grid;gap:2px;width:78px}.gc-sk2 input{width:100%;height:42px;border-radius:12px;border:1.5px solid #111312;text-align:center;font:800 16px var(--f-display,inherit)}
+.gc-se{color:#B42318;font-size:13px;min-height:6px;margin:6px 0}
+.gc-lack{display:block;width:100%;margin-top:8px;text-align:left;background:#FFE1DA;color:#8A1C0C;border:0;border-radius:12px;padding:10px 12px;font:800 13px inherit}
 .gc-note.g{background:#E7F5DF;color:#1F5C42}
 .gc-md{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
 .gc-md button{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;text-align:left;padding:11px 12px;border-radius:16px;border:2px solid transparent;background:#F1F2EE;color:#0C0E0D}
@@ -19888,7 +19891,7 @@ function gcPrize(g,k){ const P=(g.prizes||[]).find(p=>p.k===k)||(k==='LAST'&&g.l
   paint(); }
 function confetti(n){ const C=['#D2FF00','#FFD23F','#A970FF','#2FA8FF','#3DDC84','#FF6B8A','#fff']; if((typeof REDUCE!=="undefined"&&REDUCE)) return; for(let i=0;i<(n||70);i++){ const e=h('i',{class:'gc-cf'}); e.style.left=Math.random()*innerWidth+'px'; e.style.background=C[i%C.length]; document.body.append(e);
   e.animate([{transform:'translateY(0) rotate(0)'},{transform:`translate(${Math.random()*80-40}px,${innerHeight+80}px) rotate(${Math.random()*900}deg)`}],{duration:1800+Math.random()*1400,delay:Math.random()*500,easing:'cubic-bezier(.2,.6,.4,1)',fill:'forwards'}).onfinish=()=>e.remove(); } }
-function ov(node,id,onClose){ const o=h('div',{class:'gc gc-ov'}); o.append(node); const close=()=>{ if(!o.isConnected) return; o.remove(); blDone(id); onClose&&onClose(); }; o.addEventListener('click',e=>{ if(e.target===o) close(); }); document.body.append(o); blPush(id,()=>{ o.remove(); onClose&&onClose(); }); return close; }
+function ov(node,id,onClose){ const o=h('div',{class:'gc gc-ov'}); o.append(node); const host=[...document.querySelectorAll('dialog[open]')].pop(); const close=()=>{ if(!o.isConnected) return; o.remove(); blDone(id); onClose&&onClose(); }; o.addEventListener('click',e=>{ if(e.target===o) close(); }); (host||document.body).append(o); blPush(id,()=>{ o.remove(); onClose&&onClose(); }); return close; }
 
 /* ---------------- 資料 ---------------- */
 let gcSyncT=0; function gcSync(){ if(!S.db){ if(!gcSyncT) gcSyncT=setTimeout(()=>{ gcSyncT=0; gcSync(); if(PAGE==='gacha') gcRender(true); },400); return; } const me=S.me||null; if(GC.uid===me) return;
@@ -20468,6 +20471,20 @@ function gcErrBox(msg,tt){ const close=ov(h('div',{class:'gc-sheet'}, h('div',{c
 /* ---------------- 編輯器 ---------------- */
 function gcNewDraft(){ return {shop:S.me,title:'',tpl:'neon',price:300,maxPer:10,desc:'',prizes:[{kind:'plant',name:'',pids:[]},{kind:'plant',name:'',pids:[]},{kind:'goods',name:'',gid:'',n:10}],last:null,ship:{mode:'sep',free:1500,keep:30},startAt:0,status:'draft'}; }
 const plantOK=(p,d,cur)=>p&&!isGoods(p)&&p.shop===S.me&&!p.buyer&&!['sold','reserved','keep'].includes(p.status)&&(!p.gcLock||p.gcLock===cur)&&p.mode!=='auction'&&!p.lv&&p.lot!==true;
+// 周邊庫存：各賞加起來需要多少、目前庫存多少、不夠時詢問要不要補
+function gcStockNeed(d){ const need=new Map(); [...(d.prizes||[]),d.last].filter(p=>p&&p.kind==='goods'&&p.gid).forEach(p=>{ const k=p.gid+'|'+(p.var||''); need.set(k,(need.get(k)||0)+(p===d.last?1:(+p.n||0))); });
+  const out=[]; for(const [k,n] of need){ const [gid,vk]=k.split('|'), g=goodsMine().find(x=>x.id===gid); if(!g) continue; const v=vk&&Array.isArray(g.vars)?g.vars.find(x=>x.k===vk):null; if(vk&&!v) continue; if(!vk&&Array.isArray(g.vars)&&g.vars.length) continue; const st=+(v?v.stock:g.stock)||0; if(st<n) out.push({g,v,gid,vk,need:n,stock:st,lack:n-st,label:(g.gname||g.species||'周邊')+(v?'（'+v.n+'）':'')}); } return out; }
+async function gcAddStock(x,add){ const g=x.g; add=Math.max(1,Math.floor(+add||0)); let up;
+  if(x.vk&&Array.isArray(g.vars)){ const vars=g.vars.map(v=>v.k===x.vk?{...v,stock:(+v.stock||0)+add}:v); up={vars,stock:vars.reduce((a,v)=>a+Math.max(0,+v.stock||0),0)}; } else up={stock:(+g.stock||0)+add};
+  if(up.stock>0&&g.status==='sold') up.status='available'; up.updatedAt=Date.now();
+  await S.db.doc(pPath(g)).update(up); try{ S.plants.set(g.id,{...g,...up}); }catch(e){} }
+function gcAskStock(L,done,cta){ if(!L.length){ done&&done(true); return; } const ins=L.map(x=>{ const i=h('input',{type:'number',min:1,inputmode:'numeric',value:x.lack,'aria-label':x.label+' 要加的庫存'}); return {x,i}; });
+  const go2=h('button',{type:'button',class:'gc-cta v',text:cta||'加庫存'}), err=h('div',{class:'gc-se'});
+  const close=ov(h('div',{class:'gc-sheet'}, h('div',{class:'gr'}), h('h3',{text:'📦 周邊庫存不夠'}),
+    h('div',{class:'gc-note'}, h('span',{text:'💡'}), h('span',{text:'獎項數量比庫存多，上架時會卡住。要幫你把庫存補上嗎？'})),
+    ...ins.map(({x,i})=>h('div',{class:'gc-sk2'}, h('img',{src:cover(x.g),alt:''}), h('span',{}, h('b',{text:x.label}), h('small',{text:'獎項要 '+x.need+' 個・庫存 '+x.stock+' 個・差 '+x.lack})), h('label',{}, h('small',{text:'加'}), i))),
+    err, go2, h('button',{type:'button',class:'gc-cta ghost',style:'background:#fff;margin-top:8px',onclick:()=>{ close(); done&&done(false); },text:'先不要'})),'gcstock');
+  go2.onclick=async()=>{ go2.disabled=true; err.textContent=''; try{ for(const {x,i} of ins){ const a=Math.floor(+i.value||0); if(a>0) await gcAddStock(x,a); } toast('✓ 庫存已更新'); close(); done&&done(true); }catch(e){ err.textContent='更新失敗：'+(e.message||''); go2.disabled=false; } }; }
 function gcEditor(m){ const E=GC.edit, d=E.d; d.prizes=d.prizes||[];
   const tot=d.prizes.reduce((a,p)=>a+(p.kind==='plant'?(p.pids||[]).length:(+p.n||0)),0);
   const save=async(silent)=>{ const err=gcDraftErr(d,true); const clean={shop:S.me,title:String(d.title||'').trim().slice(0,40),tpl:d.tpl||'neon',price:Math.max(0,Math.floor(+d.price||0)),maxPer:Math.max(1,Math.min(100,Math.floor(+d.maxPer||10))),desc:String(d.desc||'').slice(0,600),
@@ -20486,10 +20503,12 @@ function gcEditor(m){ const E=GC.edit, d=E.d; d.prizes=d.prizes||[];
     let body;
     if(p.kind==='plant'){ const L=(p.pids||[]).map(id=>S.plants.get(id)).filter(Boolean); body=h('div',{class:'ims'}, ...L.slice(0,12).map(x=>h('img',{src:cover(x),alt:'',title:x.species||''})), h('button',{type:'button',onclick:()=>gcPickPlants(p,isLast,re),text:'＋'})); }
     else { const G=goodsMine().filter(x=>x.listed!==false); const g=G.find(x=>x.id===p.gid); const sel=h('select',{}, h('option',{value:'',text:G.length?'選一個周邊':'還沒有上架周邊'}), ...G.map(x=>h('option',{value:x.id,selected:x.id===p.gid,text:(x.gname||x.species||'周邊')+' · 庫存 '+(+x.stock||0)})));
-      sel.onchange=()=>{ p.gid=sel.value; delete p.var; re(); };
-      const vs=g&&Array.isArray(g.vars)&&g.vars.length?h('select',{}, h('option',{value:'',text:'選規格'}), ...g.vars.map(v=>h('option',{value:v.k,selected:v.k===p.var,text:v.n+' · 庫存 '+(+v.stock||0)}))):null; if(vs) vs.onchange=()=>{ p.var=vs.value; };
+      const ask=()=>{ const L=gcStockNeed(d).filter(x=>x.gid===p.gid&&(x.vk||'')===(p.var||'')); if(L.length) gcAskStock(L,()=>re()); };
+      sel.onchange=()=>{ p.gid=sel.value; delete p.var; re(); ask(); };
+      const vs=g&&Array.isArray(g.vars)&&g.vars.length?h('select',{}, h('option',{value:'',text:'選規格'}), ...g.vars.map(v=>h('option',{value:v.k,selected:v.k===p.var,text:v.n+' · 庫存 '+(+v.stock||0)}))):null; if(vs) vs.onchange=()=>{ p.var=vs.value; re(); ask(); };
       const q=h('div',{class:'gc-step'}, h('button',{type:'button',onclick:()=>{ p.n=Math.max(1,(+p.n||1)-1); re(); },text:'−'}), h('b',{text:String(+p.n||0)}), h('button',{type:'button',onclick:()=>{ p.n=(+p.n||0)+1; re(); },text:'＋'}));
-      body=h('div',{class:'gq'}, sel, vs, isLast?null:q, isLast?null:h('button',{type:'button',class:'btn soft sm',onclick:()=>{ const v=prompt('數量',String(p.n||1)); if(v!=null&&+v>0){ p.n=Math.floor(+v); re(); } },text:'輸入'})); }
+      body=h('div',{class:'gq'}, sel, vs, isLast?null:q, isLast?null:h('button',{type:'button',class:'btn soft sm',onclick:()=>{ const v=prompt('數量',String(p.n||1)); if(v!=null&&+v>0){ p.n=Math.floor(+v); re(); ask(); } },text:'輸入'}));
+      const lk=gcStockNeed(d).find(x=>x.gid===p.gid&&(x.vk||'')===(p.var||'')); if(lk) body.append(h('button',{type:'button',class:'gc-lack',onclick:()=>gcAskStock([lk],()=>re()),text:'⚠ 庫存只有 '+lk.stock+'，還差 '+lk.lack+' 個・補庫存 ›'})); }
     return h('div',{class:'gc-ti'}, h('div',{class:'hd'}, h('div',{class:'lt '+(isLast?'':'gc'+t),style:isLast?'background:conic-gradient(#ff4d6d,#ffd23f,#3ddc84,#2fa8ff,#a970ff,#ff4d6d)':''}, isLast?'🏆':k, isLast?null:h('small',{text:tot?pctTxt(n,tot):'–'})),
       h('div',{class:'mid'}, kind, nm), h('div',{class:'gk-ct'}, h('b',{text:String(n)}), h('small',{text:p.kind==='plant'?'株 · 自動算':'個 · 不用編號'})),
       h('button',{type:'button',class:'del',onclick:()=>{ if(isLast) d.last=null; else d.prizes.splice(i,1); re(); },text:'刪除'})), body); };
@@ -20510,8 +20529,9 @@ function gcEditor(m){ const E=GC.edit, d=E.d; d.prizes=d.prizes||[];
     h('div',{class:'gk-lab',text:'運費'}), shipSg, h('div',{class:'gc-two',style:'margin-top:8px'}, (d.ship?.mode||'sep')==='sep'?fld('免運門檻（獎品價格加總，0＝不設）',freeI):h('div'), fld('倉庫保管天數（7–90）',keepI)),
     h('div',{class:'gc-note',style:'margin-top:8px'}, h('span',{text:'💡'}), h('span',{text:'買家抽到後先放轉蛋倉庫；這家還有沒寄出的訂單時，出貨免運。上架後獎品會鎖住（植物不能另外賣、周邊先扣庫存），結束時沒抽出的會還回來。'})),
     sumEl,
-    h('div',{class:'row',style:'gap:8px;margin-top:14px'}, h('button',{type:'button',class:'gc-cta ghost',style:'flex:1;background:#fff',onclick:()=>save(),text:'存草稿'}), h('button',{type:'button',class:'gc-cta v',style:'flex:2',onclick:async e=>{ const err=gcDraftErr(d); if(err){ gcErrBox(err); return; } if(!isVerified(S.me)){ gcErrBox('只有認證賣家可以上架轉蛋機'); return; } if(!confirm('送出上架？上架後就不能改獎項了。')) return; e.target.disabled=true; const r=await save(true); e.target.disabled=false; if(r==='save') return; gcReq(E.id,'pub'); },text:'送出上架'})));
-  m.replaceChildren(out); }
+    h('div',{class:'row',style:'gap:8px;margin-top:14px'}, h('button',{type:'button',class:'gc-cta ghost',style:'flex:1;background:#fff',onclick:()=>save(),text:'存草稿'}), h('button',{type:'button',class:'gc-cta v',style:'flex:2',onclick:async e=>{ const err=gcDraftErr(d); if(err){ gcErrBox(err); return; } if(!isVerified(S.me)){ gcErrBox('只有認證賣家可以上架轉蛋機'); return; } const lackL=gcStockNeed(d); if(lackL.length){ const btn=e.target; gcAskStock(lackL,ok=>{ if(ok) btn.click(); },'補足庫存，繼續上架'); return; } if(!confirm('送出上架？上架後就不能改獎項了。')) return; e.target.disabled=true; const r=await save(true); e.target.disabled=false; if(r==='save') return; gcReq(E.id,'pub'); },text:'送出上架'})));
+  const keep=[]; for(let el=m; el; el=el.parentElement) if(el.scrollTop) keep.push([el,el.scrollTop]); if(document.scrollingElement?.scrollTop) keep.push([document.scrollingElement,document.scrollingElement.scrollTop]);
+  m.replaceChildren(out); keep.forEach(([el,t])=>{ el.scrollTop=t; }); }
 function gcDraftErr(d){ if(!String(d.title||'').trim()) return '請填名稱'; if(!(+d.price>=1)) return '請填每抽價格'; if(!d.prizes.length) return '至少要有 1 個賞';
   for(const [i,p] of d.prizes.entries()){ if(p.kind==='plant'&&!(p.pids||[]).length) return LET[i]+' 賞還沒選植物'; if(p.kind==='goods'&&(!p.gid||!(+p.n>0))) return LET[i]+' 賞還沒選周邊或數量'; const g=p.kind==='goods'?goodsMine().find(x=>x.id===p.gid):null; if(g&&Array.isArray(g.vars)&&g.vars.length&&!p.var) return LET[i]+' 賞要選周邊規格'; }
   const tot=d.prizes.reduce((a,p)=>a+(p.kind==='plant'?(p.pids||[]).length:(+p.n||0)),0); if(tot<2) return '總抽數至少 2'; if(d.last&&d.last.kind==='plant'&&!(d.last.pids||[]).length) return '最後賞還沒選植物（不要的話按刪除）'; return null; }

@@ -1,0 +1,50 @@
+// 轉蛋機編輯：選植物「＋」、周邊庫存不夠時詢問補庫存
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true }); const FAKE = fs.readFileSync(path.join(__dirname, 'fakefb.js'), 'utf8'); const now = Date.now(), iso = t => new Date(t).toISOString();
+let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(c ? '✓' : '✗', m); };
+const docs = { 'shops/S1': { name: 'SlowLeaf', owner: 'S1' }, 'site/sellers': { approved: { S1: { at: 1 } } }, 'site/verified': { uids: { S1: true } } };
+for (let i = 1; i <= 6; i++) docs['shops/S1/plants/P' + i] = { code: 'AN-SWL-0000' + i, species: 'Anthurium warocqueanum', kind: 'seedling', status: 'available', price: 500 * i, createdAt: iso(now - 1e7), listedAt: now - 1e7, photoCount: 0, shop: 'S1' };
+docs['shops/S1/plants/G1'] = { kind: 'goods', gname: '透氣盆', species: '透氣盆', status: 'available', price: 120, stock: 3, shop: 'S1', createdAt: iso(now), listedAt: now };
+docs['shops/S1/plants/G2'] = { kind: 'goods', gname: '介質包', species: '介質包', status: 'sold', price: 80, stock: 0, shop: 'S1', vars: [{ k: 'a', n: '1L', stock: 0 }, { k: 'b', n: '3L', stock: 2 }], createdAt: iso(now), listedAt: now };
+(async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await ctx.addInitScript(d => { window.__SEED = d; try { localStorage.setItem('vein.ck', '1'); } catch (e) {} new MutationObserver(() => document.querySelectorAll('.gt-ov').forEach(x => x.remove())).observe(document, { childList: true, subtree: true }); }, { me: 'S1', names: { S1: 'SlowLeaf' }, docs });
+  await ctx.route('**/*', r => { const u = r.request().url(); if (u.includes('/js/vein-firebase.js')) return r.fulfill({ contentType: 'text/javascript', body: FAKE }); if (u.startsWith('http://localhost:8767')) return r.continue(); return r.abort(); });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); const W = t => p.waitForTimeout(t);
+  await p.goto('http://localhost:8767/#admin/gacha'); await W(3500); await p.click('.gc-newg'); await W(800);
+  // 植物：按＋
+  await p.locator('.gc-ti .ims button').first().click(); await W(800);
+  ok(await p.locator('.gc-pick').isVisible(), '按＋ → 選植物視窗看得到');
+  ok(await p.evaluate(() => !!document.querySelector('dialog[open] .gc-ov')), '視窗在後台對話框裡（不會被蓋住）');
+  await p.screenshot({ path: path.join(OUT, 'gc_stock_01_pick.png') });
+  await p.locator('.gc-pick button').nth(0).click(); await p.locator('.gc-pick button').nth(1).click(); await p.click('.gc-ov .gc-cta.v'); await W(500);
+  ok(await p.locator('.gc-ti').first().locator('.ims img').count() === 2, '選 2 株 → A 賞 2 株');
+  ok(!(await p.locator('.gc-ov').count()), '確定後視窗關閉');
+  // 周邊：C 賞預設 10 個，選庫存 3 的透氣盆 → 詢問
+  const c = p.locator('.gc-ti').nth(2); await c.locator('select').first().selectOption('G1'); await W(600);
+  ok(await p.locator('.gc-sk2').isVisible(), '周邊 10 個、庫存 3 → 跳出「庫存不夠」');
+  ok(await p.locator('.gc-sk2 input').inputValue() === '7', '預設補差額 7');
+  await p.screenshot({ path: path.join(OUT, 'gc_stock_02_ask.png') });
+  await p.click('.gc-ov button:has-text("先不要")'); await W(500);
+  ok(await p.locator('.gc-lack').isVisible(), '先不要 → 賞項顯示「庫存只有 3，還差 7」');
+  await p.locator('.gc-lack').scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, 'gc_stock_03_lack.png') });
+  await p.click('.gc-lack'); await W(500); await p.click('.gc-ov .gc-cta.v'); await W(700);
+  ok(await p.evaluate(() => __fdb.get('shops/S1/plants/G1').stock === 10), '補庫存 → 庫存 10');
+  ok(!(await p.locator('.gc-lack').count()), '補完提示消失');
+  // 規格周邊 + 上架前再檢查
+  await p.click('.gc-add:has-text("新增")'); await W(400);
+  const dd = p.locator('.gc-ti').nth(3); await dd.locator('.kk button:has-text("周邊")').click(); await W(300);
+  await p.locator('.gc-ti').nth(3).locator('select').first().selectOption('G2'); await W(400);
+  await p.locator('.gc-ti').nth(3).locator('select').nth(1).selectOption('a'); await W(600);
+  ok(await p.locator('.gc-sk2').isVisible(), '規格 1L 庫存 0 → 詢問');
+  await p.click('.gc-ov button:has-text("先不要")'); await W(300);
+  await p.locator('.gc-ti').nth(1).locator('button.del').click(); await W(400);
+  await p.fill('.gc-fld input[maxlength="40"]', '測試機'); await W(100);
+  p.once('dialog', dg => dg.dismiss());
+  await p.click('.gc-cta.v:has-text("送出上架")'); await W(600);
+  await p.screenshot({ path: path.join(OUT, 'gc_stock_04_pub.png') }); console.log(await p.evaluate(() => [...document.querySelectorAll('.gc-ov h3')].map(x=>x.textContent+':'+x.parentElement.innerText.slice(0,80)).join(' / ')));
+  ok(await p.locator('.gc-ov .gc-cta.v:has-text("補足庫存")').isVisible(), '送出上架前：庫存不夠再問一次');
+  await p.click('.gc-ov .gc-cta.v'); await W(800);
+  const g2 = await p.evaluate(() => __fdb.get('shops/S1/plants/G2'));
+  ok(g2.vars.find(v => v.k === 'a').stock === 5 && g2.stock === 7 && g2.status === 'available', '規格庫存補到 5、總庫存 7、恢復可售');
+  ok(!errs.length, '沒有 JS 錯誤 ' + errs.join('|'));
+  console.log('PASS', pass, 'FAIL', fail); await b.close(); process.exit(fail ? 1 : 0); })();
