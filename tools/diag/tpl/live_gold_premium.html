@@ -1,0 +1,44 @@
+<style>
+.gd{position:relative;overflow:hidden;border-radius:26px;padding:2px;background:conic-gradient(from var(--ga,0deg),#7A5A12,#F7D774,#FFF6C8,#C9962B,#7A5A12,#E8B84A,#FFF1B0,#7A5A12);animation:gdSpin 6s linear infinite;box-shadow:0 0 0 1px rgba(247,215,116,.35),0 20px 50px -10px rgba(232,184,74,.45);text-align:left;isolation:isolate}
+@property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes gdSpin{to{--ga:360deg}}
+.gd-in{position:relative;overflow:hidden;border-radius:24px;background:radial-gradient(110% 80% at 85% -10%,#3A2A08 0%,#15100A 48%,#070605 100%);color:#FFF8E1}
+.gd-band{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;background:linear-gradient(90deg,#B8862B,#F7D774 30%,#FFF6C8 50%,#F7D774 70%,#B8862B);color:#2A1E05;font:900 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;white-space:nowrap}
+.gd-band i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2A1E05;margin-right:7px;animation:gdB 1.2s infinite}
+@keyframes gdB{50%{opacity:.25}}
+.gd-body{position:relative;padding:18px 18px 14px}
+.gd-big{position:absolute;right:-6px;top:6px;font:700 84px/1 'Noto Sans TC','PingFang TC',sans-serif;letter-spacing:-.04em;color:#2C220B;z-index:0;white-space:nowrap;pointer-events:none}
+.gd-body>*:not(.gd-big):not(.gd-sp){position:relative;z-index:1}
+.gd-k{font:800 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#F7D774}
+.gd-t{margin:10px 0 0;font-weight:900;font-size:31px;line-height:1.1;background:linear-gradient(100deg,#FFF6C8 0%,#F7D774 30%,#FFFFFF 45%,#E8B84A 60%,#FFF1B0 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gdT 4s ease-in-out infinite;filter:drop-shadow(0 2px 10px rgba(232,184,74,.35))}
+@keyframes gdT{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.gd-s{margin-top:8px;font-size:14px;font-weight:700;color:#F3E3B5}
+.gd-info{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.gd-info span{font-size:11.5px;font-weight:800;color:#FFF1C9;background:rgba(247,215,116,.08);border:1px solid rgba(247,215,116,.38);border-radius:999px;padding:6px 10px}
+.gd-info span.hl{background:linear-gradient(90deg,#E8B84A,#FFF1B0);border-color:transparent;color:#2A1E05}
+.gd-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(247,215,116,.3)}
+.gd-when{display:grid}.gd-when small{font-size:11px;color:#F7D774;font-weight:800}.gd-when b{font:900 18px ui-monospace,Menlo,monospace;color:#FFF8E1}
+.gd-go{position:relative;overflow:hidden;background:linear-gradient(90deg,#E8B84A,#FFF1B0,#E8B84A);color:#2A1E05;font-weight:900;font-size:14px;border-radius:999px;padding:11px 16px;white-space:nowrap;box-shadow:0 0 22px rgba(247,215,116,.45)}
+.gd-go::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent);animation:gdG 2.8s infinite}
+@keyframes gdG{60%,100%{left:130%}}
+.gd-sp{position:absolute;inset:0;pointer-events:none;z-index:0}
+.gd-sp b{position:absolute;width:10px;height:10px;background:radial-gradient(circle,#FFF6C8 0 18%,transparent 20%),linear-gradient(#FFF1B0,#FFF1B0) center/2px 100% no-repeat,linear-gradient(#FFF1B0,#FFF1B0) center/100% 2px no-repeat;filter:drop-shadow(0 0 4px #F7D774);opacity:0;animation:gdS 3.2s ease-in-out infinite}
+@keyframes gdS{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1.2) rotate(45deg)}}
+.gd-tk{overflow:hidden;border-top:1px solid rgba(247,215,116,.3);background:rgba(247,215,116,.07)}
+.gd-tk div{display:flex;width:max-content;gap:26px;padding:8px 0;font:800 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#F7D774;animation:gdK 20s linear infinite}
+@keyframes gdK{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.gd,.gd-t,.gd-go::after,.gd-sp b,.gd-tk div,.gd-band i{animation:none}}
+</style>
+<div class="gd"><div class="gd-in">
+  <div class="gd-band"><span><i></i>✦ PREMIUM</span><span>WARM-UP SPECIAL</span></div>
+  <div class="gd-body">
+    <span class="gd-big">精品</span>
+    <span class="gd-sp" aria-hidden="true"><b style="left:8%;top:18%;animation-delay:0s"></b><b style="left:62%;top:10%;animation-delay:.8s"></b><b style="left:88%;top:44%;animation-delay:1.6s"></b><b style="left:40%;top:62%;animation-delay:2.2s"></b><b style="left:74%;top:78%;animation-delay:1.1s"></b><b style="left:18%;top:82%;animation-delay:2.7s"></b></span>
+    <div class="gd-k">PREMIUM AUCTION · 回溫加開</div>
+    <div class="gd-t">{title}</div>
+    <div class="gd-s">{sub}</div>
+    <div class="gd-info"><span class="hl">✦ 精品株</span><span>🌤 回溫加開</span><span>⏱ 每件 {dur} 秒</span><span>🛡 防尾刀 {snipe} 秒</span></div>
+    <div class="gd-foot"><div class="gd-when"><small>{status}</small><b>{start}</b></div><span class="gd-go">{cta}</span></div>
+  </div>
+  <div class="gd-tk"><div><span>✦ PREMIUM AUCTION</span><span>🌤 回溫加開精品場</span><span>✦ PREMIUM AUCTION</span><span>🌤 回溫加開精品場</span><span>✦ PREMIUM AUCTION</span><span>🌤 回溫加開精品場</span><span>✦ PREMIUM AUCTION</span><span>🌤 回溫加開精品場</span></div></div>
+</div></div>
