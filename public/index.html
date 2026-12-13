@@ -7280,7 +7280,9 @@ const fmtDay=s=>s?String(s).slice(0,10).replace(/-/g,'.'):'—';
 function ago(s){ const d=(Date.now()-toMs(s))/1000; if(!isFinite(d)||d<0) return fmtDay(typeof s==='number'?tsLocal(s):s); if(d<60) return '剛剛'; if(d<3600) return Math.floor(d/60)+' 分鐘前'; if(d<86400) return Math.floor(d/3600)+' 小時前'; if(d<2592000) return Math.floor(d/86400)+' 天前'; return fmtDay(typeof s==='number'?tsLocal(s):s); }
 function fmtLeft(ms){ if(ms<=0) return '已結束'; const s=Math.floor(ms/1000),d=Math.floor(s/86400),hh=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60),ss=s%60; return (d?d+'天 ':'')+p2(hh)+':'+p2(mm)+':'+p2(ss); }
 const money=n=>'NT$ '+Number(n||0).toLocaleString('zh-TW');
-function toast(msg){ const t=h('div',{class:'toast',text:msg}); document.body.append(t); setTimeout(()=>t.remove(),2800); }
+// 提示要放在最上層：有開著的對話框（showModal，會蓋住 body）就放進去，對話框關掉時搬到下一層
+function toastPut(t){ const d=[...document.querySelectorAll('dialog[open]')].pop(); if(!d){ document.body.append(t); return; } d.append(t); d.addEventListener('close',()=>{ if(t.isConnected&&t.parentElement===d) toastPut(t); },{once:true}); }
+function toast(msg){ const t=h('div',{class:'toast',role:'status',text:msg}); toastPut(t); setTimeout(()=>t.remove(),2800); }
 const imgSrc=d=>d?.asset?(/^https?:/.test(d.asset)?d.asset:'/_blob/'+d.asset):(d?.img||'');
 function activate(el,fn){ el.tabIndex=0; el.setAttribute('role','button'); el.addEventListener('click',fn); el.addEventListener('keydown',e=>{ if(e.target===el&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); fn(e); } }); return el; }
 // 每張圖都有自己的檔名（VEIN-20261025-150912.jpg），存很多張也不會互相蓋掉
@@ -15004,8 +15006,16 @@ function lvPaint(){ const box=$('#livePage'), ev=LV.ev; if(!box||!ev) return; co
 
 /* ---- 後台：市集／拍賣會管理 ---- */
 // 拍品影片：2 分鐘內，競標時循環播放
-async function lvVidUpload(col,l){ const f=h('input',{type:'file',accept:'video/*'}); f.addEventListener('change',async()=>{ const fl=f.files[0]; if(!fl) return; const dur=await new Promise(r=>{ const v=document.createElement('video'); v.preload='metadata'; v.onloadedmetadata=()=>{ r(v.duration); URL.revokeObjectURL(v.src); }; v.onerror=()=>r(0); v.src=URL.createObjectURL(fl); }); if(dur>121){ toast('影片要在 2 分鐘以內（這支 '+Math.round(dur)+' 秒）'); return; }
-  const t=toastStay('影片上傳中…'); try{ const md=await uploadMediaFile(fl,pc=>t.set?.('影片上傳中… '+Math.round(pc*100)+'%')); await S.db.doc(col+'/'+l.pid).update({vid:md.url}); toast('✓ 已加入拍品影片'); }catch(e){ toast('上傳失敗：'+(e?.code==='invalid_argument'?'沒有權限':'請稍後再試')); } t.done(); }); f.click(); }
+async function lvVidUpload(col,l){ if(!videoGate()) return;
+  // iPhone：選檔的 input 一定要放進畫面裡，不然選完常常沒有任何反應
+  const f=h('input',{type:'file',class:'vh',accept:'video/*'}); ([...document.querySelectorAll('dialog[open]')].pop()||document.body).append(f);
+  f.addEventListener('change',async()=>{ const fl=f.files[0]; f.remove(); if(!fl) return; const t=toastStay('讀取影片中…');
+    try{ let dur=0; try{ dur=await videoDuration(fl); }catch(e){}
+      if(dur>121){ t.done(); toast('影片要在 2 分鐘以內（這支 '+Math.round(dur)+' 秒）'); return; }
+      const md=await uploadMediaFile(fl,pc=>t.set?.('影片上傳中… '+Math.round(pc*100)+'%'),{maxSec:121,dur,onStage:m=>t.set?.(m)});
+      t.set?.('儲存中…'); await S.db.doc(col+'/'+l.pid).update({vid:md.url}); t.done(); toast('✓ 已加入拍品影片');
+    }catch(e){ t.done(); const m=e?.code==='permission-denied'||e?.code==='invalid_argument'?'沒有權限（拍品已開拍或不是你的）':(e?.message||'請稍後再試'); toast('影片上傳失敗：'+m); console.warn('[VEIN] lot video',e); } });
+  f.addEventListener('cancel',()=>f.remove()); f.click(); }
 function admEvents(m){ const T=S.evTab||'mkt', L=[...(T==='mkt'?S.mkts:S.lives).values()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   m.append(admTop('市集／拍賣會', h('button',{class:'btn soft',type:'button',onclick:()=>ptEdit(),text:'🎨 限時頁按鈕外觀'}), h('button',{class:'btn lime',type:'button',onclick:()=>evEdit(T,null),text:T==='mkt'?'+ 新增市集':'+ 新增拍賣會'})),
     h('div',{class:'sd-seg',style:'margin-bottom:14px'}, ...[['mkt','🎪 市集'],['live','🔴 VEIN 拍賣會']].map(([k,l])=>h('button',{type:'button','aria-pressed':String(T===k),onclick:()=>{ S.evTab=k; renderAdmin(true); },text:l}))),
@@ -15998,8 +16008,8 @@ function admGroups(m){
 
 /* ---- 賣場裝修（認證賣家） ---- */
 const ACCENTS=['#D4F25A','#2E7D5B','#E8C9D2','#F2B84B','#7CC4E8','#B79CF2','#FF7A59','#111312'];
-async function uploadMediaFile(f,onP){
-  if (/^video\//.test(f.type)){ if(!canVideo(S.me)){ setTimeout(()=>openUpgrade('video'),50); throw new Error('影片上傳是認證會員功能（可以改傳照片）'); } let d0=0; try{ d0=await videoDuration(f); }catch(e){} if(d0>MAX_VID_SEC) throw new Error('影片最長 20 秒（目前 '+d0.toFixed(1)+' 秒），請先剪短再上傳'); try{ const cv=await compatVideo(f); f=cv.file; }catch(e){ hevcHelp(); throw new Error(HEVC_MSG); } if(f.size>60*1024*1024) throw new Error('影片檔案太大（超過 60MB），請剪短或降低畫質'); let poster; try{ poster=await videoPoster(f); }catch(e){ hevcHelp(); throw new Error('這支影片瀏覽器播不出來（多半是 iPhone 的 HEVC 格式），請轉成 MP4（H.264）'); } const pUrl=await uploadBlob(poster); const url=await uploadBlob(f,onP); return {type:'video',url,poster:pUrl}; }
+async function uploadMediaFile(f,onP,o={}){
+  if (/^video\//.test(f.type)){ if(!canVideo(S.me)){ setTimeout(()=>openUpgrade('video'),50); throw new Error('影片上傳是認證會員功能（可以改傳照片）'); } const mx=o.maxSec||MAX_VID_SEC; let d0=+o.dur||0; if(!d0) try{ d0=await videoDuration(f); }catch(e){} if(d0>mx) throw new Error('影片最長 '+Math.floor(mx)+' 秒（目前 '+d0.toFixed(1)+' 秒），請先剪短再上傳'); try{ const cv=await compatVideo(f,o.onStage); f=cv.file; }catch(e){ hevcHelp(); throw new Error(HEVC_MSG); } if(f.size>60*1024*1024) throw new Error('影片檔案太大（超過 60MB），請剪短或降低畫質'); let poster; try{ poster=await videoPoster(f); }catch(e){ hevcHelp(); throw new Error('這支影片瀏覽器播不出來（多半是 iPhone 的 HEVC 格式），請轉成 MP4（H.264）'); } const pUrl=await uploadBlob(poster); const url=await uploadBlob(f,onP); return {type:'video',url,poster:pUrl}; }
   if (/^image\//.test(f.type)){ const im=await loadImage(f), blob=await encode(im,1920,0.84); const url=await uploadBlob(blob,onP); let thumb=null; try{ thumb=await uploadBlob(await encode(im,640,0.75)); }catch(e){} return {type:'image',url,thumb}; }
   throw new Error('請選照片或影片');
 }
@@ -16601,7 +16611,7 @@ function chatConv(cid,opt={}){
 }
 function prodMini(p){ if(mystery(p)) return mysteryTile(p,true); const st=saleState(p), L=live(p), tg=L?['live','LIVE · 剩 '+fmtLeft(p.endsAtMs-Date.now())]:p.status==='sold'?['grey','已售出']:onSale(p)?(isAuc(p)?['grey','競標']:['buy',p.grp?'群組 · 可挑編號':'直購']):['grey',st[1].split(' · ')[0]];
   return h('a',{class:'cm-prod cm-prod2',href:'#/plant/'+encodeURIComponent(p.id),onclick:e=>{ e.preventDefault(); openPlant(p.id); }}, h('span',{class:'cmp-i'}, h('img',{src:cover(p),alt:''}), (p.media||[]).length>1?h('i',{text:'▦ '+(p.media||[]).length}):null), h('span',{class:'cmp-t'}, h('em',{class:'pk2-t '+tg[0],text:tg[1]}), h('b',{text:pName(p)}), h('code',{text:p.code}), memoOf(p)?h('small',{text:memoOf(p)}):null, h('strong',{class:onSale(p)?'':'dim',text:onSale(p)?priceLabel(p).main:(p.photoCount||0)+' 筆成長紀錄'}))); }
-function toastStay(msg){ const t=h('div',{class:'toast',text:msg}); document.body.append(t); return {set:x=>t.textContent=x,done:()=>t.remove()}; }
+function toastStay(msg){ const t=h('div',{class:'toast',role:'status',text:msg}); toastPut(t); return {set:x=>t.textContent=x,done:()=>t.remove()}; }
 
 /* ---- 聊天列表 ---- */
 function chatList(onPick,cur){ const box=h('div',{class:'chl-l'}); const q=h('input',{class:'chl-q',placeholder:'搜尋對話',value:CH.q||''});
