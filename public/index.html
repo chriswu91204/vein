@@ -4257,6 +4257,22 @@ body.ar-shake .pp,body.ar-shake #pgPlant{animation:arShakeP .6s cubic-bezier(.36
 .xm-ti .st{position:absolute;top:7px;left:50%;margin-left:-5px;font-size:10px;line-height:1;color:#FFD66B;text-shadow:0 0 6px #FFD66B;animation:xmTw 1.6s ease-in-out infinite}
 .xm-ti .swp{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-15px 0 0 -17px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);animation:xmRot 2.8s linear infinite}
 @keyframes xmRot{to{transform:rotate(360deg)}}
+/* ===== 植物管理：照片優先、快速動作、複製 ===== */
+.tv-row{align-content:flex-start}.rg-row{align-content:flex-start}
+.tv-row .tv-img{width:76px;height:76px;border-radius:14px}
+.tv-qa{flex:none;width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+.tv-q{display:inline-flex;align-items:center;gap:5px;height:40px;border:0;border-radius:999px;padding:0 14px;background:#EEF0EA;color:#111312;font-weight:700;font-size:13px;cursor:pointer}
+.tv-q:hover{background:#E2E5DD}
+.tv-q.kid{background:#111312;color:#fff;flex:1 1 auto;max-width:440px;justify-content:flex-start}
+.pe-noimg{display:grid;place-items:center;width:100%;height:100%;min-height:96px;background:#EEF0EA;font-size:34px;border-radius:inherit}
+.tv-q.kid b{color:#D2FF00;font-size:15px}.tv-q.kid small{opacity:.7;font-size:11.5px;font-weight:600}.tv-q.kid i{margin-left:auto;font-style:normal;color:#D2FF00;font-size:18px}
+.tv-q.tvcp{background:#D2FF00;color:#111312}
+.tv-sb.tvcp{background:#D2FF00!important;color:#111312!important}
+.rg-row{flex-wrap:wrap}
+.cb-opt:has(.cb-im){display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center}
+.cb-opt .cb-im{grid-row:span 2;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#EEF0EA;display:grid;place-items:center;font-size:18px}
+.par-swap{display:inline-flex;align-items:center;gap:6px;margin:8px 0 2px;border:1.5px dashed #111312;background:#fff;border-radius:999px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer}
+.par-swap:hover{background:#D2FF00;border-style:solid}
 /* ===== 法律與隱私、無障礙 ===== */
 :focus-visible{outline:3px solid #D2FF00;outline-offset:2px;box-shadow:0 0 0 5px #111312}
 [role=button]{cursor:pointer}
@@ -7229,7 +7245,7 @@ function combo(o){
     if (o.allowCustom&&t&&!all.some(it=>it.v.toLowerCase()===t||it.label.toLowerCase()===t)) rows.push({v:q.value.trim(),label:'使用「'+q.value.trim()+'」',custom:true});
     if (cur>=rows.length) cur=rows.length-1;
     const clr=o.clearable&&wrap.dataset.value?[h('div',{class:'cb-opt cb-clr',role:'option',onmousedown:e=>{ e.preventDefault(); set(''); close(); }}, h('b',{text:'✕ 清除（不填）'}))]:[];
-    opts.replaceChildren(...clr,...(rows.length?rows.map((it,i)=>h('div',{class:'cb-opt'+(i===cur?' on':'')+(it.custom?' cu':'')+(it.v===wrap.dataset.value?' sel':''),role:'option','data-i':String(i),onmousedown:e=>{ e.preventDefault(); pick(i); }}, h('b',{text:it.label}), it.sub?h('span',{text:it.sub}):null, it.count!=null?h('small',{text:String(it.count)}):null)):[h('div',{class:'cb-empty',text:'找不到符合的項目'})]));
+    opts.replaceChildren(...clr,...(rows.length?rows.map((it,i)=>h('div',{class:'cb-opt'+(i===cur?' on':'')+(it.custom?' cu':'')+(it.v===wrap.dataset.value?' sel':''),role:'option','data-i':String(i),onmousedown:e=>{ e.preventDefault(); pick(i); }}, it.img!==undefined?(it.img?h('img',{class:'cb-im',src:it.img,alt:'',loading:'lazy'}):h('span',{class:'cb-im',text:'🌱'})):null, h('b',{text:it.label}), it.sub?h('span',{text:it.sub}):null, it.count!=null?h('small',{text:String(it.count)}):null)):[h('div',{class:'cb-empty',text:'找不到符合的項目'})]));
   };
   const open=()=>{ if(wrap.classList.contains('ro')||list.hidden===false) return; q.value=''; cur=-1; draw(); list.hidden=false; inp.setAttribute('aria-expanded','true'); setTimeout(()=>q.focus(),0);
     document.addEventListener('pointerdown',outside,true); };
@@ -12774,7 +12790,7 @@ function keepPlants(L){ return Promise.all(L.map(p=>S.db.doc(pPath(p)).update({p
 const purgeBox=L=>L.length?h('div',{class:'purge-n'}, h('span',{}, h('b',{text:'⚠ '+(L.length>1?L.length+' 株':'這株')+'超過 2 年沒有更新'}), h('small',{text:fmtDay(tsLocal(Math.min(...L.map(p=>p.purgeAt))))+' 會清除'})), h('button',{type:'button',class:'btn ink sm',onclick:e=>{ const box=e.currentTarget.closest('.purge-n'); keepPlants(L).then(()=>box?.remove()); },text:L.length>1?'全部保留':'保留這株'})):null;
 function ownBar(p){ if(!p||!S.me||!holds(p)) return null; const L=listed(p), sold=p.status==='sold', canSell=hasShop()&&p.shop===S.me&&!sold;
   return h('div',{class:'own-bar'}, p.purgeAt?purgeBox([p]):null, h('span',{class:'own-t'}, h('i',{text:'🌱'}), h('b',{text:'你的植物'}), h('small',{text:saleState(p)[1].split(' · ')[0]})),
-    h('div',{class:'own-a'}, h('button',{type:'button',class:'btn ink sm',onclick:()=>editPlant(p.id,'rec'),text:'📸 加紀錄／換封面'}), h('button',{type:'button',class:'btn soft sm',onclick:()=>editPlant(p.id,'data'),text:'✏️ 改資料'}),
+    h('div',{class:'own-a'}, h('button',{type:'button',class:'btn ink sm',onclick:()=>editPlant(p.id,'rec'),text:'📸 加紀錄／換封面'}), h('button',{type:'button',class:'btn soft sm',onclick:()=>editPlant(p.id,'data'),text:'✏️ 改資料'}), canCopy(p)?h('button',{type:'button',class:'btn soft sm',onclick:()=>plantCopy(p),text:'⧉ 複製一株'}):null,
       canSell?h('button',{type:'button',class:'btn '+(L?'soft':'lime')+' sm',onclick:()=>editPlant(p.id,'sale'),text:L?'🏷 改價格／販售':'🏷 上架販售'}):null,
       ownerOf(p)===S.me&&!S.work?h('button',{type:'button',class:'btn soft sm',onclick:()=>openF2F(p),text:'🤝 面對面轉移'}):null,
       isVerified(S.me)&&p.shop===S.me&&onSale(p)&&!S.work?h('button',{type:'button',class:'btn soft sm',onclick:()=>{ S.boostPick=p.id; openAdmin(); setTimeout(()=>{ S.admTab='boost'; renderAdmin(true); },60); },text:'👑 置頂／精選'}):null)); }
@@ -13334,7 +13350,7 @@ function renderHistory(force){
           const phs=picker.get(), reg=nowLocal(), when=dt.dataset.touched?dt.value:null, btn=x.submitter||composer.querySelector('button[type=submit]'); btn.disabled=true;
           try{ if(!phs.length) await S.db.collection(pPath(p)+'/photos').doc().set({ev:true,title,stage:title,note:no.value.trim(),takenAt:when||reg,takenSource:'manual',registeredAt:reg});
             else { for(const m0 of phs) await S.db.collection(pPath(p)+'/photos').doc().set({...m0.full,thumb:m0.thumb||null,poster:m0.video?m0.thumb:null,takenAt:when||m0.takenAt,takenSource:when?'manual':m0.takenSource,title,stage:title,note:no.value.trim(),registeredAt:reg});
-              const cur=S.plants.get(p.id), latest=phs.map(z=>when||z.takenAt).sort().pop(), upd={photoCount:(cur.photoCount||0)+phs.length,media:[...mediaOf(phs),...(cur.media||[])].slice(0,12)}; if(!cur.coverThumb) upd.coverThumb=cur.thumb||phs[0].thumb; if(!cur.lastPhotoAt||latest>=cur.lastPhotoAt){ upd.thumb=phs[phs.length-1].thumb; upd.lastPhotoAt=latest; upd.lastStage=title; } if(lv.value) upd.leaves=Number(lv.value); await S.db.doc(pPath(p)).update(upd); }
+              const cur=S.plants.get(p.id), latest=phs.map(z=>when||z.takenAt).sort().pop(), upd=copyUnhide(cur,{photoCount:(cur.photoCount||0)+phs.length,media:[...mediaOf(phs),...(cur.media||[])].slice(0,12)}); if(!cur.coverThumb) upd.coverThumb=cur.thumb||phs[0].thumb; if(!cur.lastPhotoAt||latest>=cur.lastPhotoAt){ upd.thumb=phs[phs.length-1].thumb; upd.lastPhotoAt=latest; upd.lastStage=title; } if(lv.value) upd.leaves=Number(lv.value); await S.db.doc(pPath(p)).update(upd); }
             S.histNew=false; toast('已加入履歷'); renderHistory(true); }catch(ex){ btn.disabled=false; er.textContent='加入失敗，請稍後再試。'; } }},
         h('h3',{text:'新增一個時間點'}), h('div',{class:'two'}, field('標題（可自訂，也可以從建議挑）',ti), field('發生時間（沒改的話用照片拍攝時間）',dt)), field('說明',no), fieldBox('照片或影片（選填，可多張；影片 20 秒內（認證會員））',picker.el), h('div',{class:'two'}, field('目前葉片數（選填）',lv), h('div')), er,
         h('div',{class:'row'}, h('button',{class:'btn pri',type:'submit',text:'加入履歷'}), h('button',{class:'btn soft',type:'button',onclick:()=>{ S.histNew=false; renderHistory(true); },text:'取消'})));
@@ -15288,6 +15304,32 @@ function openMemberQR(){ if(needLogin()) return; let cur=lsGet('vein.mqT','volt'
   openDialog('🔳 我的會員 QR',h('div',{class:'mq'}, big, strip, h('div',{class:'row',style:'gap:8px'}, h('button',{class:'btn lime lg',type:'button',onclick:out,text:'↗ 分享／下載圖片'}), h('button',{class:'btn soft',type:'button',onclick:()=>copyText(siteUrl()+'#/add/'+encodeURIComponent(memberId())),text:'🔗 複製加好友連結'}))),true); paint(); }
 
 /* ---- 每株植物的常用動作（植物管理選單、編輯頁「更多」共用） ---- */
+/* ---- 複製植株：同品種、同父母本、同備註／標籤，一鍵多一株（新編號、沒有照片、未上架；補第一張照片時自動公開） ---- */
+const parRecent=()=>lsGet('vein.parRecent',[]).filter(id=>S.plants.has(id));
+function parRemember(...ids){ const L=[...ids.filter(Boolean),...lsGet('vein.parRecent',[])]; lsSet('vein.parRecent',[...new Set(L)].slice(0,12)); }
+const canCopy=p=>!!p&&!!S.me&&!S.work&&p.shop===S.me&&!isGoods(p)&&!isLot(p);
+async function plantCopy(p,n=1){ if(!canCopy(p)){ toast(isLot(p)||isGoods(p)?'整盤或周邊不能複製':'只能複製自己登錄的植物'); return []; }
+  n=Math.max(1,Math.min(50,Math.floor(+n||1))); const kind=p.kind||'mother', mom=kind==='pup'?S.plants.get(p.momId||p.parentId):null;
+  const ser=nextSerial(), codes=[], base=mom?pupMax(mom):0;
+  for(let i=0;i<n;i++) codes.push(mom?`${mom.code}-S${p2(base+i+1)}`:fmtCode(genusCode(p.species),ser+i));
+  if (codes.some(c=>all().some(x=>x.code===c))){ toast('編號重複了，請重新整理後再試'); return []; }
+  const t=toastStay('複製中…'), made=[], reg=nowLocal(), nn=v=>v===undefined?null:v;
+  try{ for(const code of codes){ const ref=S.db.collection(`shops/${S.me}/plants`).doc();
+      const data={code,kind,species:p.species||'',cultivar:p.cultivar||'',cross:p.cross||'',leaves:null,status:'keep',listed:false,listedAt:null,notes:p.notes||'',
+        momId:nn(p.momId),momCode:nn(p.momCode),dadId:nn(p.dadId),dadCode:nn(p.dadCode),parentId:nn(p.parentId),parentCode:nn(p.parentCode),momExt:nn(p.momExt),dadExt:nn(p.dadExt),
+        batch:nn(p.batch),grp:nn(p.grp),thumb:null,coverThumb:null,createdAt:reg,lastPhotoAt:null,lastStage:null,photoCount:0,media:[],hidden:true,private:!!p.private,tags:[...tagsOf(p)],
+        mode:'fixed',price:isAuc(p)?null:nn(p.price),endsAtMs:null,copyOf:p.id};
+      await ref.set(data); S.plants.set(ref.id,{id:ref.id,...data,shop:S.me}); made.push(ref.id); t.set?.('複製中… '+made.length+'/'+n); }
+    if(!mom) await bumpSerial(ser+n); parRemember(p.momId||p.parentId,p.dadId);
+    t.done(); toast('⧉ 已複製'+(n>1?' '+n+' 株：'+codes[0]+' → '+codes[n-1]:'成 '+codes[0])+'，拍一張照片就會公開');
+  }catch(e){ t.done(); toast('複製失敗：'+(e?.code==='invalid_argument'?'沒有權限':e?.message||'請稍後再試')); }
+  if (made.length){ renderAll(); if(n===1){ S.peTab='rec'; S.admEdit=made[0]; S.batchDone=null; if(adm.open) renderAdmin(true); else editPlant(made[0],'rec'); } else if(adm.open) renderAdmin(true); }
+  return made; }
+function plantCopyAsk(p){ const i=h('input',{type:'number',min:1,max:50,value:3,inputmode:'numeric','aria-label':'要複製幾株'});
+  openDialog('⧉ 複製多株', h('div',{class:'form'}, h('p',{class:'hint',text:'跟 '+p.code+' 同品種、同父母本、同備註與標籤。每株有新編號，照片之後再補。'}), field('要複製幾株（最多 50）',i),
+    h('button',{class:'btn pri lg',type:'button',onclick:async e=>{ e.currentTarget.disabled=true; const n=+i.value||1; dlg.close(); await plantCopy(p,n); },text:'複製'})), true); }
+// 複製出來還沒照片的植株：補第一張照片時自動公開
+const copyUnhide=(cur,upd)=>{ if(cur&&cur.copyOf&&!cur.photoCount&&cur.hidden&&cur.shop===S.me) upd.hidden=false; return upd; };
 function plantDel(p,after){ if(!p||p.shop!==S.me||isLocked(p)){ toast(isLocked(p)?'轉移過所有權的植株不能刪除，可以改成不展示':'只有登錄的賣場可以刪除'); return; }
   if(!confirm('確定永久刪除 '+p.code+'？\n照片、成長紀錄會一起刪掉，無法復原。')) return; deletePlants([p]).then(r=>{ if(r.n){ toast('已刪除 '+p.code); if(S.admEdit===p.id) S.admEdit=null; after?after():renderAdmin(true); } else toast('刪除失敗'); }); }
 function plantQuick(p,openE){ const mineShop=p.shop===S.me&&!S.work, cd=custd(p), canList=!listed(p)&&p.status!=='sold'&&!p.blocked&&((mineShop&&hasShop())||cd);
@@ -15296,6 +15338,8 @@ function plantQuick(p,openE){ const mineShop=p.shop===S.me&&!S.work, cd=custd(p)
     ['📜','履歷',()=>openHistory(p.id)]]}; }
 function plantMoreBtns(p){ const own=ownerOf(p)===S.me&&!S.work, mineShop=p.shop===S.me&&!S.work, cd=custd(p), C='compact';
   return ['更多',
+    canCopy(p)?['⧉','複製這株','同品種、同父母本，新編號',()=>plantCopy(p)]:null,
+    canCopy(p)?['⧉','複製多株…','一次多幾株同一組',()=>plantCopyAsk(p),C]:null,
     ['🔗','複製連結','',()=>copyText(plantUrl(p)),C],
     ['📶','寫入 NFC 貼紙','',()=>writeNfc(p),C],
     own||cd?['🌱','分出側芽','',()=>rgAddKids(p,'pup'),C]:null,
@@ -15438,7 +15482,8 @@ function admReg(m){
         h('div',{class:'rg-rm'}, h('b',{class:'rg-rn'+(String(nm).length>24?' long':''),text:nm}), h('div',{class:'rg-rc mono',text:p.code}), sub?h('div',{class:'rg-rs',text:sub}):null, memoEl(p,'sm'),
           h('div',{class:'rg-rt'}, h('span',{class:'tag '+kindTag(p),text:kindLabel(p)}), saleChip(p), p.hidden?h('span',{class:'tag',text:'不展示'}):null, p.private?h('span',{class:'tag priv',text:'🔒 私人'}):null),
           h('div',{class:'rg-rx'}, (p.photoCount||0)+' 筆紀錄'+(p.lastPhotoAt?' · '+fmtDay(p.lastPhotoAt):'')+(parTxt(p)!=='—'?' · 親本 '+parTxt(p):''))),
-        moreBtn(()=>plantMenu(p)));
+        moreBtn(()=>plantMenu(p)),
+        canCopy(p)?h('div',{class:'tv-qa'}, h('button',{type:'button',class:'tv-q tvcp',onclick:e=>{ e.stopPropagation(); plantCopy(p); },text:'⧉ 複製'})):null);
       return rowClick(r,p,()=>openE(p)); })));
   function tierView(){
     const byId=byIdAll, kidMap=new Map(), dadMap=new Map();
@@ -15454,8 +15499,11 @@ function admReg(m){
           h('div',{class:'tv-t'}, h('span',{class:'tag '+kindTag(p),text:kindLabel(p)}), saleChip(p), p.hidden?h('span',{class:'tag',text:'不展示'}):null, p.private?h('span',{class:'tag priv',text:'🔒 私人'}):null, isLocked(p)?h('span',{class:'tag',text:'已轉手'}):null),
           memoEl(p,'sm'), h('div',{class:'rg-rx',text:(p.photoCount||0)+' 筆紀錄'+(p.lastPhotoAt?' · '+fmtDay(p.lastPhotoAt):'')})),
         moreBtn(()=>plantMenu(p)),
-        has?h('button',{type:'button',class:'tv-kids2',onclick:e=>{ e.stopPropagation(); drillTo(p); }}, h('span',{}, '🌿 看後代 ', h('b',{text:String(all+dk.length)}), ' 株', h('small',{text:kidsTxt?' · '+kidsTxt:''})), h('i',{text:'›'})):null);
-      return rowClick(r,p,()=>has?drillTo(p):openE(p)); };
+        h('div',{class:'tv-qa'},
+          has?h('button',{type:'button',class:'tv-q kid',onclick:e=>{ e.stopPropagation(); drillTo(p); }}, '🌿 後代 ', h('b',{text:String(all+dk.length)}), kidsTxt?h('small',{text:kidsTxt}):null, h('i',{text:'›'})):null,
+          h('button',{type:'button',class:'tv-q',onclick:e=>{ e.stopPropagation(); S.peTab='rec'; openE(p); },text:'📸 紀錄'}),
+          canCopy(p)?h('button',{type:'button',class:'tv-q tvcp',title:'複製一株：同品種、同父母本',onclick:e=>{ e.stopPropagation(); plantCopy(p); },text:'⧉ 複製'}):null));
+      return rowClick(r,p,()=>openE(p)); };
     const stackRow=(k,L)=>{ L.sort(vSort); const p0=L[0], key='st:'+k, open=!!F.open[key], allOn=L.every(p=>sel.has(p.id)), pics=L.filter(p=>p.thumb).slice(0,3);
       const kinds=[...new Set(L.map(p=>KIND[p.kind||'mother']))].join('、'), par=[parLbl(p0,'m'),parLbl(p0,'d')].filter(Boolean).join(' × ');
       const title=p0.cultivar||short(p0.species)||'未命名';
@@ -15467,7 +15515,7 @@ function admReg(m){
           h('div',{class:'tv-t'}, h('span',{class:'tag dark',text:(kinds.includes('、')?'一疊':kinds)+' · '+L.length+' 株'})),
           par?h('div',{class:'memo sm'}, h('i',{text:'親本'}), h('span',{text:par+(p0.momId&&S.plants.has(p0.momId)?'':'（不在 VEIN 上）')})):null),
         moreBtn(()=>stackMenu(L,title)),
-        h('div',{class:'tv-sbar'}, h('button',{type:'button',class:'tv-sb',onclick:e=>{ e.stopPropagation(); tog(); }}, open?'⌃ 收起':'⌄ 打開 '+L.length+' 株'), h('button',{type:'button',class:'tv-sb pg',onclick:e=>{ e.stopPropagation(); openBatchPage(L); }}, '📄 這疊的頁面'), h('button',{type:'button',class:'tv-sb ed',onclick:e=>{ e.stopPropagation(); openBulkEdit(L,title+' · '+L.length+' 株'); }}, '✏️ 改整疊'), h('button',{type:'button',class:'tv-sb add',onclick:e=>{ e.stopPropagation(); rgAddTo(L,title); }}, '＋ 加進這疊')));
+        h('div',{class:'tv-sbar'}, h('button',{type:'button',class:'tv-sb',onclick:e=>{ e.stopPropagation(); tog(); }}, open?'⌃ 收起':'⌄ 打開 '+L.length+' 株'), h('button',{type:'button',class:'tv-sb pg',onclick:e=>{ e.stopPropagation(); openBatchPage(L); }}, '📄 這疊的頁面'), h('button',{type:'button',class:'tv-sb ed',onclick:e=>{ e.stopPropagation(); openBulkEdit(L,title+' · '+L.length+' 株'); }}, '✏️ 改整疊'), h('button',{type:'button',class:'tv-sb add',onclick:e=>{ e.stopPropagation(); rgAddTo(L,title); }}, '＋ 加進這疊'), canCopy(L[L.length-1])?h('button',{type:'button',class:'tv-sb tvcp',onclick:e=>{ e.stopPropagation(); plantCopy(L[L.length-1]); }}, '⧉ 再複製一株'):null));
       head.addEventListener('click',e=>{ if(e.target.closest('input,button,label')) return; if(picking) selAll(L,!allOn); else tog(); });
       return h('div',{class:'tv-stw'}, head, open?h('div',{class:'tv-stk'}, ...L.map(row)):null); };
     const groupsOf=L=>{ const m=new Map(); L.forEach(c=>{ const G=c.grp&&groupMeta(c.shop,c.grp); const k=c.kind==='pup'?'pup':G?'g:'+c.grp:c.batch?'b:'+c.batch+'|'+(c.kind||''):'one:'+(c.kind||''); if(!m.has(k)) m.set(k,[]); m.get(k).push(c); });
@@ -15548,7 +15596,7 @@ function admReg(m){
 }
 /* ---- 父母本選擇器：用編號或品種搜尋所有已登錄的植株 ---- */
 function parentPicker(o){
-  const items=()=>vis().filter(p=>!p.blocked&&p.id!==o.self&&(S.admin&&!S.work||hadPlant(p,S.me))).sort((a,b)=>((b.shop===S.me)-(a.shop===S.me))||(a.code||'').localeCompare(b.code||'',undefined,{numeric:true})).map(p=>({v:p.id,label:p.code,sub:short(p.species)+(p.cultivar?' '+p.cultivar:'')+' · '+kindLabel(p)+' · '+(p.shop===S.me?'我的':shopName(p.shop))}));
+  const items=()=>{ const rc=parRecent(), ri=new Map(rc.map((id,i)=>[id,i])); return vis().filter(p=>!p.blocked&&p.id!==o.self&&(S.admin&&!S.work||hadPlant(p,S.me))).sort((a,b)=>((ri.has(b.id)?1:0)-(ri.has(a.id)?1:0))||((ri.get(a.id)??0)-(ri.get(b.id)??0))||((b.shop===S.me)-(a.shop===S.me))||(a.code||'').localeCompare(b.code||'',undefined,{numeric:true})).map(p=>({v:p.id,label:p.code,sub:short(p.species)+(p.cultivar?' '+p.cultivar:'')+' · '+kindLabel(p)+' · '+(p.shop===S.me?'我的':shopName(p.shop))+(ri.has(p.id)?' · 🕘 最近用過':''),img:p.coverThumb||p.thumb?cover(p):null})); };
   const c=combo({items,value:o.value&&S.plants.has(o.value)?o.value:'',placeholder:o.placeholder||'點選後搜尋編號或品種',searchPh:'輸入編號或品種，例如 AN-VEN-00012',allowCustom:o.external!==false,clearable:true,onPick:()=>o.onChange&&o.onChange()});
   if (o.value&&!S.plants.has(o.value)) c.set(o.value,true);
   const mineOK=x=>(S.admin&&!S.work)||hadPlant(x,S.me); const get=()=>{ const v=(c.get()||'').trim(); if(!v) return null; if(S.plants.has(v)){ const x=S.plants.get(v); if(mineOK(x)) return {id:x.id,code:x.code,p:x}; return {id:null,code:x.code}; } const x=findByCode(v); if(x&&mineOK(x)) return {id:x.id,code:x.code,p:x}; return {id:null,code:v.toUpperCase()}; };
@@ -15577,7 +15625,8 @@ function admNew(m, preset){
   const cvIn=h('input',{'data-k':'cultivar',maxlength:60,placeholder:'例如 Red Queen 2.0'}), crIn=h('input',{'data-k':'cross',maxlength:80,placeholder:'例如：Red Queen 2.0 × 銀色襯裙、斑葉、已發根'});
   const momP=parentPicker({value:preset.momId,onChange:()=>sync()}), dadP=parentPicker({value:preset.dadId,onChange:()=>sync()});
   const momX=extParent('母本'), dadX=extParent('父本'); momX.onToggle=()=>sync(); dadX.onToggle=()=>sync();
-  const momLbl=h('span'), momF=h('div',{class:'field'}, momLbl, momP.el), dadF=h('div',{class:'field'}, h('span',{}, '父本 ♂', reqTag(false)), dadP.el);
+  const swapBtn=h('button',{type:'button',class:'par-swap',onclick:()=>{ const a=momP.get(), b=dadP.get(); if(kind==='pup'){ toast('側芽只有母株，不能交換'); return; } if(!a&&!b){ toast('先選父母本再交換'); return; } if(b) momP.set(b.id||b.code); else momP.clear(); if(a) dadP.set(a.id||a.code); else dadP.clear(); if(!crIn.dataset.touched) crIn.value=''; sync(); toast('已交換：♀ 母本（種子親）⇄ ♂ 父本（花粉親）'); }},'⇄ 交換母本／父本');
+  const momLbl=h('span'), momF=h('div',{class:'field'}, momLbl, momP.el), dadF=h('div',{class:'field'}, h('span',{}, '父本 ♂（花粉親）', reqTag(false)), dadP.el);
   const tgN=tagInput(preset.kind==='seedling'?['實生苗']:[]);
   const KV={mother:['🪴','母株','成株',['母本','選填'],['父本','選填']],pup:['🌿','側芽','從母株分出',['母株','必填'],['父本','—']],seedling:['🌱','實生苗','種子播的',['母本','必填'],['父本','選填']]};
   const seg=h('div',{class:'kseg'}, ...Object.entries(KV).map(([k,[ic,l,d]])=>h('button',{type:'button','data-t':k,'aria-pressed':String(kind===k)}, h('i',{text:ic}), h('b',{text:l}), h('small',{text:d}))));
@@ -15601,8 +15650,8 @@ function admNew(m, preset){
     h('div',{'data-tour':'species'}, step(3,'名稱',null,
       h('div',{class:'two'}, fl('分類（屬）',true,spC.el,true), fl('種名／品種名',false,epIn)),
       h('div',{class:'codebox',style:'margin-top:4px'}, codeLbl, codeEl, codeSub))),
-    step(4,'親本',null,
-      h('div',{class:'two'}, momF, dadF), h('div',{class:'xps'}, momX.el, dadX.el)),
+    step(4,'親本','交配寫法：母本 × 父本',
+      h('div',{class:'two'}, momF, dadF), swapBtn, h('div',{class:'xps'}, momX.el, dadX.el)),
     SHOPM()?step(5,'要上架嗎？',null,
       h('label',{class:'row nf-sw','data-tour':'listsw'}, listSw, h('span',{}, h('b',{text:'登錄後直接上架販售'}), reqTag(false))), saleBox):null,
     h('details',{class:'panel nf-more'}, h('summary',{}, h('b',{text:'更多資料'}), reqTag(false), h('small',{text:'備註・葉片數・標籤・說明・公開'})),
@@ -15627,7 +15676,7 @@ function admNew(m, preset){
   function sync(){
     const mo=momP.get(), da=dadP.get();
     momF.hidden=false; dadF.hidden=kind==='pup'; dadX.el.hidden=kind==='pup'; kWarn.hidden=!(kind==='mother'&&(mo||da||momX.on()||dadX.on()));
-    momLbl.textContent=kind==='pup'?'母株':'母本 ♀'; momTag.replaceChildren(reqTag(kind!=='mother'));
+    momLbl.textContent=kind==='pup'?'母株':'母本 ♀（種子親）'; momTag.replaceChildren(reqTag(kind!=='mother'));
     let code;
     if (kind==='pup'&&!mo?.p&&momX.on()){ code=fmtCode(genusCode(spC.get()||'XX'),serial); codeLbl.textContent='側芽編號 · 母株不在 VEIN，用流水號'; codeSub.textContent='屬代碼 '+genusCode(spC.get()||'XX')+' · 賣家代碼 '+shopCode()+' · 流水號 '+String(serial).padStart(5,'0'); }
     else if (kind==='pup'){ code=mo?.p?nextPup(mo.p):'— 先選母株 —'; codeLbl.textContent='側芽編號 · 接在母株後面'; codeSub.textContent=mo?.p?'母株 '+mo.p.code+' · '+short(mo.p.species):'側芽的母株要是已經登錄的植株';
@@ -15661,7 +15710,7 @@ function admNew(m, preset){
         momId:mo?.id||null,momCode:mo?.code||(mX?(mX.code||mX.name):null),dadId:kind!=='pup'?(da?.id||null):null,dadCode:kind!=='pup'?(da?.code||(dX?(dX.code||dX.name):null)):null,parentId:kind==='pup'?(mo?.id||null):null,parentCode:kind==='pup'?(mo?.code||(mX?(mX.code||mX.name):null)):null,momExt:mX,dadExt:dX,
         thumb:ph.thumb,coverThumb:ph.thumb,createdAt:reg,lastPhotoAt:phs.map(x=>x.takenAt).sort().pop(),lastStage:stageSel.value,photoCount:phs.length,media:mediaOf(phs),hidden:!show.checked,private:privSw.checked,tags:tgN.get(),...s};
       await ref.set(data); for(const x of phs) await ref.collection('photos').doc().set({...x.full,thumb:x.thumb||null,poster:x.video?x.thumb:null,takenAt:x.takenAt,takenSource:x.takenSource,stage:stageSel.value,note:'',registeredAt:reg});
-      S.plants.set(ref.id,{id:ref.id,...data,shop:S.me}); if(kind!=='pup'||pupExt) await bumpSerial(serial+1); toast(code+' 已登錄'+(L?'並上架':'')); S.newPreset=null; S.admTab='reg'; S.admEdit=ref.id; renderAdmin(true);
+      parRemember(data.momId,data.dadId); S.plants.set(ref.id,{id:ref.id,...data,shop:S.me}); if(kind!=='pup'||pupExt) await bumpSerial(serial+1); toast(code+' 已登錄'+(L?'並上架':'')); S.newPreset=null; S.admTab='reg'; S.admEdit=ref.id; renderAdmin(true);
     }catch(ex){ btn.disabled=false; btn.textContent=label; err.textContent=ex?.code==='invalid_argument'?'登錄失敗：沒有權限，或照片太大。':'登錄失敗，請稍後再試。'; } });
   if (preset.lot||preset.list) m.append(admTop('上架販售'), listWays(preset.lot?'lot':'new'), preset.list?'':h('div',{class:'lot-flow'}, ...[['🪴','1 盤 = 1 個編號'],['🔢','填數量'],['🛒','買家選幾株'],['📉','自動扣庫存']].map(([ic,t],i)=>[i?h('i',{class:'lf-ar',text:'→'}):null, h('span',{class:'lf'}, h('b',{text:ic}), h('small',{text:t}))]).flat().filter(Boolean)), f);
   else m.append(admTop('登錄一株', h('button',{class:'btn soft',type:'button',onclick:()=>{ S.admTab='batch'; renderAdmin(true); },text:'一次很多株？批量登錄 →'})), f);
@@ -15815,7 +15864,7 @@ function admBatch(m){
   const noteIn=h('textarea',{rows:3,maxlength:400,placeholder:'這一批共同的說明，例如：2026 春季播種、3～4 片葉'});
   const momP=parentPicker({value:B.sh.momId,onChange:()=>sync()}), dadP=parentPicker({value:B.sh.dadId,onChange:()=>sync()});
   const momX=extParent('母本'), dadX=extParent('父本'); momX.onToggle=()=>sync();
-  const momLbl=h('span'), bMomTag=h('span'), momF=h('div',{class:'field'}, h('span',{}, momLbl, bMomTag), momP.el), dadF=h('div',{class:'field'}, h('span',{}, '父本 ♂', reqTag(false)), dadP.el);
+  const momLbl=h('span'), bMomTag=h('span'), momF=h('div',{class:'field'}, h('span',{}, momLbl, bMomTag), momP.el), dadF=h('div',{class:'field'}, h('span',{}, '父本 ♂（花粉親）', reqTag(false)), dadP.el);
   const start=h('input',{type:'number',min:1,max:99999,value:B.sh.start||nextSerial()}), startF=h('label',{class:'field'}, h('span',{}, '起始流水號', reqTag(false), h('em',{class:'f-tip',text:'通常不用改'})), start);
   const stageSel=h('select',{}), tg=tagInput(B.sh.tags||[]), sale=saleFields(null), modeSel=sale.el.querySelector('[data-k=mode]'); sale.el.querySelector('[data-k=stock]')?.closest('.field')?.remove(); sale.el.querySelector('.lot-hint')?.remove();
   const show=h('input',{type:'checkbox',class:'sw',checked:true}), listSw=h('input',{type:'checkbox',class:'sw'}), saleBox=h('div',{hidden:true,style:'margin-top:10px'}, sale.el);
@@ -15837,7 +15886,7 @@ function admBatch(m){
     kWarn.hidden=!(kind==='mother'&&(mo||da||momX.on()||dadX.on()));
     const pupX=kind==='pup'&&!mo?.p&&momX.on();
     momF.hidden=false; dadF.hidden=kind==='pup'; dadX.el.hidden=kind==='pup'; startF.hidden=kind==='pup'&&!pupX;
-    momLbl.textContent=kind==='pup'?'母株':'母本 ♀'; bMomTag.replaceChildren(reqTag(kind!=='mother'));
+    momLbl.textContent=kind==='pup'?'母株':'母本 ♀（種子親）'; bMomTag.replaceChildren(reqTag(kind!=='mother'));
     if (kind==='pup'&&mo?.p){ const g=genusOf(mo.p.species); spC.set(TAX_BY.get(g.toLowerCase())?.sci||g,true); epIn.value=[normSp(mo.p.species).slice(g.length).trim(),mo.p.cultivar].filter(Boolean).join(' '); if(!crIn.value) crIn.value=mo.p.cross||''; }
     if (kind==='seedling'){ if(mo?.p&&!spC.get()){ const g=genusOf(mo.p.species); spC.set(TAX_BY.get(g.toLowerCase())?.sci||g,true); } if(!crIn.dataset.touched&&(mo||da)) crIn.value=[parLabel(mo),parLabel(da)].filter(Boolean).join(' × '); }
     spC.lock(kind==='pup'&&!!mo?.p); epIn.readOnly=kind==='pup'&&!!mo?.p;
@@ -16859,7 +16908,7 @@ function admGuard(m){
   draw();
 }
 if (location.hostname==='localhost') window.__lvDbg=()=>{ const e=LV.ev; if(!e) return null; if(e.phase==='done') return {done:true}; const c=e.cur; if(!c) return null; return {lid:c.lid,i:c.i||0,left:c.endsAt-lvNow(),pv:!!lvPrev(c),gap:!!c.gapUntil,top:c.top?.uid||null,me:S.me}; };
-if (location.hostname==='localhost') window.__vein={S,openShare:(p,m)=>openShare(p,m),openShopShare:u=>openShopShare(u),saveSocial:x=>saveSocial(x),mySocial:()=>mySocial(),openPhone:r=>openPhone(r),openCart:()=>openCart(),openChat:(u,o)=>openChat(u,o),canVideo:u=>canVideo(u),openFriends:x=>openFriends(x),openMemberQR:()=>openMemberQR(),friendsOk:()=>friendsOk(),mqDraw:(...a)=>mqDraw(...a),rA:()=>renderAdmin(true),custSheet:p=>custSheet(p),CU,plantMore:p=>plantMoreBtns(p),rgSheet:(...a)=>rgSheet(...a),plantQuick:p=>plantQuick(p,()=>{}),FD:()=>FD,rs:()=>renderShop(true),pushCard:n=>pushCard(n),admPhonePanel:(u,p)=>admPhonePanel(u,p),vwFlush:()=>vwFlush(),admViews:u=>admViews(u),ghPoster:(...a)=>ghPoster(...a),placeBid:(i,a)=>placeBid(i,a),ezEgg:i=>ezEgg(i),editPlant:(i,t)=>editPlant(i,t),bidsFor:id=>bidsFor(id),sdRender,SD_DEF,openShare,canVideo:u=>canVideo(u),rateOK,listed,lsGet,abuseReport,renderAll,live,memberOK,eligCheck,bidsFor,openVerify,smsTake,aucPoster,rafPoster,gridPoster,shopPosterData,groupPosterData,openAucShare,openRaffleShare,openShopShare,openGroupShare,get SF_COMP(){ return SF_COMP; },renderShop,shareBatch,batchKeyOf,prepareMedia,videoDuration,videoPoster};
+if (location.hostname==='localhost') window.__vein={S,plantCopy:(p,n)=>plantCopy(p,n),plantCopyAsk:p=>plantCopyAsk(p),openShare:(p,m)=>openShare(p,m),openShopShare:u=>openShopShare(u),saveSocial:x=>saveSocial(x),mySocial:()=>mySocial(),openPhone:r=>openPhone(r),openCart:()=>openCart(),openChat:(u,o)=>openChat(u,o),canVideo:u=>canVideo(u),openFriends:x=>openFriends(x),openMemberQR:()=>openMemberQR(),friendsOk:()=>friendsOk(),mqDraw:(...a)=>mqDraw(...a),rA:()=>renderAdmin(true),custSheet:p=>custSheet(p),CU,plantMore:p=>plantMoreBtns(p),rgSheet:(...a)=>rgSheet(...a),plantQuick:p=>plantQuick(p,()=>{}),FD:()=>FD,rs:()=>renderShop(true),pushCard:n=>pushCard(n),admPhonePanel:(u,p)=>admPhonePanel(u,p),vwFlush:()=>vwFlush(),admViews:u=>admViews(u),ghPoster:(...a)=>ghPoster(...a),placeBid:(i,a)=>placeBid(i,a),ezEgg:i=>ezEgg(i),editPlant:(i,t)=>editPlant(i,t),bidsFor:id=>bidsFor(id),sdRender,SD_DEF,openShare,canVideo:u=>canVideo(u),rateOK,listed,lsGet,abuseReport,renderAll,live,memberOK,eligCheck,bidsFor,openVerify,smsTake,aucPoster,rafPoster,gridPoster,shopPosterData,groupPosterData,openAucShare,openRaffleShare,openShopShare,openGroupShare,get SF_COMP(){ return SF_COMP; },renderShop,shareBatch,batchKeyOf,prepareMedia,videoDuration,videoPoster};
 /* ================= 加到主畫面（像 App 一樣）＋手機推播 ================= */
 const UA=navigator.userAgent;
 const isIOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
@@ -17494,7 +17543,7 @@ function admEditor(m, id){
     b.disabled=true; b.textContent='上傳中…';
     try{ const reg=nowLocal();
       for (const x of phs) await S.db.collection(pPath(p)+'/photos').doc().set({...x.full,thumb:x.thumb||null,poster:x.video?x.thumb:null,takenAt:x.takenAt,takenSource:x.takenSource,stage,title:stage,note,registeredAt:reg});
-      const cur=S.plants.get(p.id), latest=phs.map(x=>x.takenAt).sort().pop(), upd={photoCount:(cur.photoCount||0)+phs.length,media:[...mediaOf(phs),...(cur.media||[])].slice(0,12)}; if(!cur.coverThumb) upd.coverThumb=cur.thumb||phs[0].thumb; if(!cur.lastPhotoAt||latest>=cur.lastPhotoAt){ upd.thumb=phs[phs.length-1].thumb; upd.lastPhotoAt=latest; upd.lastStage=stage; } const lv=rec.querySelector('[data-r=leaves]').value; if(lv) upd.leaves=Number(lv);
+      const cur=S.plants.get(p.id), latest=phs.map(x=>x.takenAt).sort().pop(), upd=copyUnhide(cur,{photoCount:(cur.photoCount||0)+phs.length,media:[...mediaOf(phs),...(cur.media||[])].slice(0,12)}); if(!cur.coverThumb) upd.coverThumb=cur.thumb||phs[0].thumb; if(!cur.lastPhotoAt||latest>=cur.lastPhotoAt){ upd.thumb=phs[phs.length-1].thumb; upd.lastPhotoAt=latest; upd.lastStage=stage; } const lv=rec.querySelector('[data-r=leaves]').value; if(lv) upd.leaves=Number(lv);
       await S.db.doc(pPath(p)).update(upd); toast('已加入 '+phs.length+' 筆紀錄'); renderAdmin(true); }catch(ex){ b.disabled=false; b.textContent='加入履歷'; err.textContent='上傳失敗，請稍後再試。'; } });
   const g0=genusOf(p.species), tgE=tagInput(tagsOf(p)), spE=combo({items:taxaItems,value:TAX_BY.get(g0.toLowerCase())?.sci||g0,allowCustom:true,placeholder:'屬',searchPh:'搜尋學名或中文'}), epE=h('input',{maxlength:80,value:[normSp(p.species).slice(g0.length).trim(),p.cultivar].filter(Boolean).join(' '),placeholder:'種名／品種名'});
   const momE=parentPicker({value:momId(p)||momCode(p),self:p.id,external:p.kind!=='pup'||!!p.momExt}), dadE=parentPicker({value:dadId(p)||dadCode(p),self:p.id});
@@ -17528,13 +17577,14 @@ function admEditor(m, id){
   const newKid=k=>{ S.admTab=k==='pup'?'new':'batch'; S.admEdit=null; if(k==='pup') S.newPreset={kind:'pup',momId:p.id}; else S.batchForm={mode:'new',kind:'seedling',cont:'',cards:[],sh:{momId:p.id}}; renderAdmin(true); };
   const head=h('div',{class:'pe-head'},
     h('button',{class:'bf-lk',type:'button',onclick:()=>admBack(()=>{ S.admEdit=null; renderAdmin(true); })}, NAV.idx()>0?'← 上一頁':S.admTab==='reg'?'← 植物管理':'← 商品管理'),
-    h('div',{class:'pe-hm'}, h('div',{class:'pe-iw'}, h('button',{type:'button',class:'pe-img',onclick:()=>{ const M=(p.media||[]).filter(x=>x?.url); lightbox(M.length?M:[{type:'image',url:cover(p)}],0); }}, h('img',{src:cover(p),alt:''})), h('button',{type:'button',class:'pe-cvb',onclick:()=>{ setTab('rec'); requestAnimationFrame(()=>document.querySelector('.cvp')?.scrollIntoView({behavior:'smooth',block:'start'})); },text:'換封面'})),
+    h('div',{class:'pe-hm'}, h('div',{class:'pe-iw'}, h('button',{type:'button',class:'pe-img',onclick:()=>{ const M=(p.media||[]).filter(x=>x?.url); lightbox(M.length?M:[{type:'image',url:cover(p)}],0); }}, (p.coverThumb||p.thumb||(p.media||[]).length)?h('img',{src:cover(p),alt:''}):h('span',{class:'pe-noimg',text:'📸'})), h('button',{type:'button',class:'pe-cvb',onclick:()=>{ setTab('rec'); requestAnimationFrame(()=>document.querySelector('.cvp')?.scrollIntoView({behavior:'smooth',block:'start'})); },text:'換封面'})),
       h('div',{class:'pe-ht'}, h('div',{class:'mono pe-code',text:p.code}), h('h2',{class:'pe-name'+(nm.length>24?' long':''),text:nm||'未命名'}), memoOf(p)?h('p',{class:'pe-memo',text:memoOf(p)}):null,
         h('div',{class:'pe-chips'}, CD?h('span',{class:'tag zone',style:'--zc:#6B4FA0',text:'🧑‍🌾 代管 · 原主 '+nameOf(ownerOf(p))}):inbound?h('span',{class:'tag zone',style:'--zc:#2E7D5B',text:'🔄 轉入 · 原賣場 '+shopName(p.shop)}):null, !CD&&p.cust?h('span',{class:'tag zone',style:'--zc:#6B4FA0',text:'🧑‍🌾 '+(p.custName||'')+' 代管中'}):null, h('span',{class:'tag '+kindTag(p),text:kindLabel(p)}), saleChip(p), p.private?h('span',{class:'tag priv',text:'🔒 私人'}):null, careZoneOf(p.id)?h('button',{type:'button',class:'tag zone',style:'--zc:'+careZoneOf(p.id).color,onclick:()=>{ openPlants('care'); },text:'📍 '+careZoneOf(p.id).name}):null, p.shop===S.me&&(p.hidden||ghHid(p)&&ownerOf(p)===S.me)?h('button',{type:'button',class:'tag',style:'background:#111312;color:#D2FF00;border:0',onclick:()=>{ S.peTab='set'; renderAdmin(true); },text:'🙈 '+(p.hidden&&ghHid(p)&&ownerOf(p)===S.me?'商店＋溫室隱藏':p.hidden?'不在商店展示':'不在溫室展示')+' ›'}):null, isLocked(p)?h('span',{class:'tag',text:'已轉手・血統鎖定'}):null))),
     h('div',{class:'pe-acts2'},
       h('button',{class:'btn lime',type:'button',onclick:()=>shareAny(p),text:'↗ 轉發'}),
       h('button',{class:'btn soft',type:'button',onclick:()=>{ adm.close(); openPlant(p.id); },text:'🌐 商品頁'}),
       h('button',{class:'btn soft',type:'button',onclick:()=>openHistory(p.id),text:'📜 履歷'}),
+      canCopy(p)?h('button',{class:'btn soft',type:'button',onclick:()=>plantCopy(p),text:'⧉ 複製一株'}):null,
       h('button',{class:'btn soft',type:'button',onclick:()=>rgSheet(nm||p.code,p.code,plantMoreBtns(p).slice(1)),text:'⋯ 更多'})));
   // 摘要卡
   const pl=priceLabel(p), on=onSale(p);
@@ -17595,7 +17645,7 @@ function coverPanel(p){
   save.addEventListener('click',async()=>{ if(up.some(u=>!u.err)){ msg.textContent='照片還在上傳，請稍候'; return; } save.disabled=true; save.textContent='儲存中…'; const c0=M[0]; const fresh=M.filter(m=>m.fresh).map(m=>m.fresh);
     const upd={media:M.map(({src,fresh,...m})=>src&&m.type==='image'?{...m,src}:m),coverThumb:c0?mThumb(c0):null};
     try{ if(fresh.length){ const reg=nowLocal(); for(const x of fresh) await S.db.collection(pPath(p)+'/photos').doc().set({...x.full,thumb:x.thumb||null,poster:x.video?x.thumb:null,takenAt:x.takenAt,takenSource:x.takenSource,stage:'商品照片',title:'商品照片',note:'',registeredAt:reg});
-        const cur=S.plants.get(p.id)||p, latest=fresh.map(x=>x.takenAt).sort().pop(); upd.photoCount=(cur.photoCount||0)+fresh.length; if(!cur.lastPhotoAt||latest>=cur.lastPhotoAt){ upd.lastPhotoAt=latest; upd.thumb=fresh[fresh.length-1].thumb; } }
+        const cur=S.plants.get(p.id)||p, latest=fresh.map(x=>x.takenAt).sort().pop(); copyUnhide(cur,upd); upd.photoCount=(cur.photoCount||0)+fresh.length; if(!cur.lastPhotoAt||latest>=cur.lastPhotoAt){ upd.lastPhotoAt=latest; upd.thumb=fresh[fresh.length-1].thumb; } }
       await S.db.doc(pPath(p)).update(upd); M.forEach(m=>delete m.fresh); Object.assign(p,upd); dirty=false; undo.hidden=true; msg.textContent='✓ 已儲存，商店與商品頁會用新的封面'; toast('封面與照片已更新'); }catch(e){ save.disabled=false; msg.textContent='儲存失敗：'+(e?.code==='invalid_argument'||/permission/i.test(e?.message||'')?'沒有權限（植物已轉給別人時，由新主人管理）':'請稍後再試'); } finally{ save.textContent='儲存封面與照片'; } });
   undo.addEventListener('click',()=>{ M=(p.media||[]).slice(0,12).map(m=>({...m})); dirty=false; save.disabled=true; undo.hidden=true; msg.textContent=''; draw(); });
   draw();
@@ -19480,7 +19530,7 @@ body:has(.gc-buy) #chDock,body:has(.gc-tray) #chDock{bottom:calc(160px + env(saf
 .gc-note{display:flex;gap:10px;background:#FFF7D6;border-radius:16px;padding:11px 13px;font-size:12.5px;line-height:1.5;margin-bottom:8px}
 .gc-sk2{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid #E4E6E1;border-radius:16px;padding:10px;margin-top:10px}.gc-sk2 img{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none}.gc-sk2>span{display:grid;gap:2px;flex:1;min-width:0}.gc-sk2 small{color:#5E625F;font-size:12px}.gc-sk2 label{display:grid;gap:2px;width:78px}.gc-sk2 input{width:100%;height:42px;border-radius:12px;border:1.5px solid #111312;text-align:center;font:800 16px var(--f-display,inherit)}
 .gc-se{color:#B42318;font-size:13px;min-height:6px;margin:6px 0}
-.gc-lack{display:block;width:100%;margin-top:8px;text-align:left;background:#FFE1DA;color:#8A1C0C;border:0;border-radius:12px;padding:10px 12px;font:800 13px inherit}
+.gc-lack{display:block;width:100%;margin-top:8px;text-align:left;background:#FFE1DA;color:#8A1C0C;border:0;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13px}
 .gc-note.g{background:#E7F5DF;color:#1F5C42}
 .gc-md{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
 .gc-md button{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;text-align:left;padding:11px 12px;border-radius:16px;border:2px solid transparent;background:#F1F2EE;color:#0C0E0D}
