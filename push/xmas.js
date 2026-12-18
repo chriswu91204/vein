@@ -14,9 +14,34 @@ module.exports = ctx => {
   async function admins() { try { const a = await db.doc('site/admins').get(); const x = a.exists ? a.data().uids : null; return Array.isArray(x) ? x : Object.keys(x || {}); } catch (e) { return []; } }
   async function avatarOf(uid) { try { const p = await db.doc('profiles/' + uid).get(); return p.exists ? String(p.data().avatarUrl || p.data().photo || '').slice(0, 500) : ''; } catch (e) { return ''; } }
   async function counts() {
-    const s = await db.collection('xgE').get(); let nOk = 0, nPend = 0, nAll = 0;
-    s.forEach(d => { nAll++; const st = d.data().status || 'pending'; if (st === 'ok') nOk++; else if (st === 'pending') nPend++; });
-    await db.doc('xg/main').set({ nOk, nPend, nAll }, { merge: true });
+    const s = await db.collection('xgE').get(); let nOk = 0, nPend = 0, nAll = 0, nCfm = 0, nNo = 0;
+    s.forEach(d => { nAll++; const x = d.data(), st = x.status || 'pending'; if (st === 'ok') { nOk++; if (x.cfm === true) nCfm++; else if (x.cfm === false) nNo++; } else if (st === 'pending') nPend++; });
+    await db.doc('xg/main').set({ nOk, nPend, nAll, nCfm, nNo }, { merge: true });
+  }
+  // 排配對：E＝參加的人；fixList＝依序套用的指定（前面的優先）；回傳 {to, from}
+  function pairUp(E, fixList) {
+    const L = shuffle(E.slice()), n = L.length, by = {}; L.forEach(e => { by[e.uid] = e; });
+    const to = {}, used = new Set();
+    for (const fix of fixList) for (const [a, b] of Object.entries(fix || {})) if (by[a] && by[b] && a !== b && !used.has(b) && !to[a]) { to[a] = b; used.add(b); }
+    const S0 = L.map(e => e.uid).filter(u => !to[u]), R0 = L.map(e => e.uid).filter(u => !used.has(u));
+    let ok2 = false;
+    for (let t = 0; t < 2000 && !ok2; t++) { const R = shuffle(R0.slice()); if (S0.every((u, i) => u !== R[i])) { S0.forEach((u, i) => { to[u] = R[i]; }); ok2 = true; } }
+    if (!ok2) { logger.warn('xmas pairUp: fixed pairs infeasible, fallback ring'); Object.keys(to).forEach(k => delete to[k]); L.forEach((e, k) => { to[e.uid] = L[(k + 1) % n].uid; }); }
+    const from = {}; Object.entries(to).forEach(([a, b]) => { from[b] = a; }); return { to, from, L, by };
+  }
+  // 預覽配對：只有管理員看得到（xgDraft/main），會員只會收到「請確認能如期寄出」
+  async function draft() {
+    const ref = db.doc('xg/main'), cfg = (await ref.get()).data() || {};
+    if (cfg.phase !== 'reg') { await ref.update({ draftNow: false }); return; }
+    const E = (await db.collection('xgE').where('status', '==', 'ok').get()).docs.map(d => ({ uid: d.id, ...d.data() })).filter(e => shipOK(e.ship) && e.cfm !== false);
+    if (E.length < 2) { await ref.update({ draftNow: false, matchFailWhy: '符合資格的登錄不到 2 份' }); return; }
+    let fix = {}; try { const f = await db.doc('xgFix/main').get(); fix = (f.exists && f.data().pairs) || {}; } catch (e) {}
+    const { to } = pairUp(E, [fix]), now = Date.now();
+    await db.doc('xgDraft/main').set({ pairs: to, at: now, n: E.length });
+    const first = !cfg.cfmOpen;
+    await ref.update({ draftNow: false, cfmOpen: true, cfmAt: cfg.cfmAt || now, draftAt: now });
+    if (first) for (const e of E) if (e.cfm == null) { try { await push(e.uid, '🎄 交換禮物：請確認能如期寄出', '打開 VEIN 按「確認」，' + md(cfg.shipBy) + ' 前寄出，沒確認的會被移出配對', '/#/xmas', 'xmas-c'); } catch (x) {} }
+    logger.info('xmas draft', { n: E.length });
   }
   async function match(why) {
     const ref = db.doc('xg/main');
@@ -24,20 +49,13 @@ module.exports = ctx => {
     if (!ok) return;
     try {
       const cfg = (await ref.get()).data();
-      const E = (await db.collection('xgE').where('status', '==', 'ok').get()).docs.map(d => ({ uid: d.id, ...d.data() })).filter(e => shipOK(e.ship));
-      if (E.length < 2) { await ref.update({ matching: null, matchFail: Date.now(), matchFailWhy: '符合資格的登錄不到 2 份' }); logger.warn('xmas match: not enough', { n: E.length }); return; }
-      const L = shuffle(E.slice()), n = L.length, now = Date.now(), by = {}; L.forEach(e => { by[e.uid] = e; });
-      // 管理員指定的配對（xgFix/main.pairs：寄件人 → 收件人）優先，其餘隨機；誰都不會寄給自己
-      let fix = {}; try { const f = await db.doc('xgFix/main').get(); fix = (f.exists && f.data().pairs) || {}; } catch (e) {}
-      const to = {}, used = new Set();
-      for (const [a, b] of Object.entries(fix)) if (by[a] && by[b] && a !== b && !used.has(b) && !to[a]) { to[a] = b; used.add(b); }
-      const S0 = L.map(e => e.uid).filter(u => !to[u]), R0 = L.map(e => e.uid).filter(u => !used.has(u));
-      let ok2 = false;
-      for (let t = 0; t < 2000 && !ok2; t++) { const R = shuffle(R0.slice()); if (S0.every((u, i) => u !== R[i])) { S0.forEach((u, i) => { to[u] = R[i]; }); ok2 = true; } }
-      if (!ok2) { // 指定的配對讓剩下的人只能寄給自己：放棄指定，全部隨機成一圈
-        logger.warn('xmas match: fixed pairs infeasible, fallback ring'); Object.keys(to).forEach(k => delete to[k]); L.forEach((e, k) => { to[e.uid] = L[(k + 1) % n].uid; });
-      }
-      const from = {}; Object.entries(to).forEach(([a, b]) => { from[b] = a; });
+      // 開了「確認寄出」：只配按了確認的人；沒確認、不參加的移出，他們的對象重新配
+      const E = (await db.collection('xgE').where('status', '==', 'ok').get()).docs.map(d => ({ uid: d.id, ...d.data() })).filter(e => shipOK(e.ship) && (cfg.cfmOpen ? e.cfm === true : true));
+      if (E.length < 2) { await ref.update({ matching: null, matchNow: false, matchFail: Date.now(), matchFailWhy: '符合資格的登錄不到 2 份' }); logger.warn('xmas match: not enough', { n: E.length }); return; }
+      // 管理員指定（xgFix）最優先，其次沿用預覽配對裡雙方都確認的組合，其餘重新隨機
+      let fix = {}, dr = {}; try { const f = await db.doc('xgFix/main').get(); fix = (f.exists && f.data().pairs) || {}; } catch (e) {}
+      try { const f = await db.doc('xgDraft/main').get(); dr = (f.exists && f.data().pairs) || {}; } catch (e) {}
+      const { to, from, L, by } = pairUp(E, [fix, dr]), n = L.length, now = Date.now();
       for (let i = 0; i < n; i += 120) {
         const b = db.batch();
         for (let k = i; k < Math.min(n, i + 120); k++) {
@@ -48,7 +66,7 @@ module.exports = ctx => {
         }
         await b.commit();
       }
-      await ref.update({ phase: 'matched', matching: null, matchedAt: now, nPair: n, nShip: 0, nRcv: 0, matchNow: false });
+      await ref.update({ phase: 'matched', matching: null, matchedAt: now, nPair: n, nShip: 0, nRcv: 0, matchNow: false, cfmOpen: false, nOut: (await db.collection('xgE').where('status', '==', 'ok').get()).size - n });
       for (const e of L) { try { await push(e.uid, '🎄 交換禮物配對完成！', '快去看要寄給誰，' + md(cfg.shipBy) + ' 前寄出', '/#/xmas', 'xmas-m'); } catch (x) {} }
       logger.info('xmas matched', { n });
     } catch (e) { logger.warn('xmas match', e.message); await ref.update({ matching: null }).catch(() => {}); }
@@ -59,13 +77,15 @@ module.exports = ctx => {
     try { await counts(); } catch (e) { logger.warn('xmas counts', e.message); }
     if (!a) return;
     if (b?.status !== a.status) {
-      if (a.status === 'ok') await push(uid, '🎁 交換禮物報名成功', '管理員已確認你的「' + String(a.name || '').slice(0, 20) + '」，配對日一起期待！', '/#/xmas', 'xmas-e');
+      if (a.status === 'ok') await push(uid, '🎁 交換禮物報名成功', '管理員已確認你的「' + String(a.name || '').slice(0, 20) + '」，打開 VEIN 確認能如期寄出', '/#/xmas', 'xmas-e');
       else if (a.status === 'no') await push(uid, '交換禮物沒有通過', String(a.why || '可以修改或換一株再送出').slice(0, 80), '/#/xmas', 'xmas-e');
     }
     if (a.status === 'pending' && (!b || b.status !== 'pending' || b.upd !== a.upd && b.name !== a.name)) { for (const u of await admins()) { try { await push(u, '🎁 交換禮物有新登錄', String(a.name || '').slice(0, 30) + '・NT$ ' + (+a.val || 0).toLocaleString('zh-TW'), '/#admin/xmas', 'xmas-adm'); } catch (e) {} } }
   });
   // 管理員按「現在配對」
-  X.xmasCfg = onDocumentWritten('xg/main', async ev => { const a = ev.data?.after?.data(), b = ev.data?.before?.data(); if (a && a.matchNow && !b?.matchNow && a.phase === 'reg') await match('admin'); });
+  X.xmasCfg = onDocumentWritten('xg/main', async ev => { const a = ev.data?.after?.data(), b = ev.data?.before?.data();
+    if (a && a.draftNow && !b?.draftNow && a.phase === 'reg') await draft();
+    if (a && a.matchNow && !b?.matchNow && a.phase === 'reg') await match('admin'); });
   // 寄件人按「我已寄出」→ 告訴收件人
   X.xmasOut = onDocumentWritten('xgOut/{uid}', async ev => {
     const b = ev.data?.before?.data(), a = ev.data?.after?.data(); if (!a || !a.shipAt) return; if (b?.shipAt && b.trk === a.trk) return;

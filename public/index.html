@@ -4314,6 +4314,28 @@ body #playTabs.pt-story .ptb.hot>small{color:#B8430A!important}
 .xf-s{width:100%;min-height:40px;border-radius:10px;border:1.5px solid #111312;padding:0 8px;font:inherit;font-size:14px;background:#fff}
 .xf-d{color:#04672F!important;font-weight:700}
 .xf-w{font-style:normal;background:#FFE1DA;color:#B42318;font-weight:800;font-size:11.5px;border-radius:999px;padding:4px 8px;white-space:nowrap}
+/* ===== 交換禮物：確認寄出 ===== */
+.xmc{position:fixed;inset:0;z-index:2147483000;background:rgba(5,6,8,.78);display:grid;place-items:center;padding:16px;overflow:auto;animation:xmcIn .3s ease both}
+@keyframes xmcIn{from{opacity:0}}
+.xmc-in{position:relative;overflow:hidden;width:100%;max-width:420px;border-radius:26px;background:radial-gradient(120% 80% at 80% -10%,#1E3A24 0%,#0E1410 55%,#07090A 100%);color:#fff;border:1.5px solid #D2FF00;box-shadow:0 30px 70px -20px rgba(0,0,0,.7);animation:xmcUp .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes xmcUp{from{transform:translateY(30px) scale(.96)}}
+.xmc-b{position:relative;padding:18px;display:grid;gap:12px}
+.xmc-b h2{margin:0;font-size:24px;font-weight:900}
+.xmc .xm-mine{background:rgba(255,255,255,.06);border-radius:16px;padding:10px}
+.xmc .xm-mine .hint,.xmc .xm-mine small{color:#C9CEC4}
+.xmc-d{display:flex;align-items:center;gap:10px}.xmc-d>div{flex:1;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;display:grid}.xmc-d small{color:#C9CEC4;font-size:11.5px;font-weight:700}.xmc-d b{font-size:20px;font-weight:900}.xmc-d>div.hot{background:#D2FF00;color:#0A0A0C}.xmc-d>div.hot small{color:#2C3500}.xmc-d i{font-style:normal;color:#D2FF00;font-weight:900}
+.xmc-r{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.xmc-r li{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55;color:#E6E9E2}
+.xmc-r li b{color:#fff}
+.xmc-r li.bad{background:#FFE1DA;color:#5A1D12}.xmc-r li.bad b{color:#B42318}
+.xmc-ck{display:flex;gap:10px;align-items:center;font-weight:800;font-size:14px;cursor:pointer}.xmc-ck input{width:22px;height:22px;accent-color:#D2FF00;flex:none}
+.xmc .xm-go:disabled{opacity:.4;cursor:not-allowed}
+.xmc .btn.soft{background:rgba(255,255,255,.1);color:#fff;border:0;width:100%}
+.xmc-later{border:0;background:none;color:#C9CEC4;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
+.xmc-err{color:#FF8A80;font-size:13px;min-height:2px}
+.xd-h{display:grid;gap:8px;margin-bottom:12px}
+.xd-n{display:flex;gap:8px;flex-wrap:wrap}.xd-n span{font-weight:800;font-size:13px;border-radius:999px;padding:6px 12px}.xd-n .y{background:#DFF7E6;color:#04672F}.xd-n .w{background:#FFF4D6;color:#5C4400}.xd-n .n{background:#FFE1DA;color:#B42318}
+.xf-r.xd-bad{border-color:#FFB4A6;background:#FFF5F2}
 /* ===== 福利組合 ===== */
 .dp{position:relative;border-radius:28px;padding:18px 16px 18px;background:linear-gradient(160deg,#17121F,#08060B 70%);color:#fff;overflow:hidden;isolation:isolate;box-shadow:0 30px 70px -36px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.08);margin:0 0 16px}
 .dp.t-lime{background:linear-gradient(160deg,#1B2A12,#070A05 70%)}.dp.t-sunset{background:linear-gradient(160deg,#3A1A10,#0E0705 70%)}
@@ -9624,9 +9646,9 @@ function xmSteps(c,ph){ const cur=ph==='reg'?0:ph==='closed'?1:XM.inn?.rcvAt?4:X
   return h('div',{class:'xm-steps'}, ...S4.map(([ic,t,d],k)=>h('div',{class:'xm-sp'+(k<cur?' done':k===cur?' now':'')}, h('i',{text:k<cur?'✓':ic}), h('b',{text:t}), h('small',{text:d}), k===cur?h('em',{text:'現在'}):null))); }
 const XM_WAY={store:'超商店到店',home:'宅配'};
 function xmSub(){ if(!S.db) return;
-  if(!XM.subs.cfg) XM.subs.cfg=S.db.doc('xg/main').onSnapshot(d=>{ XM.cfg=d.exists?d.data():null; if(xmOn()&&(!S.ptUser||S.ptWant==='xmas')){ S.playTab='xmas'; S.ptWant=null; } xmPaint(); try{ playSig=''; if(PAGE==='raffle') playRender(); }catch(e){} },()=>{});
+  if(!XM.subs.cfg) XM.subs.cfg=S.db.doc('xg/main').onSnapshot(d=>{ XM.cfg=d.exists?d.data():null; if(xmOn()&&(!S.ptUser||S.ptWant==='xmas')){ S.playTab='xmas'; S.ptWant=null; } xmPaint(); xmCfmCheck(); try{ playSig=''; if(PAGE==='raffle') playRender(); }catch(e){} },()=>{});
   if(S.me&&XM.subs.me!==S.me){ ['e','o','i'].forEach(k=>{ try{ XM.subs[k]&&XM.subs[k](); }catch(e){} }); XM.subs.me=S.me; XM.me=XM.out=XM.inn=null;
-    XM.subs.e=S.db.doc('xgE/'+S.me).onSnapshot(d=>{ XM.me=d.exists?d.data():null; xmPaint(); },()=>{});
+    XM.subs.e=S.db.doc('xgE/'+S.me).onSnapshot(d=>{ XM.me=d.exists?d.data():null; xmPaint(); xmCfmCheck(); },()=>{});
     XM.subs.o=S.db.doc('xgOut/'+S.me).onSnapshot(d=>{ XM.out=d.exists?d.data():null; xmPaint(); },()=>{});
     XM.subs.i=S.db.doc('xgIn/'+S.me).onSnapshot(d=>{ XM.inn=d.exists?d.data():null; xmPaint(); if(XM.rvWait&&XM.inn?.from) XM.rvWait(); },()=>{}); } }
 let xmPT=0; function xmPaint(){ clearTimeout(xmPT); xmPT=setTimeout(()=>{ const b=XM.box; if(b&&b.isConnected) b.replaceWith(xmView()); },40); }
@@ -9663,7 +9685,8 @@ function xmAction(ph,me){ const c=XM.cfg;
     h('div',{class:'xm-tl'}, row('ok','✓','已登錄',xmWhen(me.at)),
       st==='ok'?row('ok','✓','管理員已確認','報名成功 🎉',h('span',{class:'xm-pill ok',text:'已通過'})):st==='no'?row('bad','!','沒有通過',me.why||'可以修改或換一株再送出',h('span',{class:'xm-pill no',text:'未通過'})):row('cur','2','等管理員確認','通常 24 小時內',h('span',{class:'xm-pill w',text:'審核中'})),
       shipOK?row('ok','✓','收件資料',[me.ship.name,XM_WAY[me.ship.k]||''].filter(Boolean).join(' · ')):row('cur','📮','還沒填收件資料','配對時要給寄件人，請先填好'),
-      row(st==='ok'&&shipOK?'cur':'','3',xmMD(c.matchAt)+' 神秘配對','配對後拿到對方的收件資料'),
+      c.cfmOpen&&st==='ok'?(me.cfm===true?row('ok','✓','已確認會如期寄出',xmMD(c.shipBy)+' 前寄出・確認後沒寄出會被停權',h('span',{class:'xm-pill ok',text:'已確認'})):me.cfm===false?row('bad','!','你選擇不參加這次','這次不會配到對象',h('span',{class:'xm-pill no',text:'不參加'})):row('cur','!','請確認能如期寄出','沒確認的不會配到對象',h('button',{type:'button',class:'xm-pill w',style:'border:0;cursor:pointer',onclick:()=>xmCfmDlg(true),text:'去確認 ›'}))):null,
+      row(st==='ok'&&shipOK&&(!c.cfmOpen||me.cfm===true)?'cur':'','3',xmMD(c.matchAt)+' 神秘配對','配對後拿到對方的收件資料'),
       row('','4','寄出禮物',xmMD(c.shipBy)+' 前寄出'), row('','5','收件完成 → 揭曉是誰送的','聖誕節前見分曉')));
   if(ph==='reg') card.append(h('div',{class:'xm-row'}, !shipOK?h('button',{type:'button',class:'btn lime',onclick:()=>xmShipEdit(),text:'📮 填收件資料'}):h('button',{type:'button',class:'btn soft',onclick:()=>xmShipEdit(),text:'改收件資料'}), h('button',{type:'button',class:'btn soft',onclick:()=>xmReg(me),text:'修改禮物'}), confirmBtn('取消參加','soft',async()=>{ try{ await S.db.doc('xgE/'+S.me).delete(); toast('已取消參加'); }catch(e){ toast('取消失敗，請稍後再試'); } })));
   else if(!shipOK) card.append(h('div',{class:'xm-row'}, h('button',{type:'button',class:'btn lime',onclick:()=>xmShipEdit(),text:'📮 填收件資料'})));
@@ -9707,6 +9730,31 @@ function xmReg(edit){ const c=XM.cfg||{}, MIN=+c.min||500; if(!S.me){ openLogin(
     field('植物名稱',nm), h('div',{class:'two'}, field('價值（NT$）',val), field('一句話介紹（選填）',note)),
     h('b',{style:'font-size:15px;margin-top:4px',text:'📮 收件資料'}), sf.el,
     h('label',{class:'xm-ag'}, ag, h('span',{text:'我會在 '+xmMD(c.shipBy)+' 前，把登錄的這株照收件資料寄出；收到禮物會按「收件完成」。'})), msg, go),true); }
+// 確認能如期寄出：有參加（已通過）的人一進網站就跳出來；沒確認的不會配到對象
+function xmCfmNeed(){ const c=XM.cfg, me=XM.me; return !!(S.me&&c&&c.phase==='reg'&&c.cfmOpen&&me&&me.status==='ok'&&me.cfm==null); }
+function xmCfmCheck(){ if(!xmCfmNeed()||XM.cfmShown||$('.xmc')) return; let skip=null; try{ skip=sessionStorage.getItem('vein.xmcf'); }catch(e){} if(skip) return; XM.cfmShown=true; setTimeout(()=>{ if(xmCfmNeed()&&!document.querySelector('dialog[open]')) xmCfmDlg(); else XM.cfmShown=false; },1200); }
+function xmCfmDlg(force){ if(!xmCfmNeed()){ if(force) toast('已經回覆過了'); return; } if($('.xmc')) return; const c=XM.cfg, me=XM.me;
+  const ov=h('div',{class:'xmc',role:'dialog','aria-modal':'true','aria-label':'確認能如期寄出'}); const close=()=>{ ov.remove(); blDone('xmcf'); };
+  const ck=h('input',{type:'checkbox',id:'xmcfck'}), err=h('div',{class:'xmc-err'});
+  const yes=h('button',{type:'button',class:'xm-go',disabled:true,text:'✅ 確認，我會在 '+xmMD(c.shipBy)+' 前寄出'});
+  ck.addEventListener('change',()=>{ yes.disabled=!ck.checked; });
+  const answer=async(v,btn)=>{ btn.disabled=true; err.textContent=''; try{ await S.db.doc('xgE/'+S.me).update({cfm:v,cfmAt:Date.now()}); close(); toast(v?'🎄 已確認！'+xmMD(c.matchAt)+' 配對後會通知你':'已退出這次的交換禮物'); }catch(e){ btn.disabled=false; err.textContent='送出失敗：'+(e?.message||'請稍後再試'); } };
+  yes.onclick=()=>answer(true,yes);
+  const no=confirmBtn('我沒辦法寄，退出這次活動','soft',async()=>answer(false,no));
+  ov.append(h('div',{class:'xmc-in'}, h('span',{class:'xm-snow'}), h('span',{class:'xm-snow b'}),
+    h('div',{class:'xm-band'}, h('span',{text:'🎄 XMAS GIFT SWAP'}), h('span',{text:'CONFIRM'})),
+    h('div',{class:'xmc-b'},
+      h('h2',{text:'確認能如期寄出嗎？'}),
+      h('div',{class:'xm-mine'}, h('img',{src:me.img||'m/p1.jpg',alt:''}), h('div',{style:'min-width:0'}, h('span',{class:'hint',text:'你登錄的禮物'}), h('b',{text:me.name||''}), h('small',{text:'價值 NT$ '+Number(me.val||0).toLocaleString('zh-TW')}))),
+      h('div',{class:'xmc-d'}, h('div',{}, h('small',{text:'神秘配對'}), h('b',{text:xmMD(c.matchAt)})), h('i',{text:'→'}), h('div',{class:'hot'}, h('small',{text:'寄出期限'}), h('b',{text:xmMD(c.shipBy)}))),
+      h('ul',{class:'xmc-r'},
+        h('li',{}, h('b',{text:'按確認＝承諾準時寄出。'}), ' 配對後會拿到對方的收件資料，'+xmMD(c.shipBy)+' 前寄出並填單號。'),
+        h('li',{class:'bad'}, h('b',{text:'確認後沒寄出，帳號會被停權（封號）。'}), ' 對方等不到禮物，對大家都不公平。'),
+        h('li',{}, h('b',{text:'沒確認或選擇退出，就不會配到對象，'}), ' 名額讓給確認的人重新配對。')),
+      h('label',{class:'xmc-ck',for:'xmcfck'}, ck, h('span',{text:'我了解：確認後沒在 '+xmMD(c.shipBy)+' 前寄出會被封號'})),
+      err, yes, no,
+      h('button',{type:'button',class:'xmc-later',onclick:()=>{ try{ sessionStorage.setItem('vein.xmcf','1'); }catch(e){} close(); },text:'稍後再說（'+xmMD(c.matchAt)+' 配對前要回覆）'}))));
+  document.body.append(ov); blPush('xmcf',()=>ov.remove()); }
 function xmDone(d){ const ov=h('div',{class:'xm-rv',style:'background:#0A0A0C'}); const close=()=>{ ov.remove(); blDone('xmdone'); };
   ov.append(h('div',{style:'transform:scale(1.4);margin-bottom:26px'}, xmGift()), h('h2',{text:'登錄成功！'}), h('p',{style:'color:#D9DBD4;font-weight:700;text-align:center;line-height:1.7;margin:10px 0 22px',text:'管理員確認後會通知你\n'+xmMD(XM.cfg?.matchAt)+' 一起等神秘配對 🎄'}), h('button',{type:'button',class:'xm-go w',style:'max-width:320px',onclick:close,text:'看我的交換狀態'}));
   document.body.append(ov); blPush('xmdone',()=>ov.remove()); }
@@ -9784,6 +9832,24 @@ function xmShare(){ try{ lsSet('vein.didShare',true); }catch(e){}
   shareDialog({title:'↗ 轉發交換禮物活動',lead:'把活動圖和文字一起傳出去，朋友點連結就能參加。',modes:[{k:'post',label:'貼文',sub:'4:5',text:xmShareText('post'),image:()=>xmPoster('post')},{k:'story',label:'限動',sub:'9:16',aspect:'story',text:xmShareText('story'),image:()=>xmPoster('story')}]}); }
 /* 後台：審核登錄、看配對進度 */
 // 後台：指定交換對象（只有管理員看得到，會員端看起來跟隨機配對一樣）
+// 後台：預覽配對（會員看不到）＋每個人的確認狀態
+function xmDraftPanel(L){ const c=XM.cfg||{}, box=h('div',{class:'xd'}); if(c.phase!=='reg') return box;
+  const ok=L.filter(e=>xmShipOK(e.ship)), by={}; L.forEach(e=>by[e.uid]=e);
+  const nY=ok.filter(e=>e.cfm===true).length, nN=ok.filter(e=>e.cfm===false).length, nW=ok.length-nY-nN;
+  const go=(k,msg)=>async ev=>{ const b=ev.currentTarget; if(msg&&!confirm(msg)) return; b.disabled=true; try{ await S.db.doc('xg/main').update({[k]:true}); toast(k==='draftNow'?'產生中…幾秒後更新':'配對中…完成後會通知大家'); setTimeout(()=>{ if(adm.open) renderAdmin(true); },3500); }catch(er){ b.disabled=false; toast('失敗：'+er.message); } };
+  if(!c.cfmOpen){ box.append(h('div',{class:'panel xd-h'}, h('b',{text:'📋 先產生預覽配對'}), h('p',{class:'hint',text:'只有管理員看得到配對結果。同時會推播請 '+ok.length+' 位參加者「確認能如期寄出」，網站也會跳出確認視窗。沒確認的人在正式配對時會被移出，他們的對象重新配。'}),
+    h('button',{type:'button',class:'btn lime',onclick:go('draftNow'),text:'📋 產生預覽配對＋請大家確認'}))); return box; }
+  const head=h('div',{class:'panel xd-h'}, h('b',{text:'📋 預覽配對（會員看不到）'}),
+    h('div',{class:'xd-n'}, h('span',{class:'y',text:'✅ 已確認 '+nY}), h('span',{class:'w',text:'⏳ 未回覆 '+nW}), h('span',{class:'n',text:'❌ 退出 '+nN})),
+    h('p',{class:'hint',text:'正式配對 '+xmWhen(c.matchAt)+' 自動進行，只配「已確認」的人：你指定的組合優先，其次沿用這份預覽裡雙方都確認的組合，其餘重新配。'}),
+    h('div',{class:'xm-row'}, h('button',{type:'button',class:'btn soft sm',onclick:go('draftNow'),text:'🔄 重新產生預覽'}), h('button',{type:'button',class:'btn lime sm',onclick:go('matchNow','現在就正式配對？只會配已確認的 '+nY+' 人，配對後立刻通知大家寄件資料，不能再改。'),text:'✅ 現在正式配對（'+nY+' 人）'})));
+  box.append(head);
+  const list=h('div',{}, h('p',{class:'hint',text:'載入預覽…'})); box.append(list);
+  S.db.doc('xgDraft/main').get().then(d=>{ const P=d.exists?(d.data().pairs||{}):{}; const tag=e=>!e?'':e.cfm===true?'✅':e.cfm===false?'❌':'⏳';
+    const rows=Object.entries(P).map(([a,b])=>({a:by[a]||{uid:a},b:by[b]||{uid:b}})).sort((x,y)=>(+y.a.val||0)-(+x.a.val||0));
+    list.replaceChildren(h('p',{class:'hint',text:'產生時間 '+(d.exists?xmWhen(d.data().at):'—')+'・'+rows.length+' 組（寄件人 → 收件人）'}), ...rows.map(({a,b})=>{ const df=Math.abs((+a.val||0)-(+b.val||0)), bad=a.cfm===false||b.cfm===false;
+      return h('div',{class:'xf-r'+(bad?' xd-bad':'')}, h('span',{}, h('b',{text:tag(a)+' '+nameOf(a.uid)}), h('small',{text:(a.name||'')+'・'+money(a.val)})), h('i',{text:'→'}), h('span',{}, h('b',{text:tag(b)+' '+nameOf(b.uid)}), h('small',{text:'對方登錄 '+money(b.val)})), df>=1000?h('em',{class:'xf-w',text:'差 '+money(df)}):null); })); }).catch(e=>list.replaceChildren(h('p',{class:'err',text:'讀取失敗：'+e.message})));
+  return box; }
 function xmFixView(L){ const c=XM.cfg||{}, box=h('div',{}), E=L.filter(e=>xmShipOK(e.ship)).sort((a,b)=>(+b.val||0)-(+a.val||0)), skip=L.filter(e=>!xmShipOK(e.ship));
   lbl=e=>nameOf(e.uid)+'・'+money(e.val);
   if(c.phase==='matched'||c.phase==='done'){ box.append(h('p',{class:'hint',text:'載入配對結果…'}));
@@ -9815,10 +9881,10 @@ function admXmas(main){ const c=XM.cfg||{}; xmSub(); main.append(admTop('🎁 �
     const tabs=h('div',{class:'sd-seg',style:'margin-bottom:12px'}, ...[['pending','待確認',by('pending').length],['ok','已通過',by('ok').length],['no','未通過',by('no').length],['fix','🎯 配對','']].map(([k,l,n])=>h('button',{type:'button','aria-pressed':String(T===k),onclick:()=>{ S.xmTab=k; paint(); },text:l+' '+n})));
     const info=h('div',{class:'panel',style:'margin-bottom:12px'}, h('b',{text:'狀態：'+({reg:'登錄中',closed:'登錄截止、等配對',matched:'已配對',done:'已結束'}[xmPhase()]||'')}), h('p',{class:'hint',text:'登錄截止 '+xmWhen(c.regEnd)+'・配對 '+xmWhen(c.matchAt)+'・寄出期限 '+xmWhen(c.shipBy)+'・配對時只會配「已通過且收件資料完整」的登錄（至少 2 份）'}),
       c.phase==='matched'?h('p',{class:'hint',text:'已配對 '+(c.nPair||0)+' 組・已寄出 '+(c.nShip||0)+'・已收件 '+(c.nRcv||0)}):null);
-    if(T==='fix'){ wrap.replaceChildren(info, tabs, xmFixView(by('ok'))); return; }
+    if(T==='fix'){ wrap.replaceChildren(info, tabs, xmDraftPanel(by('ok')), xmFixView(by('ok'))); return; }
     const rows=by(T).sort((a,b)=>(a.at||0)-(b.at||0)).map(e=>{ const ok=xmShipOK(e.ship);
       return h('div',{class:'panel',style:'display:flex;gap:10px;align-items:center;margin-bottom:8px'}, h('img',{src:e.img||'m/p1.jpg',alt:'',style:'width:64px;height:78px;border-radius:12px;object-fit:cover;flex:none'}),
-        h('div',{style:'flex:1;min-width:0'}, h('b',{text:e.name}), h('div',{class:'hint',text:money(e.val)+'・'+(e.src==='vein'?'VEIN 植物 '+(e.code||''):'直接登錄')}), h('div',{class:'hint',text:'報名者 '+nameOf(e.uid)+(ok?'':'・⚠️ 收件資料未填')}), e.note?h('div',{class:'hint',text:'「'+e.note+'」'}):null, e.why?h('div',{class:'hint',style:'color:#c00',text:'原因：'+e.why}):null),
+        h('div',{style:'flex:1;min-width:0'}, h('b',{text:e.name}), h('div',{class:'hint',text:money(e.val)+'・'+(e.src==='vein'?'VEIN 植物 '+(e.code||''):'直接登錄')}), h('div',{class:'hint',text:'報名者 '+nameOf(e.uid)+(ok?'':'・⚠️ 收件資料未填')+(XM.cfg?.cfmOpen&&e.status==='ok'?(e.cfm===true?'・✅ 已確認寄出':e.cfm===false?'・❌ 退出':'・⏳ 未確認'):'')}), e.note?h('div',{class:'hint',text:'「'+e.note+'」'}):null, e.why?h('div',{class:'hint',style:'color:#c00',text:'原因：'+e.why}):null),
         h('div',{style:'display:grid;gap:6px'}, T!=='ok'?h('button',{type:'button',class:'btn lime sm',text:'✓ 通過',onclick:async()=>{ try{ await S.db.doc('xgE/'+e.uid).update({status:'ok',why:'',rvAt:Date.now()}); toast('已通過'); }catch(er){ toast('失敗：'+er.message); } }}):null,
           T!=='no'?h('button',{type:'button',class:'btn soft sm',text:'✕ 不通過',onclick:async()=>{ const why=prompt('不通過的原因（會通知報名者）','照片看不清楚，請換一張'); if(why==null) return; try{ await S.db.doc('xgE/'+e.uid).update({status:'no',why:why.slice(0,80),rvAt:Date.now()}); toast('已退回'); }catch(er){ toast('失敗：'+er.message); } }}):null)); });
     wrap.replaceChildren(info, tabs, ...(rows.length?rows:[h('p',{class:'hint',text:'沒有資料'})])); };
@@ -11166,7 +11232,7 @@ async function boot(){
     // 小編模式：用自己的帳號登入，但以受邀賣場的身分管理（資料庫規則會依權限把關）
     let act=null; try{ act=sessionStorage.getItem('vein.actAs'); }catch(e){}
     if (act&&act!==S.realMe&&db){ try{ const d=await db.doc(`shops/${act}/staff/${S.realMe}`).get(); if(d.exists){ S.work={shop:act,perms:d.data().perms||{}}; S.me=act; S.admin=false; S.isOwner=false; } else { sessionStorage.removeItem('vein.actAs'); setTimeout(()=>toast('你已經不是這個賣場的小編'),1500); } }catch(e){ try{ sessionStorage.removeItem('vein.actAs'); }catch(x){} } } }
-  S.booted=true; setTimeout(()=>{ try{ ckBanner(); }catch(e){} },900); if(user) setTimeout(()=>{ try{ xrListen(); }catch(e){} },1500); renderNav(); try{ workBar(); }catch(e){} setTimeout(()=>{ try{ installNudge(); }catch(e){} },1500); setTimeout(()=>{ try{ verWatch(); }catch(e){} },4000); setTimeout(()=>{ try{ guardBoot(); }catch(e){} },2500);
+  S.booted=true; setTimeout(()=>{ try{ ckBanner(); }catch(e){} },900); if(user) setTimeout(()=>{ try{ xrListen(); }catch(e){} try{ xmSub(); }catch(e){} },1500); renderNav(); try{ workBar(); }catch(e){} setTimeout(()=>{ try{ installNudge(); }catch(e){} },1500); setTimeout(()=>{ try{ verWatch(); }catch(e){} },4000); setTimeout(()=>{ try{ guardBoot(); }catch(e){} },2500);
   if (db&&S.admin) db.collection('upreq').onSnapshot(sn=>{ S.upreqN=sn.size; if(adm.open) renderAdmNav(); }, ()=>{});
   if (db&&S.admin) db.collection('phoneReq').onSnapshot(sn=>{ S.phreq=sn.docs.map(d=>({id:d.id,...d.data()})); S.phreqN=S.phreq.filter(x=>x.st==='wait').length; if(adm.open){ renderAdmNav(); if(S.admTab==='phreq') renderAdmin(true); } }, ()=>{});
   if (db&&S.admin) db.collection('abuse').onSnapshot(sn=>{ S.abuseN=sn.docs.filter(d=>d.id!=='_budget').length; if(adm.open) renderAdmNav(); }, ()=>{});
