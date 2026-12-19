@@ -4314,6 +4314,7 @@ body #playTabs.pt-story .ptb.hot>small{color:#B8430A!important}
 .xf-s{width:100%;min-height:40px;border-radius:10px;border:1.5px solid #111312;padding:0 8px;font:inherit;font-size:14px;background:#fff}
 .xf-d{color:#04672F!important;font-weight:700}
 .xf-w{font-style:normal;background:#FFE1DA;color:#B42318;font-weight:800;font-size:11.5px;border-radius:999px;padding:4px 8px;white-space:nowrap}
+.lv-net{margin:6px 0 2px;background:#FFF4D6;color:#5C4400;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:700}
 /* ===== 交換禮物：確認寄出 ===== */
 .xmc{position:fixed;inset:0;z-index:2147483000;background:rgba(5,6,8,.78);display:grid;place-items:center;padding:16px;overflow:auto;animation:xmcIn .3s ease both}
 @keyframes xmcIn{from{opacity:0}}
@@ -14906,10 +14907,17 @@ function renderLive(){ const box=$('#livePage'); if(!box) return;
       lvSync(LV.synced?1:3); LV.sy=setInterval(()=>{ if(!document.hidden) lvSync(1); },10000); const vs=()=>{ if(!document.hidden){ LV.gen=(LV.gen||0)+1; LV.samples=[]; lvSync(2).then(lvSnap); } }; document.addEventListener('visibilitychange',vs); LV.un.push(()=>{ clearInterval(LV.sy); document.removeEventListener('visibilitychange',vs); });
     box.replaceChildren(h('div',{class:'lv-load'}, h('i',{class:'lb-spin',style:'position:static'}), h('p',{text:'進入拍賣會…'})));
     LV.un.push(S.db.doc('lives/'+id).onSnapshot(d=>{ if(!d.exists){ box.replaceChildren(h('div',{class:'empty',style:'margin-top:120px'}, h('h3',{text:'找不到這場拍賣會'}), h('a',{class:'btn soft',href:'#/raffle',text:'回限時'}))); return; }
-      const ev={id:d.id,...d.data(),kind:'live'}; if(ev.now) lvOff(ev.now-Date.now()); LV.ev=ev; lvOnEv(ev); lvChatLock(); },()=>{}));
+      LV.evCache=!!d.metadata?.fromCache; lvApplyEv(d); },()=>{}));
     LV.un.push(S.db.collection('lives/'+id+'/lots').onSnapshot(async sn=>{ LV.lots=new Map(sn.docs.map(x=>[x.id,{id:x.id,...x.data()}])); await Promise.all([...LV.lots.values()].filter(l=>['ok','live','sold','pass','skip'].includes(l.status)).map(l=>mkLoadPlant(l))); const sk=LV.ev?.cur?.lid+'|'+(S.plants.has(LV.ev?.cur?.pid)?1:0)+'|'+LV.ev?.phase; if(!$('#livePage .lv')||LV.lotSig!==sk){ LV.lotSig=sk; lvPaint(); } else { const t=$('#livePage .lv-tt small'); if(t&&LV.ev?.cur) t.textContent='第 '+((LV.ev.cur.i||0)+1)+' / '+lvLotList().length+' 件'; } lvLotsRefresh(); },()=>{}));
     lvChatSub(id); LV.iv=setInterval(lvTickUi,250); const raf=()=>{ if(LV.id!==id) return; lvJump(); lvStep(); lvClock(); LV.raf=requestAnimationFrame(raf); }; LV.raf=requestAnimationFrame(raf); try{ lvPresence(id); }catch(e){} }
   else lvPaint(); }
+// 拍賣會畫面以伺服器為準：快照比手上的舊就不用；最後幾秒、時間到時主動向伺服器再要一次最新狀態（避免手機網路慢，看到自己領先但其實已經被別人超過）
+function lvApplyEv(d){ if(!d?.exists) return; const ev={id:d.id,...d.data(),kind:'live'}; const o=LV.ev;
+  if(o&&o.id===ev.id&&(+o.now||0)>(+ev.now||0)) return; // 舊資料晚到：不要蓋掉新的
+  if(ev.now) lvOff(ev.now-Date.now()); LV.ev=ev; lvOnEv(ev); lvChatLock(); }
+function lvFresh(key){ if(!LV.id||!S.db) return; LV.fr=LV.fr||{}; if(LV.fr[key]) return; LV.fr[key]=1; const id=LV.id;
+  const ref=S.db.doc('lives/'+id); (ref.getServer?ref.getServer():ref.get()).then(d=>{ if(LV.id===id){ LV.evCache=false; LV.evPn=performance.now(); lvApplyEv(d); } }).catch(()=>{}); }
+const lvSettling=c=>!!c&&!c.gapUntil&&!lvPrev(c)&&lvNow()>=c.endsAt;
 function lvOnEv(ev){ const c=ev.cur;
   if(c&&c.lid!==LV.lastLid){ lvSnap(); if(LV.lastLid!==null&&lvWatchSet().has(c.pid)){ navigator.vibrate?.([60,40,60]); evFx('🔔 輪到你關注的了！',(c.name||c.code||'')+' · 15 秒後開拍','live'); } LV.lastLid=c.lid; { const p0=S.plants.get(c.pid); lvSys('st'+c.lid,(+c.startedAt||lvNow()),'🔨 第 '+((c.i||0)+1)+' 件開拍：'+(p0?pName(p0):c.name||c.code||'植物')+' · 起拍 '+money(c.start||0)); } LV.photo=0; LV.feed=[]; LV.lastTop=null; LV.lastGap=false; LV.ext=c.ext||0; lvPaint(); lvSubBids(c.lid); return; }
   if(c&&c.gapUntil&&!LV.lastGap){ LV.lastGap=true; lvSys('rs'+c.lid,(+c.endsAt||lvNow())+1,c.result==='sold'?'🏆 成交！'+pubName(c.top?.uid,c.shop)+' 以 '+money(c.top?.amt||0)+' 得標':'💨 流標，下一件馬上開始'); lvPaint(); if(c.result==='sold'){ const p=S.plants.get(c.pid); evFx(c.top?.uid===S.me?'🏆 你得標了！':'成交！',(p?pName(p):c.code||'')+' · '+money(c.top?.amt||0),'live'); } return; }
@@ -14921,8 +14929,8 @@ function lvSubBids(lid){ const k='bids'; if(LV[k]) try{ LV[k](); }catch(e){} con
 function lvBump(prev,top){ const el=$('#livePage .lv-price b'); if(el){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   const st=$('#livePage .lv-stage'); if(st&&prev){ const f=h('span',{class:'lv-plus',text:'+'+money(top.amt-prev.amt)}); st.append(f); setTimeout(()=>f.remove(),1300); }
   if(prev&&prev.uid===S.me&&top.uid!==S.me){ navigator.vibrate?.([40,40,40]); const b=$('#livePage .lv-bid'); b?.classList.add('shake'); setTimeout(()=>b?.classList.remove('shake'),600); toast('😱 你被超越了！再加一口？'); } }
-function lvFeed(){ const box=$('#livePage .lv-lead2'); if(!box||!LV.ev) return; const c=LV.ev.cur, t=c?.top; if(t&&!S.names.get(t.uid)) resolveNames([t.uid]); const k=t?t.uid+'_'+t.amt+'_'+pubName(t.uid,c.shop)+'_'+(S.avU?.get(t.uid)||''):'none'; if(box.dataset.k===k) return; box.dataset.k=k; const prs=$('#livePage .lv-price small'); if(prs&&t) prs.textContent='目前價 · '+pubName(t.uid,c.shop)+(t.uid===S.me?' 👑':''); if(!t){ box.replaceChildren(h('div',{class:'lv-l2 empty'}, h('span',{class:'lv-l2t',text:c?.gapUntil?'':'還沒有人出價，第一口就是起拍價'}))); return; }
-  box.replaceChildren(h('div',{class:'lv-l2'+(t.uid===S.me?' me':'')}, h('span',{class:'lv-l2a'}, chatAv(t.uid,46), h('i',{text:'👑'})), h('span',{class:'lv-l2n'}, h('small',{text:'目前最高出價'}), h('b',{text:pubName(t.uid,c.shop)}), h('em',{text:money(t.amt)})))); }
+function lvFeed(){ const box=$('#livePage .lv-lead2'); if(!box||!LV.ev) return; const c=LV.ev.cur, t=c?.top, SE=lvSettling(c); if(t&&!S.names.get(t.uid)) resolveNames([t.uid]); const k=t?t.uid+'_'+t.amt+'_'+pubName(t.uid,c.shop)+'_'+(S.avU?.get(t.uid)||'')+(SE?'_se':''):'none'; if(box.dataset.k===k) return; box.dataset.k=k; const prs=$('#livePage .lv-price small'); if(prs&&t) prs.textContent='目前價 · '+pubName(t.uid,c.shop)+(SE?'（結算中）':t.uid===S.me?' 👑':''); if(!t){ box.replaceChildren(h('div',{class:'lv-l2 empty'}, h('span',{class:'lv-l2t',text:c?.gapUntil?'':'還沒有人出價，第一口就是起拍價'}))); return; }
+  box.replaceChildren(h('div',{class:'lv-l2'+(t.uid===S.me?' me':'')}, h('span',{class:'lv-l2a'}, chatAv(t.uid,46), h('i',{text:'👑'})), h('span',{class:'lv-l2n'}, h('small',{text:SE?'結算中・以伺服器結果為準':'目前最高出價'}), h('b',{text:pubName(t.uid,c.shop)}), h('em',{text:money(t.amt)})))); }
 /* 舊版出價紀錄（已停用） */function lvFeed0(){ const f=$('#livePage .lv-feed'); if(!f||!LV.ev) return; const c=LV.ev.cur, want=LV.feed.slice(0,6).reverse(), keys=want.map(b=>b.at+'_'+b.uid);
   [...f.children].forEach(el=>{ if(!keys.includes(el.dataset.k)) el.remove(); }); const have=new Set([...f.children].map(el=>el.dataset.k));
   want.forEach((b,i)=>{ const k=keys[i]; if(have.has(k)){ const el=f.querySelector('[data-k="'+k+'"]'); const nm=el.querySelector('b'); const n2=pubName(b.uid,c?.shop); if(nm.textContent!==n2) nm.textContent=n2; return; } f.append(h('div',{class:'lv-fi new'+(b.uid===S.me?' me':''),'data-k':k}, h('b',{text:pubName(b.uid,c?.shop)}), ' 出價 ', h('em',{text:money(b.amt)}))); });
@@ -14940,6 +14948,9 @@ function lvTickUi(){ const ev=LV.ev; if(!ev||PAGE!=='live') return; const c=ev.c
     if(c&&c.gapUntil) tx=c.result==='sold'?'成交':'流標'; else if(c){ const PV=lvPrev(c), l=PV?c.previewUntil-now:Math.max(0,c.endsAt-now); tx=lvWait()?'…':(PV?'⏳ ':'⏱ ')+fm(Math.max(0,l)); hot=!PV&&l<=Math.max(lvSn(ev),5)*1000; }
     else if(lvGath(ev)){ const l=Math.max(0,lvGU(ev)-now); tx=lvWait()?'…':'⏳ '+Math.floor(l/6e4)+':'+p2(Math.floor(l%6e4/1000)); }
     if(scd.textContent!==tx) scd.textContent=tx; scd.classList.toggle('hot',hot); scd.hidden=!tx; const cb=document.querySelector('.lv-cs .lvc-bid'); if(cb&&(!c||c.gapUntil)) cb.hidden=!c; }
+  if(c&&!c.gapUntil&&!lvPrev(c)){ const lf=c.endsAt-now; if(lf<=2500) lvFresh('pre:'+c.lid+':'+c.endsAt); if(lf<=0){ const k=Math.floor(-lf/1500); if(k<6) lvFresh('end:'+c.lid+':'+c.endsAt+':'+k); } }
+  { const se=lvSettling(c); if(se!==!!LV.settle){ LV.settle=se; lvPanel(); lvFeed(true); } }
+  { const nb=$('#livePage .lv-net'); if(nb){ const bad=navigator.onLine===false||LV.evCache; if(nb.hidden===bad) nb.hidden=!bad; } }
   // 時間到了：通知伺服器結標／換下一株（伺服器會再確認一次時間，重複通知也只會處理一次）
   let due=null; if(!c&&ev.startAt&&now>=ev.startAt&&ev.phase!=='done') due=now>=lvGU(ev)?'start':ev.phase!=='on'?'gather':null; else if(c&&!c.gapUntil&&now>=c.endsAt+300) due='end:'+c.lid+':'+c.endsAt; else if(c&&c.gapUntil&&now>=c.gapUntil+300&&!c.over) due='gap:'+c.lid;
   if(due&&S.me&&(!LV.tk[due]||Date.now()-LV.tk[due]>3500)){ LV.tk[due]=Date.now(); setTimeout(()=>{ S.db.collection('liveTick').doc().set({eid:ev.id,at:Date.now()}).catch(()=>{}); },Math.random()*600); } }
@@ -14955,7 +14966,7 @@ async function lvBid(){ const ev=LV.ev; if(!ev?.cur||ev.cur.gapUntil) return; if
   try{ const ref=S.db.collection('liveBid').doc(); await ref.set({uid:S.me,eid:ev.id,lid:c.lid,amt:need,at:Date.now()});
     const res=await new Promise(rs=>{ let un=null; const t=setTimeout(()=>{ try{ un?.(); }catch(e){} rs({res:'slow'}); },8000); un=ref.onSnapshot(d=>{ const v=d.data(); if(v?.res){ clearTimeout(t); try{ un(); }catch(e){} rs(v); } },()=>{ clearTimeout(t); rs({res:'err'}); }); });
     if(res.srv) lvOff(res.srv-Date.now());
-    const M={soon:'還在預覽時間，馬上開拍',ok:'⚡ 出價成功，你領先！',outbid:'有人比你快一步，價格已更新，再按一次',late:'這件已經結標了',own:'不能對自己的植物出價',lead:'你目前領先中 👑',ban:'帳號目前不能出價',slow:'網路有點慢，出價結果以畫面上的價格為準',err:'出價失敗，請再試一次',gone:'拍賣會已結束'};
+    const M={soon:'還在預覽時間，馬上開拍',ok:'⚡ 出價成功，目前領先',outbid:'有人比你快一步，價格已更新，再按一次',late:'這件已經結標了',own:'不能對自己的植物出價',lead:'你目前領先中 👑',ban:'帳號目前不能出價',slow:'網路有點慢，出價結果以畫面上的價格為準',err:'出價失敗，請再試一次',gone:'拍賣會已結束'};
     toast(M[res.res]||'出價失敗'); if(res.res==='ok'){ navigator.vibrate?.(20); const st=$('#livePage .lv-stage'); if(st){ const f=h('span',{class:'lv-lead',text:'👑 領先'}); st.append(f); setTimeout(()=>f.remove(),1400); } }
   }catch(e){ toast('出價失敗：'+(e?.code==='invalid_argument'?'沒有權限':'請稍後再試')); }
   finally{ setTimeout(()=>{ LV.bidBusy=false; b?.classList.remove('busy'); },350); } }
@@ -15044,7 +15055,8 @@ function lvChatOpen(){ if(document.querySelector('.lv-cs')) return; const list=h
 const lvLotList=()=>[...LV.lots.values()].filter(l=>['ok','live','sold','pass','skip'].includes(l.status)).sort((a,b)=>((+a.ord||0)-(+b.ord||0))||((a.at||0)-(b.at||0)));
 function lvPanel(){ const ev=LV.ev, c=ev?.cur; const pn=$('#livePage .lv-panel'); if(!pn||!c) return; const need=lvNeed(ev), lead=c.top?.uid===S.me;
   const pr=pn.querySelector('.lv-price'); if(pr){ pr.querySelector('small').textContent=c.top?'目前價 · '+pubName(c.top.uid,c.shop)+(lead?' 👑':''):'起拍價'; pr.querySelector('b').textContent=money(c.top?c.top.amt:c.start); }
-  const bt=pn.querySelector('.lv-bid'); if(bt){ const PV=lvPrev(c); bt.querySelector('b').textContent=c.gapUntil?'結算中':PV?'⏳ 預覽中，即將開拍':lead?'👑 領先中':'出價 '+money(need); bt.querySelector('small').textContent=c.gapUntil?'':lead?'等別人出價':c.top?'每口 +'+money(lvStepC(ev,c.top.amt)):'第一口＝起拍價'; bt.disabled=!!c.gapUntil||PV; bt.classList.toggle('lead',lead); if(lvNoPhone()&&!c.gapUntil&&!PV){ bt.querySelector('b').textContent='📱 驗證手機後出價'; bt.querySelector('small').textContent='拍賣會限已驗證手機的會員'; } }
+  const SE=lvSettling(c); if(SE&&pr) pr.querySelector('small').textContent=c.top?'目前價 · '+pubName(c.top.uid,c.shop)+'（結算中）':'起拍價';
+  const bt=pn.querySelector('.lv-bid'); if(bt){ const PV=lvPrev(c); bt.querySelector('b').textContent=c.gapUntil?'結算中':SE?'⏳ 結算中…':PV?'⏳ 預覽中，即將開拍':lead?'👑 目前領先':'出價 '+money(need); bt.querySelector('small').textContent=c.gapUntil?'':SE?'以伺服器最後結果為準':lead?'最後幾秒仍可能被超越':c.top?'每口 +'+money(lvStepC(ev,c.top.amt)):'第一口＝起拍價'; bt.disabled=!!c.gapUntil||PV||SE; bt.classList.toggle('lead',lead&&!SE); if(lvNoPhone()&&!c.gapUntil&&!PV){ bt.querySelector('b').textContent='📱 驗證手機後出價'; bt.querySelector('small').textContent='拍賣會限已驗證手機的會員'; } }
   const nb=$('#livePage .lv-nb'); if(nb) nb.textContent=(c.n||0)+' 次出價';
   const cb=document.querySelector('.lv-cs .lvc-bid'); if(cb&&bt){ cb.hidden=false; cb.querySelector('b').textContent=bt.querySelector('b').textContent; cb.disabled=bt.disabled; cb.classList.toggle('lead',lead); } }
 // 開場集合：輪播所有拍品＋大倒數，時間到伺服器開第一件
@@ -15083,6 +15095,7 @@ function lvPaint(){ const box=$('#livePage'), ev=LV.ev; if(!box||!ev) return; co
     h('button',{type:'button',onclick:()=>lvHist(c.pid)}, h('i',{text:'📜'}), h('small',{text:'履歷'})), h('button',{type:'button',onclick:lvLotsSheet}, h('i',{text:'🗂'}), h('small',{text:'拍品'})), h('button',{type:'button',onclick:()=>{ if(navigator.share) navigator.share({title:ev.title||'VEIN 拍賣會',url:siteUrl()+'#/live/'+ev.id}).catch(()=>{}); else copyText(siteUrl()+'#/live/'+ev.id); }}, h('i',{text:'↗'}), h('small',{text:'分享'}))), res);
   const panel=h('div',{class:'lv-panel'}, h('div',{class:'lv-pi'}, h('img',{src:p?cover(p):'m/p1.jpg',alt:''}), h('div',{class:'lv-pn'}, h('b',{text:p?pName(p):c.name||c.code}), h('small',{class:'mono',text:(c.code||p?.code||'')+' · '+shopName(c.shop)}), memoEl(p,'lvm lt'), h('small',{class:'lv-nb',text:(c.n||0)+' 次出價'})),
       h('div',{class:'lv-price'}, h('small',{text:''}), h('b',{text:''}))),
+    h('div',{class:'lv-net',hidden:true,role:'status',text:'⚠ 連線不穩，畫面可能慢幾秒・得標以伺服器結果為準'}),
     h('div',{class:'lv-act'}, h('div',{class:'lv-cd',style:'--p:1'}, h('b',{class:'mono',text:''}), h('small',{text:''}), h('span',{class:'lv-ext'})), h('button',{type:'button',class:'lv-bid',onclick:lvBid}, h('b',{text:''}), h('small',{text:''}))), null);
   box.replaceChildren(h('div',{class:'lv'}, top, stage, panel)); lvPanel(); lvFeed(); lvTickUi(); lvChatDraw(); }
 

@@ -13,7 +13,7 @@ const docs = { 'shops/S1': { name: 'SlowLeaf', owner: 'S1' }, 'site/sellers': { 
 let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(c ? '✓' : '✗', m); };
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await ctx.addInitScript(d => { window.__SEED = d; }, { me: 'U2', names: { S1: 'SlowLeaf', U2: '王小明' }, docs });
+  await ctx.addInitScript(d => { window.__SEED = d; try { localStorage.setItem('vein.ck', '1'); } catch (e) {} }, { me: 'U2', names: { S1: 'SlowLeaf', U2: '王小明' }, docs });
   await ctx.route('**/*', r => { const u = r.request().url(); if (u.includes('/js/vein-firebase.js')) return r.fulfill({ contentType: 'text/javascript', body: FAKE }); if (u.startsWith('http://localhost:8767')) return r.continue(); return r.abort(); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); const W = ms => p.waitForTimeout(ms);
   const clean = () => p.evaluate(() => document.querySelectorAll('.gt-ov,.bl-ov,.coach').forEach(x => x.remove()));

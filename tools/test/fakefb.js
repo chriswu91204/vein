@@ -32,7 +32,7 @@ function Q(path, cons = []) { return { path,
   orderBy: (f, dir = 'asc') => Q(path, [...cons, ['orderBy', f, dir]]), limit: n => Q(path, [...cons, ['limit', n]]), where: (f, op, v) => Q(path, [...cons, ['where', f, op, v]]), startAfter: () => Q(path, cons),
   doc: id => D(path + '/' + (id || Math.random().toString(36).slice(2, 12))), async get() { return run(path, cons); }, async count() { return run(path, cons).size; },
   onSnapshot(next) { return listen(() => run(path, cons), next); }, async add(d) { const r = this.doc(); await r.set(d); return r; } }; }
-function D(path) { return { id: path.split('/').pop(), path, async get() { return wDoc(path); }, async set(d) { write('set', path, d); }, async update(d) { write('update', path, d); }, async inc(d) { write('inc', path, d); }, async delete() { write('delete', path); },
+function D(path) { return { id: path.split('/').pop(), path, async get() { return wDoc(path); }, async getServer() { window.__srvGets = (window.__srvGets || 0) + 1; return wDoc(path); }, async set(d) { write('set', path, d); }, async update(d) { write('update', path, d); }, async inc(d) { write('inc', path, d); }, async delete() { write('delete', path); },
   onSnapshot(next) { return listen(() => wDoc(path), next); }, collection: c => Q(path + '/' + c) }; }
 const db = { doc: D, collection: p => Q(p), newId: () => Math.random().toString(36).slice(2, 12), async resync() {},
   batch() { const ops = []; return { set(p, d) { ops.push(['set', p, d]); return this; }, update(p, d) { ops.push(['update', p, d]); return this; }, async commit() { ops.forEach(o => write(...o)); } }; } };
