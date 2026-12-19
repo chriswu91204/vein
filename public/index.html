@@ -9683,9 +9683,9 @@ function xmAction(ph,me){ const c=XM.cfg;
   const card=h('section',{class:'xm-card'}, h('h3',{text:'我的交換'}),
     h('div',{class:'xm-mine'}, h('img',{src:me.img||'m/p1.jpg',alt:''}), h('div',{style:'min-width:0'}, h('span',{class:'hint',text:'我登錄的禮物'}), h('b',{text:me.name||''}), h('small',{text:'價值 NT$ '+Number(me.val||0).toLocaleString('zh-TW')}))),
     h('div',{class:'xm-tl'}, row('ok','✓','已登錄',xmWhen(me.at)),
-      st==='ok'?row('ok','✓','管理員已確認','報名成功 🎉',h('span',{class:'xm-pill ok',text:'已通過'})):st==='no'?row('bad','!','沒有通過',me.why||'可以修改或換一株再送出',h('span',{class:'xm-pill no',text:'未通過'})):row('cur','2','等管理員確認','通常 24 小時內',h('span',{class:'xm-pill w',text:'審核中'})),
+      st==='ok'?row('ok','✓','管理員已確認','報名成功 🎉',h('span',{class:'xm-pill ok',text:'已通過'})):st==='no'?row('bad','!',me.cancel?'報名已取消':'沒有通過',me.why||'可以修改或換一株再送出',h('span',{class:'xm-pill no',text:me.cancel?'已取消':'未通過'})):row('cur','2','等管理員確認','通常 24 小時內',h('span',{class:'xm-pill w',text:'審核中'})),
       shipOK?row('ok','✓','收件資料',[me.ship.name,XM_WAY[me.ship.k]||''].filter(Boolean).join(' · ')):row('cur','📮','還沒填收件資料','配對時要給寄件人，請先填好'),
-      c.cfmOpen&&st==='ok'?(me.cfm===true?row('ok','✓','已確認會如期寄出',xmMD(c.shipBy)+' 前寄出・確認後沒寄出會被停權',h('span',{class:'xm-pill ok',text:'已確認'})):me.cfm===false?row('bad','!','你選擇不參加這次','這次不會配到對象',h('span',{class:'xm-pill no',text:'不參加'})):row('cur','!','請確認能如期寄出','沒確認的不會配到對象',h('button',{type:'button',class:'xm-pill w',style:'border:0;cursor:pointer',onclick:()=>xmCfmDlg(true),text:'去確認 ›'}))):null,
+      c.cfmOpen&&st==='ok'?(me.cfm===true?row('ok','✓','已確認會如期寄出',xmMD(c.shipBy)+' 前寄出・確認後沒寄出會被停權',h('span',{class:'xm-pill ok',text:'已確認'})):me.cfm===false?row('bad','!','你選擇不參加這次','這次不會配到對象',h('span',{class:'xm-pill no',text:'不參加'})):row('cur','!','請確認能如期寄出',xmMD(c.matchAt)+' 前沒確認，報名會被取消',h('button',{type:'button',class:'xm-pill w',style:'border:0;cursor:pointer',onclick:()=>xmCfmDlg(true),text:'去確認 ›'}))):null,
       row(st==='ok'&&shipOK&&(!c.cfmOpen||me.cfm===true)?'cur':'','3',xmMD(c.matchAt)+' 神秘配對','配對後拿到對方的收件資料'),
       row('','4','寄出禮物',xmMD(c.shipBy)+' 前寄出'), row('','5','收件完成 → 揭曉是誰送的','聖誕節前見分曉')));
   if(ph==='reg') card.append(h('div',{class:'xm-row'}, !shipOK?h('button',{type:'button',class:'btn lime',onclick:()=>xmShipEdit(),text:'📮 填收件資料'}):h('button',{type:'button',class:'btn soft',onclick:()=>xmShipEdit(),text:'改收件資料'}), h('button',{type:'button',class:'btn soft',onclick:()=>xmReg(me),text:'修改禮物'}), confirmBtn('取消參加','soft',async()=>{ try{ await S.db.doc('xgE/'+S.me).delete(); toast('已取消參加'); }catch(e){ toast('取消失敗，請稍後再試'); } })));
@@ -9750,7 +9750,7 @@ function xmCfmDlg(force){ if(!xmCfmNeed()){ if(force) toast('已經回覆過了'
       h('ul',{class:'xmc-r'},
         h('li',{}, h('b',{text:'按確認＝承諾準時寄出。'}), ' 配對後會拿到對方的收件資料，'+xmMD(c.shipBy)+' 前寄出並填單號。'),
         h('li',{class:'bad'}, h('b',{text:'確認後沒寄出，帳號會被停權（封號）。'}), ' 對方等不到禮物，對大家都不公平。'),
-        h('li',{}, h('b',{text:'沒確認或選擇退出，就不會配到對象，'}), ' 名額讓給確認的人重新配對。')),
+        h('li',{}, h('b',{text:xmMD(c.matchAt)+' 配對前沒確認，交換禮物報名會被取消；'}), ' 選擇退出也不會配到對象。')),
       h('label',{class:'xmc-ck',for:'xmcfck'}, ck, h('span',{text:'我了解：確認後沒在 '+xmMD(c.shipBy)+' 前寄出會被封號'})),
       err, yes, no,
       h('button',{type:'button',class:'xmc-later',onclick:()=>{ try{ sessionStorage.setItem('vein.xmcf','1'); }catch(e){} close(); },text:'稍後再說（'+xmMD(c.matchAt)+' 配對前要回覆）'}))));

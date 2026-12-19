@@ -2,7 +2,7 @@
 const path = require('path'); let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(c ? '✓' : '✗', m); };
 // ---- 後端（假資料庫）----
 function fakeDb(D) { const doc = p => ({ id: p.split('/').pop(), async get() { return { exists: p in D, data: () => D[p], id: p.split('/').pop() }; }, async set(v, o) { D[p] = o && o.merge ? { ...(D[p] || {}), ...v } : v; }, async update(v) { D[p] = { ...(D[p] || {}), ...v }; } });
-  const list = c => Object.keys(D).filter(p => p.startsWith(c + '/') && p.split('/').length === 2).map(p => ({ id: p.split('/')[1], data: () => D[p] }));
+  const list = c => Object.keys(D).filter(p => p.startsWith(c + '/') && p.split('/').length === 2).map(p => ({ id: p.split('/')[1], data: () => D[p], ref: doc(p) }));
   const col = c => ({ where(k, op, v) { return { async get() { const docs = list(c).filter(d => d.data()[k] === v); return { docs, size: docs.length, empty: !docs.length, forEach: f => docs.forEach(f) }; }, limit() { return this; } }; }, async get() { const docs = list(c); return { docs, size: docs.length, forEach: f => docs.forEach(f) }; } });
   return { doc, collection: col, batch() { const ops = []; return { set(r, v) { ops.push([r, v]); }, async commit() { for (const [r, v] of ops) await r.set(v); } }; }, async runTransaction(fn) { return fn({ get: r => r.get(), update: (r, v) => r.update(v) }); } }; }
 const ship = { name: 'a', phone: '1', k: 'store', place: 'p' };
@@ -21,6 +21,11 @@ const ship = { name: 'a', phone: '1', k: 'store', place: 'p' };
   await X.xmasSweep(); ok(pushes.length === 7 && !pushes.some(x => x[0] === 'u0') && /還沒確認/.test(pushes[0][1]), '滿 3 小時：提醒 7 位沒確認的人（已確認的不吵）');
   pushes.length = 0; await X.xmasSweep(); ok(pushes.length === 0, '15 分鐘後再跑：不會重複提醒');
   D['xg/main'].cfmNudge = Date.now() - 3 * 3600e3; await X.xmasSweep(); ok(pushes.length === 7, '再過 3 小時：再提醒一次');
+  // 最後 1 小時：每 10 分鐘，訊息說會取消報名
+  D['xg/main'].matchAt = Date.now() + 50 * 60e3; D['xg/main'].cfmNudge = Date.now() - 11 * 60e3; pushes.length = 0; await X.xmasSweep();
+  ok(pushes.length === 7 && /最後/.test(pushes[0][1]), '最後 1 小時：滿 10 分鐘就提醒 → ' + (pushes[0] || [])[1]);
+  pushes.length = 0; D['xg/main'].cfmNudge = Date.now() - 5 * 60e3; await X.xmasSweep(); ok(pushes.length === 0, '最後 1 小時：未滿 10 分鐘不重複');
+  D['xg/main'].matchAt = 2;
   // 確認：u0..u4 確認、u5 退出、u6 u7 沒回
   for (let i = 0; i <= 4; i++) D['xgE/u' + i].cfm = true; D['xgE/u5'].cfm = false;
   const dr = D['xgDraft/main'].pairs;
@@ -32,4 +37,6 @@ const ship = { name: 'a', phone: '1', k: 'store', place: 'p' };
   const kept = Object.entries(dr).filter(([a, b]) => D['xgE/' + a].cfm === true && D['xgE/' + b].cfm === true && a !== 'u0');
   ok(kept.every(([a, b]) => P[a].to === b), '預覽裡雙方都確認的組合保留（' + kept.length + ' 組）');
   ok(D['xg/main'].phase === 'matched' && D['xg/main'].cfmOpen === false && D['xg/main'].nOut === 3, '狀態：已配對、移出 3 人');
+  ok(D['xgE/u6'].status === 'no' && D['xgE/u6'].cancel === true && D['xgE/u7'].status === 'no', '沒確認的 2 人：報名取消');
+  ok(D['xgE/u5'].status === 'ok' && D['xgE/u5'].cfm === false && D['xgE/u0'].status === 'ok', '退出的、已確認的狀態不變');
   console.log('PASS', pass, 'FAIL', fail); process.exit(fail ? 1 : 0); })();

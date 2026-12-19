@@ -66,7 +66,10 @@ module.exports = ctx => {
         }
         await b.commit();
       }
-      await ref.update({ phase: 'matched', matching: null, matchedAt: now, nPair: n, nShip: 0, nRcv: 0, matchNow: false, cfmOpen: false, nOut: (await db.collection('xgE').where('status', '==', 'ok').get()).size - n });
+      // 開了確認卻沒確認的：取消報名（退出的人保持退出）
+      const okAll = (await db.collection('xgE').where('status', '==', 'ok').get()).size;
+      if (cfg.cfmOpen) { const all = await db.collection('xgE').where('status', '==', 'ok').get(); for (const x of all.docs) if (x.data().cfm == null) await x.ref.update({ status: 'no', cancel: true, why: '配對前沒有確認能如期寄出，交換禮物報名已取消' }).catch(() => {}); }
+      await ref.update({ phase: 'matched', matching: null, matchedAt: now, nPair: n, nShip: 0, nRcv: 0, matchNow: false, cfmOpen: false, nOut: okAll - n });
       for (const e of L) { try { await push(e.uid, '🎄 交換禮物配對完成！', '快去看要寄給誰，' + md(cfg.shipBy) + ' 前寄出', '/#/xmas', 'xmas-m'); } catch (x) {} }
       logger.info('xmas matched', { n });
     } catch (e) { logger.warn('xmas match', e.message); await ref.update({ matching: null }).catch(() => {}); }
@@ -78,6 +81,7 @@ module.exports = ctx => {
     if (!a) return;
     if (b?.status !== a.status) {
       if (a.status === 'ok') await push(uid, '🎁 交換禮物報名成功', '管理員已確認你的「' + String(a.name || '').slice(0, 20) + '」，打開 VEIN 確認能如期寄出', '/#/xmas', 'xmas-e');
+      else if (a.status === 'no' && a.cancel) await push(uid, '交換禮物報名已取消', String(a.why || '').slice(0, 80), '/#/xmas', 'xmas-e');
       else if (a.status === 'no') await push(uid, '交換禮物沒有通過', String(a.why || '可以修改或換一株再送出').slice(0, 80), '/#/xmas', 'xmas-e');
     }
     if (a.status === 'pending' && (!b || b.status !== 'pending' || b.upd !== a.upd && b.name !== a.name)) { for (const u of await admins()) { try { await push(u, '🎁 交換禮物有新登錄', String(a.name || '').slice(0, 30) + '・NT$ ' + (+a.val || 0).toLocaleString('zh-TW'), '/#admin/xmas', 'xmas-adm'); } catch (e) {} } }
@@ -105,16 +109,19 @@ module.exports = ctx => {
     await push(sender, '🎉 你的交換禮物送達了！', '對方按了收件完成，快來看你的神秘對象是誰', '/#/xmas', 'xmas-o');
   });
   // 每 15 分鐘：時間到自動配對；寄出期限前一天提醒還沒寄的人
-  X.xmasSweep = onSchedule({ schedule: 'every 15 minutes', timeZone: 'Asia/Taipei' }, async () => {
+  X.xmasSweep = onSchedule({ schedule: 'every 5 minutes', timeZone: 'Asia/Taipei' }, async () => {
     const c = await db.doc('xg/main').get(); if (!c.exists) return; const d = c.data(), now = Date.now();
     if (d.phase === 'reg' && d.matchAt && now >= d.matchAt) await match('auto');
-    // 確認期間：每 3 小時提醒還沒按「確認寄出」的人
-    if (d.phase === 'reg' && d.cfmOpen && now - (d.cfmNudge || d.cfmAt || 0) >= 3 * 3600e3 - 60e3 && (!d.matchAt || now < d.matchAt)) {
+    // 確認期間提醒還沒按「確認寄出」的人：平常每 3 小時；配對前最後 1 小時每 10 分鐘
+    const lastHr = d.matchAt && d.matchAt - now <= 3600e3, gap = lastHr ? 10 * 60e3 : 3 * 3600e3;
+    if (d.phase === 'reg' && d.cfmOpen && now - (d.cfmNudge || d.cfmAt || 0) >= gap - 60e3 && (!d.matchAt || now < d.matchAt)) {
       await db.doc('xg/main').update({ cfmNudge: now });
-      const left = d.matchAt ? Math.max(1, Math.round((d.matchAt - now) / 3600e3)) : 0;
+      const mins = d.matchAt ? Math.max(1, Math.round((d.matchAt - now) / 60e3)) : 0;
+      const t = lastHr ? '🚨 最後 ' + mins + ' 分鐘！交換禮物還沒確認' : '⏰ 交換禮物還沒確認寄出';
+      const body = lastHr ? '沒有確認的話，就會被取消交換禮物報名。打開 VEIN 按「確認」' : '再 ' + Math.max(1, Math.round(mins / 60)) + ' 小時就配對，沒確認的不會配到對象，打開 VEIN 按「確認」';
       const E = await db.collection('xgE').where('status', '==', 'ok').get(); let n = 0;
-      for (const e of E.docs) if (e.data().cfm == null) { n++; try { await push(e.id, '⏰ 交換禮物還沒確認寄出', (left ? '再 ' + left + ' 小時就配對，' : '') + '沒確認的不會配到對象，打開 VEIN 按「確認」', '/#/xmas', 'xmas-c'); } catch (x) {} }
-      logger.info('xmas cfm nudge', { n });
+      for (const e of E.docs) if (e.data().cfm == null) { n++; try { await push(e.id, t, body, '/#/xmas', 'xmas-c'); } catch (x) {} }
+      logger.info('xmas cfm nudge', { n, lastHr });
     }
     if (d.phase === 'matched' && d.shipBy && !d.remind1 && now >= d.shipBy - 864e5) {
       await db.doc('xg/main').update({ remind1: now });
