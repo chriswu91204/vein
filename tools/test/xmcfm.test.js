@@ -16,6 +16,11 @@ const ship = { name: 'a', phone: '1', k: 'store', place: 'p' };
   ok(!Object.keys(D).some(k => k.startsWith('xgOut/') || k.startsWith('xgPair/')), '預覽不會產生寄件資料（會員看不到）');
   ok(D['xg/main'].cfmOpen === true && D['xg/main'].phase === 'reg', '開啟確認、仍在登錄期');
   ok(pushes.filter(x => /確認/.test(x[1])).length === 8, '推播請 8 人確認');
+  // 每 3 小時提醒沒確認的人
+  D['xgE/u0'].cfm = true; pushes.length = 0; D['xg/main'].cfmAt = Date.now() - 3.1 * 3600e3; D['xg/main'].matchAt = Date.now() + 9e6;
+  await X.xmasSweep(); ok(pushes.length === 7 && !pushes.some(x => x[0] === 'u0') && /還沒確認/.test(pushes[0][1]), '滿 3 小時：提醒 7 位沒確認的人（已確認的不吵）');
+  pushes.length = 0; await X.xmasSweep(); ok(pushes.length === 0, '15 分鐘後再跑：不會重複提醒');
+  D['xg/main'].cfmNudge = Date.now() - 3 * 3600e3; await X.xmasSweep(); ok(pushes.length === 7, '再過 3 小時：再提醒一次');
   // 確認：u0..u4 確認、u5 退出、u6 u7 沒回
   for (let i = 0; i <= 4; i++) D['xgE/u' + i].cfm = true; D['xgE/u5'].cfm = false;
   const dr = D['xgDraft/main'].pairs;

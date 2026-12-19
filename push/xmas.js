@@ -108,6 +108,14 @@ module.exports = ctx => {
   X.xmasSweep = onSchedule({ schedule: 'every 15 minutes', timeZone: 'Asia/Taipei' }, async () => {
     const c = await db.doc('xg/main').get(); if (!c.exists) return; const d = c.data(), now = Date.now();
     if (d.phase === 'reg' && d.matchAt && now >= d.matchAt) await match('auto');
+    // 確認期間：每 3 小時提醒還沒按「確認寄出」的人
+    if (d.phase === 'reg' && d.cfmOpen && now - (d.cfmNudge || d.cfmAt || 0) >= 3 * 3600e3 - 60e3 && (!d.matchAt || now < d.matchAt)) {
+      await db.doc('xg/main').update({ cfmNudge: now });
+      const left = d.matchAt ? Math.max(1, Math.round((d.matchAt - now) / 3600e3)) : 0;
+      const E = await db.collection('xgE').where('status', '==', 'ok').get(); let n = 0;
+      for (const e of E.docs) if (e.data().cfm == null) { n++; try { await push(e.id, '⏰ 交換禮物還沒確認寄出', (left ? '再 ' + left + ' 小時就配對，' : '') + '沒確認的不會配到對象，打開 VEIN 按「確認」', '/#/xmas', 'xmas-c'); } catch (x) {} }
+      logger.info('xmas cfm nudge', { n });
+    }
     if (d.phase === 'matched' && d.shipBy && !d.remind1 && now >= d.shipBy - 864e5) {
       await db.doc('xg/main').update({ remind1: now });
       const s = await db.collection('xgOut').get();
