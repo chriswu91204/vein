@@ -14922,7 +14922,10 @@ function renderLive(){ const box=$('#livePage'); if(!box) return;
     box.replaceChildren(h('div',{class:'lv-load'}, h('i',{class:'lb-spin',style:'position:static'}), h('p',{text:'進入拍賣會…'})));
     LV.un.push(S.db.doc('lives/'+id).onSnapshot(d=>{ if(!d.exists){ box.replaceChildren(h('div',{class:'empty',style:'margin-top:120px'}, h('h3',{text:'找不到這場拍賣會'}), h('a',{class:'btn soft',href:'#/raffle',text:'回限時'}))); return; }
       LV.evCache=!!d.metadata?.fromCache; lvApplyEv(d); },()=>{}));
-    LV.un.push(S.db.collection('lives/'+id+'/lots').onSnapshot(async sn=>{ LV.lots=new Map(sn.docs.map(x=>[x.id,{id:x.id,...x.data()}])); await Promise.all([...LV.lots.values()].filter(l=>['ok','live','sold','pass','skip'].includes(l.status)).map(l=>mkLoadPlant(l))); const sk=LV.ev?.cur?.lid+'|'+(S.plants.has(LV.ev?.cur?.pid)?1:0)+'|'+LV.ev?.phase; if(!$('#livePage .lv')||LV.lotSig!==sk){ LV.lotSig=sk; lvPaint(); } else { const t=$('#livePage .lv-tt small'); if(t&&LV.ev?.cur) t.textContent='第 '+((LV.ev.cur.i||0)+1)+' / '+lvLotList().length+' 件'; } lvLotsRefresh(); },()=>{}));
+    LV.un.push(S.db.collection('lives/'+id+'/lots').onSnapshot(async sn=>{ LV.lots=new Map(sn.docs.map(x=>[x.id,{id:x.id,...x.data()}]));
+      // 拍品數量先畫出來：植物資料慢慢載（或某一株讀不到）也不會一直顯示 0 件
+      if(LV.ev&&LV.st!=='on'&&LV.st!=='gather') lvPaint();
+      await Promise.race([Promise.allSettled([...LV.lots.values()].filter(l=>['ok','live','sold','pass','skip'].includes(l.status)).map(l=>mkLoadPlant(l))),new Promise(r=>setTimeout(r,5000))]); const sk=LV.ev?.cur?.lid+'|'+(S.plants.has(LV.ev?.cur?.pid)?1:0)+'|'+LV.ev?.phase; if(!$('#livePage .lv')||LV.lotSig!==sk){ LV.lotSig=sk; lvPaint(); } else { const t=$('#livePage .lv-tt small'); if(t&&LV.ev?.cur) t.textContent='第 '+((LV.ev.cur.i||0)+1)+' / '+lvLotList().length+' 件'; } lvLotsRefresh(); },()=>{}));
     lvChatSub(id); LV.iv=setInterval(lvTickUi,250); const raf=()=>{ if(LV.id!==id) return; lvJump(); lvStep(); lvClock(); LV.raf=requestAnimationFrame(raf); }; LV.raf=requestAnimationFrame(raf); try{ lvPresence(id); }catch(e){} }
   else lvPaint(); }
 // 拍賣會畫面以伺服器為準：快照比手上的舊就不用；最後幾秒、時間到時主動向伺服器再要一次最新狀態（避免手機網路慢，看到自己領先但其實已經被別人超過）
