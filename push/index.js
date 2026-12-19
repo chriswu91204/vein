@@ -945,6 +945,18 @@ exports.mktEntryUpd = onDocumentUpdated('mkts/{id}/e/{pid}', async ev => {
     try { await db.runTransaction(async tx => { const s = await tx.get(pref); if (!s.exists) return; const p = s.data(); if (!p.mkt || p.mkt.id !== ev.params.id || p.status === 'sold') return; tx.update(pref, mktBack(p)); }); } catch (x) {} }
 });
 // 拍賣會報名把關
+// 拍品的親本資訊（拍賣畫面不用點進履歷就看得到）：隱藏或私人的親本只留名稱與編號，不留照片
+async function lotLin(p, shop) {
+  const kind = p.kind || 'mother';
+  const one = async (id, code, ext) => {
+    if (id) { let sh = shop; try { const o = await db.doc('owners/' + id).get(); if (o.exists && o.data().shop) sh = o.data().shop; } catch (e) {}
+      try { const d = await db.doc(`shops/${sh}/plants/${id}`).get(); if (d.exists) { const x = d.data(), hid = !!(x.hidden || x.private || x.purgeAt);
+          return { id: hid ? null : id, code: String(x.code || code || ''), name: String(x.cultivar || x.species || '').slice(0, 60), img: hid ? '' : String(x.coverThumb || x.thumb || '').slice(0, 500) }; } } catch (e) {} }
+    const nm = ext && (ext.name || ext.n) || ''; return (code || nm) ? { id: null, code: String(code || ''), name: String(nm).slice(0, 60), img: String(ext && ext.img || '').slice(0, 500) } : null; };
+  const mom = await one(p.momId || p.parentId, p.momCode || p.parentCode, p.momExt), dad = kind === 'pup' ? null : await one(p.dadId, p.dadCode, p.dadExt);
+  return (mom || dad) ? { kind, mom, dad } : null;
+}
+exports.lotLin = lotLin;
 exports.liveGuard = onDocumentCreated('lives/{id}/lots/{pid}', async ev => {
   const l = ev.data.data() || {}, ref = ev.data.ref, id = ev.params.id;
   const no = why => ref.update({ status: 'no', why, checkedAt: Date.now() }).catch(() => {});
@@ -960,7 +972,8 @@ exports.liveGuard = onDocumentCreated('lives/{id}/lots/{pid}', async ev => {
     const all = await db.collection('lives/' + id + '/lots').where('status', 'in', ['ok', 'pending', 'live', 'sold', 'pass']).get();
     const mine = all.docs.filter(x => x.data().shop === l.shop && x.id !== ev.params.pid).length, tot = all.docs.filter(x => x.id !== ev.params.pid).length;
     if (R.perShop && mine >= R.perShop) return no('每個賣場最多 ' + R.perShop + ' 株'); if (R.total && tot >= R.total) return no('名額已滿（共 ' + R.total + ' 株）');
-    await ref.update({ status: e.approve === 'manual' ? 'pending' : 'ok', checkedAt: now, kind: p.kind || 'mother', genus: g, ord: twNum(l.ord) || now, pos: ['f', 'm', 'b'].includes(l.pos) ? l.pos : '' });
+    let lin = null; try { lin = await lotLin(p, l.shop); } catch (x) {}
+    await ref.update({ status: e.approve === 'manual' ? 'pending' : 'ok', checkedAt: now, kind: p.kind || 'mother', genus: g, ord: twNum(l.ord) || now, pos: ['f', 'm', 'b'].includes(l.pos) ? l.pos : '', lin });
   } catch (x) { logger.error('liveGuard', String(x)); }
 });
 

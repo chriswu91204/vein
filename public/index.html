@@ -4314,6 +4314,20 @@ body #playTabs.pt-story .ptb.hot>small{color:#B8430A!important}
 .xf-s{width:100%;min-height:40px;border-radius:10px;border:1.5px solid #111312;padding:0 8px;font:inherit;font-size:14px;background:#fff}
 .xf-d{color:#04672F!important;font-weight:700}
 .xf-w{font-style:normal;background:#FFE1DA;color:#B42318;font-weight:800;font-size:11.5px;border-radius:999px;padding:4px 8px;white-space:nowrap}
+.lvln{display:flex;align-items:stretch;gap:6px;margin:10px 0 4px}
+.lvln-p{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;background:#FCEAF1;border:1.5px solid #F4C6D7;border-radius:14px;padding:6px 8px 6px 6px;color:#111312;text-align:left;font:inherit}
+.lvln-p.dad{background:#E7EFFC;border-color:#C5D7F6}
+.lvln-p.pupm{background:#EAF6EC;border-color:#BFE3C7}
+.lvln-p.tap{cursor:pointer}.lvln-p.tap:active{transform:scale(.98)}
+.lvln-im{width:42px;height:42px;border-radius:10px;object-fit:cover;flex:none;display:grid;place-items:center;background:#fff;color:#111312;font-style:normal;font-weight:900;font-size:18px}
+.lvln-p>span{display:grid;min-width:0;line-height:1.25}
+.lvln-p small{font-size:10.5px;font-weight:900;color:#B0174F;letter-spacing:.02em}
+.lvln-p.dad small{color:#1450A8}.lvln-p.pupm small{color:#1B6B36}
+.lvln-p b{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvln-p em{font-style:normal;font-size:10.5px;color:#5E625F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvln-p.none{opacity:.55}
+.lvln-x{align-self:center;font-style:normal;font-weight:900;color:#111312;flex:none;font-size:15px}
+.lvln.pup .lvln-p{flex:0 1 auto;max-width:100%}
 .lv-net{margin:6px 0 2px;background:#FFF4D6;color:#5C4400;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:700}
 /* ===== 交換禮物：確認寄出 ===== */
 .xmc{position:fixed;inset:0;z-index:2147483000;background:rgba(5,6,8,.78);display:grid;place-items:center;padding:16px;overflow:auto;animation:xmcIn .3s ease both}
@@ -15075,6 +15089,19 @@ function lvGather(box,top,L){ const ev=LV.ev, n=L.length; if(LV.gi==null) LV.gi=
   const cd=h('div',{class:'lvg-cd'}, h('small',{text:'開拍倒數'}), h('b',{class:'mono',text:''}), h('i',{class:'lvg-bar'}, h('em')));
   box.replaceChildren(h('div',{class:'lv lv-gat'}, top, stage, h('div',{class:'lvg-bot'}, cd, dots, info, h('button',{type:'button',class:'lvg-all',onclick:lvLotsSheet,text:'🗂 全部拍品'}))));
   LV.gshow=show; show(LV.gi,0); if(!LV.gt) auto(); lvClock(); lvChatDraw(); }
+// 拍賣會：不用點進履歷就看得到血統（實生＝母本×父本；側芽＝母株）。隱藏的親本只顯示名稱、不顯示照片
+function lvLin(p,lot){ const L=lot?.lin; if(L&&(L.mom||L.dad)) return L; if(!p) return null; const kind=p.kind||'mother';
+  const one=(id,code,ext)=>{ const P=id&&S.plants.get(id); if(P) return {id:P.id,code:P.code||code||'',name:P.cultivar||pName(P),img:(P.coverThumb||P.thumb||(P.media||[]).length)?cover(P):''};
+    const nm=ext&&(ext.name||ext.n)||''; return (code||nm)?{code:code||'',name:nm||'',img:ext&&ext.img||''}:null; };
+  const mom=one(momId(p),momCode(p),p.momExt), dad=kind==='pup'?null:one(dadId(p),dadCode(p),p.dadExt);
+  return (mom||dad)?{kind,mom,dad}:null; }
+function lvLinEl(p,lot){ const L=lvLin(p,lot); if(!L) return null; const pup=L.kind==='pup';
+  const card=(x,sex)=>{ if(!x) return h('span',{class:'lvln-p none'+(sex==='♂'?' dad':'')}, h('i',{class:'lvln-im',text:sex==='♂'?'?':'?'}), h('span',{}, h('small',{text:sex+' '+(sex==='♀'?'母本':'父本')}), h('b',{text:'未知'})));
+    const open=x.id&&S.plants.get(x.id); const el=h(open?'button':'span',{class:'lvln-p'+(pup?' pupm':sex==='♂'?' dad':'')+(open?' tap':''),type:open?'button':null,onclick:open?(e=>{ e.stopPropagation(); const P=S.plants.get(x.id); const M=(P.media||[]).filter(m=>m.url&&m.type!=='video').map(m=>({type:'image',url:m.url})); lightbox(M.length?M:[{type:'image',url:cover(P)}],0); }):null},
+      x.img?h('img',{class:'lvln-im',src:x.img,alt:''}):h('i',{class:'lvln-im',text:pup?'🌿':sex}),
+      h('span',{}, h('small',{text:pup?'側芽・母株':sex+(sex==='♀'?' 母本':' 父本')}), h('b',{text:x.name||x.code}), x.name&&x.code&&x.code!==x.name?h('em',{class:'mono',text:x.code}):null));
+    return el; };
+  return h('div',{class:'lvln'+(pup?' pup':'')}, pup?card(L.mom,'♀'):[card(L.mom,'♀'), h('i',{class:'lvln-x',text:'×'}), card(L.dad,'♂')]); }
 function lvPaint(){ const box=$('#livePage'), ev=LV.ev; if(!box||!ev) return; const c=ev.cur, L=lvLotList(), st=ev.phase==='done'?'done':c?'on':lvGath(ev)?'gather':'soon'; LV.st=st; if(st!=='gather'){ clearInterval(LV.gt); LV.gt=0; LV.gsig=null; }
   const top=h('div',{class:'lv-top'}, h('a',{class:'lv-back',href:'#/raffle',onclick:e=>pageBack(e,'#/raffle'),text:'‹'}), h('div',{class:'lv-tt'}, h('b',{text:ev.title||'VEIN 拍賣會'}), h('small',{text:st==='on'?'第 '+((c.i||0)+1)+' / '+L.length+' 件':st==='soon'||st==='gather'?L.length+' 件拍品':'已結束'})), h('span',{class:'lv-vw',text:'👀 '+(LV.viewers||1)+' 人在看'}), st==='on'?h('em',{class:'lv-live',text:'● LIVE'}):st==='gather'?h('em',{class:'lv-live lv-gl',text:'● 集合中'}):null, evShareBtn(ev,'lv-inv lv-shr','↗'), st!=='done'&&S.admin?h('button',{type:'button',class:'lv-inv',onclick:()=>evInvite(ev),text:'📣 邀請'}):null, st!=='done'&&S.admin?h('button',{type:'button',class:'lv-inv',onclick:()=>evPushAll(ev),text:'🔔 推播'}):null);
   if(st==='gather'){ const gs=L.map(l=>l.id+(S.plants.has(l.pid)?1:0)).join()+'|'+(ev.title||''); if(LV.gsig===gs&&box.querySelector('.lv-gat')) return; LV.gsig=gs; lvGather(box,top,L); return; }
@@ -15093,8 +15120,9 @@ function lvPaint(){ const box=$('#livePage'), ev=LV.ev; if(!box||!ev) return; co
   const stage=h('div',{class:'lv-stage'}, imgs, pvEl, lvChatBox(), h('div',{class:'lv-lead2'}), h('div',{class:'lv-side'},
     h('button',{type:'button',class:'lv-cbtn',onclick:lvChatOpen}, h('i',{text:'💬'}), h('small',{text:'聊天'}), h('em',{class:'lv-cbn',hidden:true})),
     h('button',{type:'button',onclick:()=>lvHist(c.pid)}, h('i',{text:'📜'}), h('small',{text:'履歷'})), h('button',{type:'button',onclick:lvLotsSheet}, h('i',{text:'🗂'}), h('small',{text:'拍品'})), h('button',{type:'button',onclick:()=>{ if(navigator.share) navigator.share({title:ev.title||'VEIN 拍賣會',url:siteUrl()+'#/live/'+ev.id}).catch(()=>{}); else copyText(siteUrl()+'#/live/'+ev.id); }}, h('i',{text:'↗'}), h('small',{text:'分享'}))), res);
-  const panel=h('div',{class:'lv-panel'}, h('div',{class:'lv-pi'}, h('img',{src:p?cover(p):'m/p1.jpg',alt:''}), h('div',{class:'lv-pn'}, h('b',{text:p?pName(p):c.name||c.code}), h('small',{class:'mono',text:(c.code||p?.code||'')+' · '+shopName(c.shop)}), memoEl(p,'lvm lt'), h('small',{class:'lv-nb',text:(c.n||0)+' 次出價'})),
+  const panel=h('div',{class:'lv-panel'}, h('div',{class:'lv-pi'}, h('img',{src:p?cover(p):'m/p1.jpg',alt:''}), h('div',{class:'lv-pn'}, h('b',{text:p?pName(p):c.name||c.code}), h('small',{class:'mono',text:(c.code||p?.code||'')+' · '+kindLabel(p||{kind:lot.kind})+' · '+shopName(c.shop)}), memoEl(p,'lvm lt'), h('small',{class:'lv-nb',text:(c.n||0)+' 次出價'})),
       h('div',{class:'lv-price'}, h('small',{text:''}), h('b',{text:''}))),
+    lvLinEl(p,lot),
     h('div',{class:'lv-net',hidden:true,role:'status',text:'⚠ 連線不穩，畫面可能慢幾秒・得標以伺服器結果為準'}),
     h('div',{class:'lv-act'}, h('div',{class:'lv-cd',style:'--p:1'}, h('b',{class:'mono',text:''}), h('small',{text:''}), h('span',{class:'lv-ext'})), h('button',{type:'button',class:'lv-bid',onclick:lvBid}, h('b',{text:''}), h('small',{text:''}))), null);
   box.replaceChildren(h('div',{class:'lv'}, top, stage, panel)); lvPanel(); lvFeed(); lvTickUi(); lvChatDraw(); }
