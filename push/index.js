@@ -951,7 +951,7 @@ async function lotLin(p, shop) {
   const one = async (id, code, ext) => {
     if (id) { let sh = shop; try { const o = await db.doc('owners/' + id).get(); if (o.exists && o.data().shop) sh = o.data().shop; } catch (e) {}
       try { const d = await db.doc(`shops/${sh}/plants/${id}`).get(); if (d.exists) { const x = d.data(), hid = !!(x.hidden || x.private || x.purgeAt);
-          return { id: hid ? null : id, code: String(x.code || code || ''), name: String(x.cultivar || x.species || '').slice(0, 60), img: hid ? '' : String(x.coverThumb || x.thumb || '').slice(0, 500) }; } } catch (e) {} }
+          return { id: hid ? null : id, code: String(x.code || code || ''), name: String(x.cultivar || x.species || '').replace(/^(Anthurium\s+)+(?=\S)/i, m => /^anthurium\s+anthurium/i.test(m) ? 'Anthurium ' : m).trim().slice(0, 60), img: hid ? '' : String(x.coverThumb || x.thumb || ((x.media || [])[0] || {}).thumb || ((x.media || [])[0] || {}).url || '').slice(0, 500), hid }; } } catch (e) {} }
     const nm = ext && (ext.name || ext.n) || ''; return (code || nm) ? { id: null, code: String(code || ''), name: String(nm).slice(0, 60), img: String(ext && ext.img || '').slice(0, 500) } : null; };
   const mom = await one(p.momId || p.parentId, p.momCode || p.parentCode, p.momExt), dad = kind === 'pup' ? null : await one(p.dadId, p.dadCode, p.dadExt);
   return (mom || dad) ? { kind, mom, dad } : null;
