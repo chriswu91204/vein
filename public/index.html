@@ -15008,7 +15008,7 @@ function lvChatSub(id){ LV.chat=[]; LV.bidLog=new Map(); LV.sys=new Map(); LV.ch
   LV.un.push(S.db.collection('lives/'+id+'/chat').orderBy('at','desc').limit(80).onSnapshot(sn=>{ LV.chat=sn.docs.map(d=>({id:d.id,...d.data()})).reverse(); lvChatDraw(); },()=>{})); }
 function lvSys(k,at,t){ if(!LV.sys||LV.sys.has(k)) return; LV.sys.set(k,{at,t}); lvChatDraw(); }
 function lvChatItems(){ const A=(LV.chat||[]).map(m=>({k:'m'+m.id,at:+m.at||0,m}));
-  (LV.bidLog||new Map()).forEach((b,k)=>A.push({k:'b'+k,at:+b.at||0,b})); (LV.sys||new Map()).forEach((x,k)=>A.push({k:'s'+k,at:x.at,s:x.t}));
+  // 聊天室只顯示聊天文字：出價、開拍、成交等系統訊息不放進來（價格與得標看上方的出價區）
   return A.sort((a,b)=>a.at-b.at).slice(-100); }
 function lvChatRow(x,full){ const c=LV.ev?.cur;
   if(x.s) return h('div',{class:'lvc-r sys','data-k':x.k}, h('span',{class:'lvc-t',text:x.s}));
@@ -15018,7 +15018,7 @@ function lvChatRow(x,full){ const c=LV.ev?.cur;
     full&&S.admin?h('button',{type:'button',class:'lvc-del','aria-label':'刪除留言',text:'✕',onclick:e=>{ e.stopPropagation(); if(!confirm('刪除這則留言？')) return; S.db.doc('lives/'+LV.id+'/chat/'+m.id).delete().catch(()=>toast('刪除失敗')); }}):null,
     full&&!mine&&!S.admin?h('button',{type:'button',class:'lvc-rpb','aria-label':'檢舉這則留言',text:'🚩',onclick:e=>{ e.stopPropagation(); lvReport(m); }}):null); }
 // 防串通：正在競標這一件、而且出過價的人，結標前不能發言（伺服器規則也會擋）
-const lvMuted=()=>{ const c=LV.ev?.cur; return !!(S.me&&c&&!c.gapUntil&&c.bu&&c.bu[S.me]); };
+const lvMuted=()=>false; // 聊天不再因為出價而鎖定，有沒有出價都能發言
 const lvRuleOk=()=>{ if(LV.cok) return true; try{ return localStorage.getItem('vein.lvcok')==='1'; }catch(e){ return false; } };
 function lvChatLock(){ const sh=document.querySelector('.lv-cs'); if(!sh) return; const mu=lvMuted(), ag=lvRuleOk(), inp=sh.querySelector('.lvc-in');
   sh.classList.toggle('mute',mu); sh.querySelector('.lvc-mute').hidden=!mu; sh.querySelectorAll('.lvc-q button').forEach(b=>b.disabled=mu||!ag);

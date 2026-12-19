@@ -297,8 +297,7 @@ service cloud.firestore {
         allow read: if true;
         allow create: if signedIn() && notBanned() && request.resource.data.keys().hasOnly(['uid', 'n', 't', 'at'])
           && request.resource.data.uid == request.auth.uid && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 120
-          && request.resource.data.n is string && request.resource.data.n.size() <= 24 && request.resource.data.at is number
-          && !lvMuted(id);
+          && request.resource.data.n is string && request.resource.data.n.size() <= 24 && request.resource.data.at is number;
         // 防串通：留言不能自己刪（避免湮滅證據），只有管理員能刪
         allow delete: if isAdmin();
       }
