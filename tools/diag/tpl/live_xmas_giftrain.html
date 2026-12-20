@@ -1,0 +1,46 @@
+<style>
+.xg{position:relative;overflow:hidden;border-radius:26px;padding:2px;background:repeating-linear-gradient(135deg,#E0263F 0 14px,#FFFFFF 14px 22px,#1F8A4C 22px 36px,#FFFFFF 36px 44px);background-size:200% 200%;animation:xgCane 8s linear infinite;box-shadow:0 20px 50px -12px rgba(224,38,63,.55);text-align:left;isolation:isolate}
+@keyframes xgCane{to{background-position:100% 100%}}
+.xg-in{position:relative;overflow:hidden;border-radius:24px;background:radial-gradient(120% 80% at 90% -10%,#5E0A18 0%,#2A0710 45%,#0B0A0C 100%);color:#FFF5F0}
+.xg-band{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;background:#1F8A4C;color:#FFFFFF;font:900 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;white-space:nowrap}
+.xg-band i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#FFD447;margin-right:7px;box-shadow:0 0 8px #FFD447;animation:xgB 1.1s infinite}
+@keyframes xgB{50%{opacity:.25}}
+.xg-body{position:relative;padding:18px 18px 14px}
+.xg-big{position:absolute;right:-4px;top:4px;font:900 80px/1 'Noto Sans TC','PingFang TC',sans-serif;letter-spacing:-.04em;color:#4A0C18;z-index:0;white-space:nowrap;pointer-events:none}
+.xg-body>*:not(.xg-big):not(.xg-sn){position:relative;z-index:1}
+.xg-k{font:800 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#FFD447}
+.xg-t{margin:10px 0 0;font-weight:900;font-size:30px;line-height:1.12;color:#FFFFFF;text-shadow:0 2px 0 #B3122F,0 0 18px rgba(255,212,71,.35)}
+.xg-s{margin-top:8px;font-size:14px;font-weight:700;color:#FFD9DE}
+.xg-gift{display:flex;align-items:center;gap:10px;margin-top:14px;background:#FFD447;color:#5E0A18;border-radius:16px;padding:10px 12px;font-size:13px;font-weight:900;line-height:1.35}
+.xg-gift em{font-style:normal;font-size:26px;animation:xgBob 1.4s ease-in-out infinite}
+@keyframes xgBob{50%{transform:translateY(-4px) rotate(-8deg)}}
+.xg-info{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.xg-info span{font-size:11.5px;font-weight:800;color:#FFF5F0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 10px}
+.xg-info span.hl{background:#E0263F;border-color:transparent;color:#FFFFFF}
+.xg-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.3)}
+.xg-when{display:grid}.xg-when small{font-size:11px;color:#FFD447;font-weight:800}.xg-when b{font:900 18px ui-monospace,Menlo,monospace;color:#FFFFFF}
+.xg-go{position:relative;overflow:hidden;background:#D2FF00;color:#0A0B0D;font-weight:900;font-size:14px;border-radius:999px;padding:11px 16px;white-space:nowrap;box-shadow:0 0 22px rgba(210,255,0,.45)}
+.xg-go::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);animation:xgG 2.8s infinite}
+@keyframes xgG{60%,100%{left:130%}}
+.xg-sn{position:absolute;inset:0;pointer-events:none;z-index:0}
+.xg-sn b{position:absolute;top:-12px;color:#FFFFFF;font-size:12px;opacity:.85;animation:xgSn 6s linear infinite}
+@keyframes xgSn{to{transform:translateY(260px) rotate(200deg);opacity:0}}
+.xg-tk{overflow:hidden;border-top:1px solid rgba(255,255,255,.18);background:rgba(224,38,63,.18)}
+.xg-tk div{display:flex;width:max-content;gap:26px;padding:8px 0;font:800 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#FFD447;animation:xgK 20s linear infinite}
+@keyframes xgK{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.xg,.xg-go::after,.xg-sn b,.xg-tk div,.xg-band i,.xg-gift em{animation:none}}
+</style>
+<div class="xg"><div class="xg-in">
+  <div class="xg-band"><span><i></i>🎄 MERRY XMAS</span><span>GIFT RAIN</span></div>
+  <div class="xg-body">
+    <span class="xg-big">聖誕</span>
+    <span class="xg-sn" aria-hidden="true"><b style="left:8%;animation-delay:0s">❄</b><b style="left:30%;animation-delay:1.6s">❄</b><b style="left:52%;animation-delay:3.1s">❄</b><b style="left:72%;animation-delay:.8s">❄</b><b style="left:90%;animation-delay:2.4s">❄</b></span>
+    <div class="xg-k">CHRISTMAS AUCTION · 聖誕場</div>
+    <div class="xg-t">{title}</div>
+    <div class="xg-s">{sub}</div>
+    <div class="xg-gift"><em>🎁</em><span>得標有機會被聖誕禮物砸到！保證是花燭，有機會獲得紅皇后 F2 甚至是母本側芽！</span></div>
+    <div class="xg-info"><span class="hl">🎁 禮物雨</span><span>⏱ 每件 {dur} 秒</span><span>🛡 防尾刀 {snipe} 秒</span></div>
+    <div class="xg-foot"><div class="xg-when"><small>{status}</small><b>{start}</b></div><span class="xg-go">{cta}</span></div>
+  </div>
+  <div class="xg-tk"><div><span>🎄 MERRY CHRISTMAS</span><span>🎁 禮物雨拍賣會</span><span>🎄 MERRY CHRISTMAS</span><span>🎁 禮物雨拍賣會</span><span>🎄 MERRY CHRISTMAS</span><span>🎁 禮物雨拍賣會</span><span>🎄 MERRY CHRISTMAS</span><span>🎁 禮物雨拍賣會</span></div></div>
+</div></div>
