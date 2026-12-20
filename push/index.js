@@ -776,6 +776,14 @@ exports.mktGuard = onDocumentCreated('mkts/{id}/e/{pid}', async ev => {
 
 // ===== VEIN 拍賣會：一株接一株。出價、結標全部由伺服器用伺服器時間判定，誰的手機時間不準都不影響 =====
 const LV_GAP = 5000; // 一株結標後，停 5 秒宣布得標者再換下一株
+// 禮物雨：拍賣會開了這個模式，得標的人有機會被聖誕禮物砸到（機率只在伺服器，不公開）
+const GR_HIT = 100, GR_OF = 1000; // 1/10
+const GR_PRIZES = [['pup', 10, '母本側芽', '隨機一株母本側芽'], ['sd', 70, '花燭實生小苗', '隨機一株花燭實生小苗'], ['rq', 20, '紅皇后 F2', 'Anthurium Red Queen F2']];
+const GR_EXTRA = 7000; // 有人中獎：多停 7 秒播動畫
+function grRoll() { const cr = require('crypto'); if (cr.randomInt(GR_OF) >= GR_HIT) return null; let r = cr.randomInt(100);
+  for (const [k, w, t, d] of GR_PRIZES) { if (r < w) return { k, t, d, at: Date.now() }; r -= w; } return null; }
+const grOn = (ev, shop) => !!(ev && ev.gr && ev.gr.on && (!ev.gr.by || ev.gr.by === shop));
+exports._gr = { grRoll, GR_PRIZES, grOn };
 const lvSnipe = e => e.snipe != null && e.snipe !== '' && isFinite(+e.snipe) ? Math.max(0, Math.min(120, +e.snipe)) : 10; // 防尾刀秒數：0＝不延長
 function lvStep(ev, amt) { if (+ev.step > 0) return +ev.step; return amt < 1000 ? 50 : amt < 3000 ? 100 : amt < 10000 ? 200 : amt < 30000 ? 500 : 1000; }
 async function lvLots(id) { const s = await db.collection('lives/' + id + '/lots').where('status', 'in', ['ok', 'wait', 'live', 'sold', 'pass']).get();
@@ -820,13 +828,15 @@ async function lvAdvance(id) {
     if (now < cur.endsAt) return;
     // 結標：伺服器時間已超過結束時間，之後的出價都不會被接受
     const lref = eref.collection('lots').doc(cur.lid);
-    if (cur.top) { tx.update(lref, { status: 'sold', final: cur.top.amt, winner: cur.top.uid, n: cur.n || 0, endedAt: now }); result = { sold: true, lot: cur }; }
+    const gift = cur.top && grOn(ev, cur.shop) ? grRoll() : null, ex = gift ? GR_EXTRA : 0;
+    if (cur.top) { tx.update(lref, { status: 'sold', final: cur.top.amt, winner: cur.top.uid, n: cur.n || 0, endedAt: now, ...(gift ? { gift } : {}) }); result = { sold: true, lot: cur, gift }; }
     else { tx.update(lref, { status: 'pass', n: 0, endedAt: now }); result = { sold: false, lot: cur }; }
-    tx.update(eref, { cur: { ...cur, gapUntil: Math.max(cur.endsAt + LV_GAP, now + 2000), result: cur.top ? 'sold' : 'pass' }, now, [cur.top ? 'nSold' : 'nPass']: admin.firestore.FieldValue.increment(1), ...(cur.top ? { gmv: admin.firestore.FieldValue.increment(cur.top.amt) } : {}) });
+    tx.update(eref, { cur: { ...cur, gapUntil: Math.max(cur.endsAt + LV_GAP + ex, now + 2000 + ex), result: cur.top ? 'sold' : 'pass', ...(gift ? { gift } : {}) }, now, ...(gift ? { nGift: admin.firestore.FieldValue.increment(1) } : {}), [cur.top ? 'nSold' : 'nPass']: admin.firestore.FieldValue.increment(1), ...(cur.top ? { gmv: admin.firestore.FieldValue.increment(cur.top.amt) } : {}) });
   });
   if (started) { try { const ws = await db.collection('liveWatch').where('eid', '==', id).where('pid', '==', started.lot.pid).get();
     for (const w of ws.docs) { await push(w.data().uid, '🔔 輪到你關注的植物了！', (started.lot.name || started.lot.code || '植物') + ' 15 秒後開拍，起拍 NT$ ' + Number(started.lot.start || 0).toLocaleString('zh-TW'), '/#/live/' + id, 'lvw-' + id + started.lot.pid); await w.ref.delete().catch(() => {}); } } catch (e) { logger.warn('liveWatch', String(e)); } }
   if (result && result.sold) { try { await db.doc(`shops/${result.lot.shop}/plants/${result.lot.pid}`).update({ status: 'sold', buyer: result.lot.top.uid, soldPrice: result.lot.top.amt }); } catch (e) {} }
+  if (result && result.gift) { try { await push(result.lot.top.uid, '🎁 你被聖誕禮物砸到了！', '得標還送「' + result.gift.t + '」，會跟得標的植物一起寄出', '/#/live/' + id, 'gr-' + id + result.lot.lid); } catch (e) {} }
   return result;
 }
 const LV_GATHER = 5 * 60000; // 開場集合時間：預設 5 分鐘（活動可用 gather 欄位設分鐘數）
@@ -846,7 +856,8 @@ async function lvFinalize(id) {
     try { for (let k2 = 2, ex = await db.doc(`shops/${shop}/orders/${oid}`).get(); ex.exists; k2++) { const had = new Set(ex.data().items || []); L = L.filter(l => !had.has(l.pid)); if (!L.length) break; oid = 'lv-' + id.slice(0, 8) + '-' + buyer.slice(0, 10) + '-' + k2; ex = await db.doc(`shops/${shop}/orders/${oid}`).get(); } } catch (e) {}
     if (!L.length) continue; const oref = db.doc(`shops/${shop}/orders/${oid}`), total = L.reduce((n, l) => n + twNum(l.final), 0);
     try { if (!(await oref.get()).exists) { const bank = await db.doc(`data/users/${shop}/bank`).get();
-        await oref.set({ buyer, items: L.map(l => l.pid), prices: Object.fromEntries(L.map(l => [l.pid, twNum(l.final)])), total, note: (ev.title || 'VEIN 拍賣會') + ' 得標 ' + L.length + ' 件（自動成立）', status: 'confirmed', payMethod: 'transfer', src: 'live', liveId: id, at: now });
+        const gifts = L.filter(l => l.gift && l.gift.k).map(l => ({ lid: l.id, pid: l.pid, k: l.gift.k, t: l.gift.t, d: l.gift.d || '' }));
+        await oref.set({ buyer, items: L.map(l => l.pid), prices: Object.fromEntries(L.map(l => [l.pid, twNum(l.final)])), total, note: (ev.title || 'VEIN 拍賣會') + ' 得標 ' + L.length + ' 件（自動成立）' + (gifts.length ? '＋🎁 聖誕禮物 ' + gifts.map(g => g.t).join('、') + '（免費，一起寄出）' : ''), status: 'confirmed', payMethod: 'transfer', src: 'live', liveId: id, at: now, ...(gifts.length ? { gifts } : {}) });
         await db.doc(`deals/${shop}_${oid}`).set({ seller: shop, buyer, orderId: oid, payMethod: 'transfer', bank: bank.exists ? bank.data() : null, at: now }, { merge: true });
         for (const l of L) await db.doc(`shops/${shop}/plants/${l.pid}`).update({ status: 'sold', buyer, soldPrice: twNum(l.final) }).catch(() => {});
         await push(shop, '🔨 拍賣會成交 ' + L.length + ' 件', '買家得標，合計 NT$ ' + total.toLocaleString('zh-TW') + '，訂單已成立', '/#orders/orders', 'lvo-' + oid); }

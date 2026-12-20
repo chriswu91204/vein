@@ -4329,6 +4329,61 @@ body #playTabs.pt-story .ptb.hot>small{color:#B8430A!important}
 .lvln-x{align-self:center;font-style:normal;font-weight:900;color:#111312;flex:none;font-size:15px}
 .lvln.pup .lvln-p{flex:0 1 auto;max-width:100%}
 .lv-net{margin:6px 0 2px;background:#FFF4D6;color:#5C4400;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:700}
+/* ===== 禮物雨 ===== */
+.grs{position:absolute;right:8px;top:8px;z-index:4;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;align-content:center;gap:0;background:radial-gradient(circle,#FF3D5E 0 58%,#B3122F 100%);color:#fff;box-shadow:0 6px 18px rgba(214,31,60,.55),inset 0 0 0 3px #FFD447;transform:rotate(-12deg);animation:grsWob 2.4s ease-in-out infinite;pointer-events:none;text-align:center;line-height:1}
+.grs-ring{position:absolute;inset:4px;border-radius:50%;border:2px dashed rgba(255,244,200,.9);animation:grsSpin 7s linear infinite}
+.grs i{font-style:normal;font-size:18px;animation:grsHop 1.2s ease-in-out infinite}
+.grs b{font-size:12.5px;font-weight:900;letter-spacing:.02em;text-shadow:0 1px 0 #7A0A1E}
+.grs small{font-size:10px;font-weight:900;color:#FFD447;letter-spacing:.12em}
+@keyframes grsWob{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(-4deg) scale(1.08)}}
+@keyframes grsSpin{to{transform:rotate(360deg)}}
+@keyframes grsHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.lv-lt.grk .lv-lt-st{top:auto;bottom:40px}
+.lv-lt-im .grs{width:58px;height:58px}.lv-lt-im .grs b{font-size:11px}
+.lv-stage>.grs{top:64px;right:12px;width:74px;height:74px}
+.lvg-st>.grs{top:70px;right:14px;width:74px;height:74px}
+.gr-lt-won{position:absolute;left:8px;bottom:40px;background:#FFD447;color:#5E0A18;font-weight:900;font-size:11.5px;border-radius:999px;padding:4px 9px}
+.gr-rule{display:flex;gap:8px;align-items:flex-start;margin:12px auto 0;max-width:520px;background:linear-gradient(90deg,#B3122F,#E0365E);color:#fff;border:2px solid #FFD447;border-radius:16px;padding:10px 14px;font-size:13.5px;line-height:1.55;font-weight:700;text-align:left}
+.gr-rule b{flex:none;color:#FFD447;font-weight:900}
+.lv-lots .gr-rule{margin:6px 14px 10px}
+.lv-rs.gr-won{color:#FFD447;font-weight:900}
+.grx{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(80,10,24,.86),rgba(5,6,8,.94));overflow:hidden;animation:grxIn .3s ease both}
+.grx.bye{opacity:0;transition:opacity .35s}
+@keyframes grxIn{from{opacity:0}}
+.grx-rain span{position:absolute;top:-60px;animation:grxFall 2.2s linear infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+@keyframes grxFall{to{transform:translateY(115vh) rotate(260deg)}}
+.grx-c{position:relative;display:grid;place-items:center;width:min(92vw,420px);min-height:420px}
+.grx-drop{position:absolute;top:50%;left:50%;width:180px;height:180px;margin:-90px 0 0 -90px;transform:translateY(-120vh) rotate(-25deg);animation:grxDrop .95s cubic-bezier(.55,0,.75,.4) .05s forwards}
+@keyframes grxDrop{70%{transform:translateY(0) rotate(8deg) scale(1.1,.86)}85%{transform:translateY(-26px) rotate(-4deg)}100%{transform:translateY(0) rotate(0)}}
+.grb,.grb svg{display:block;width:100%;height:100%}
+.grb-lid{transform-origin:80px 60px;transition:transform .55s cubic-bezier(.3,1.6,.5,1),opacity .55s}
+.grx.open .grb-lid{transform:translate(70px,-140px) rotate(48deg);opacity:0}
+.grx.open .grb-body{animation:grxPop .4s ease}
+@keyframes grxPop{50%{transform:scale(1.12,.9)}}
+.grx-hit{position:absolute;top:2%;left:0;right:0;text-align:center;display:grid;gap:4px;opacity:0;transform:scale(.4)}
+.grx.hit .grx-hit{animation:grxBonk .5s cubic-bezier(.3,1.8,.5,1) forwards}
+@keyframes grxBonk{to{opacity:1;transform:scale(1)}}
+.grx-hit b{font:900 44px/1 'Arial Black',Arial,sans-serif;color:#FFD447;text-shadow:3px 3px 0 #B3122F,6px 6px 0 rgba(0,0,0,.35);letter-spacing:.02em}
+.grx-hit span{color:#fff;font-size:20px;font-weight:900}
+.grx-prize{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;color:#fff;opacity:0;transform:scale(.3) translateY(40px);pointer-events:none}
+.grx.reveal .grx-prize{animation:grxRv .6s cubic-bezier(.3,1.6,.5,1) forwards}
+.grx.reveal .grx-drop{opacity:0;transition:opacity .4s}
+.grx.reveal .grx-prize{padding-top:92px}
+@keyframes grxRv{to{opacity:1;transform:none}}
+.grx-rays{position:absolute;left:50%;top:44%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:repeating-conic-gradient(rgba(255,212,71,.42) 0 10deg,transparent 10deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);animation:grsSpin 9s linear infinite;z-index:-1}
+.grx-prize .gri{filter:drop-shadow(0 0 22px rgba(255,212,71,.9));animation:grxGlow 1.6s ease-in-out infinite}
+@keyframes grxGlow{50%{filter:drop-shadow(0 0 36px rgba(255,240,170,1));transform:scale(1.05)}}
+.grx-prize small{color:#FFD447;font-weight:900;letter-spacing:.14em;font-size:12px;margin-top:6px}
+.grx-prize b{font-size:32px;font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.grx-prize span{font-size:14px;color:#F3E3B5}
+.grx-prize em{font-style:normal;margin-top:8px;background:#FFD447;color:#5E0A18;font-weight:900;border-radius:999px;padding:8px 16px;font-size:14px}
+.grx-x{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-weight:800;padding:10px 22px;font-size:14px}
+.grx-shake{animation:grxShake .55s}
+@keyframes grxShake{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
+.gri{display:inline-block;line-height:0}
+.gr-ord{display:grid;gap:8px}.gr-ord-r{display:flex;gap:10px;align-items:center;background:#FFF2F4;border:1.5px solid #F7C3CE;border-radius:14px;padding:8px 10px}.gr-ord-r>span{display:grid}.gr-ord-r small{color:#5E625F}
+.gr-ed{border:2px solid #E0365E;border-radius:14px;padding:10px 12px;background:#FFF5F7;display:grid;gap:8px}
+@media (prefers-reduced-motion:reduce){.grs,.grs-ring,.grs i,.grx-rain span,.grx-rays,.grx-prize .gri{animation:none}}
 /* ===== 交換禮物：確認寄出 ===== */
 .xmc{position:fixed;inset:0;z-index:2147483000;background:rgba(5,6,8,.78);display:grid;place-items:center;padding:16px;overflow:auto;animation:xmcIn .3s ease both}
 @keyframes xmcIn{from{opacity:0}}
@@ -14928,10 +14983,37 @@ function renderLive(){ const box=$('#livePage'); if(!box) return;
       await Promise.race([Promise.allSettled([...LV.lots.values()].filter(l=>['ok','live','sold','pass','skip'].includes(l.status)).map(l=>mkLoadPlant(l))),new Promise(r=>setTimeout(r,5000))]); const sk=LV.ev?.cur?.lid+'|'+(S.plants.has(LV.ev?.cur?.pid)?1:0)+'|'+LV.ev?.phase; if(!$('#livePage .lv')||LV.lotSig!==sk){ LV.lotSig=sk; lvPaint(); } else { const t=$('#livePage .lv-tt small'); if(t&&LV.ev?.cur) t.textContent='第 '+((LV.ev.cur.i||0)+1)+' / '+lvLotList().length+' 件'; } lvLotsRefresh(); },()=>{}));
     lvChatSub(id); LV.iv=setInterval(lvTickUi,250); const raf=()=>{ if(LV.id!==id) return; lvJump(); lvStep(); lvClock(); LV.raf=requestAnimationFrame(raf); }; LV.raf=requestAnimationFrame(raf); try{ lvPresence(id); }catch(e){} }
   else lvPaint(); }
+/* ---- 禮物雨：得標有機會被聖誕禮物砸到（中獎由伺服器決定，機率不公開） ---- */
+const grOn=(ev,shop)=>!!(ev&&ev.gr&&ev.gr.on&&(!ev.gr.by||ev.gr.by===shop));
+const GR_P={pup:{t:'母本側芽',d:'隨機一株母本側芽',c:'#7CF2A0'},sd:{t:'花燭實生小苗',d:'隨機一株花燭實生小苗',c:'#D2FF00'},rq:{t:'紅皇后 F2',d:'Anthurium Red Queen F2',c:'#FF5577'}};
+const GR_RULE='得標的人有機會被聖誕禮物砸到！保證是花燭，有機會獲得紅皇后 F2 甚至是母本側芽！';
+// 獎品圖示（自己畫的 SVG）
+function grIcon(k,sz){ const s=sz||96, NS='http://www.w3.org/2000/svg';
+  const svg={
+    rq:`<svg viewBox="0 0 120 120" width="${s}" height="${s}" xmlns="${NS}"><defs><radialGradient id="rqg" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#E0365E"/><stop offset=".6" stop-color="#8E0F2E"/><stop offset="1" stop-color="#4A0616"/></radialGradient></defs><path d="M60 104C38 86 16 66 18 42c2-16 18-24 30-18 6 3 10 8 12 13 2-5 6-10 12-13 12-6 28 2 30 18 2 24-20 44-42 62z" fill="url(#rqg)" stroke="#2B030C" stroke-width="2"/><g fill="none" stroke="#FFC6D4" stroke-linecap="round" opacity=".9"><path d="M60 38v62" stroke-width="2.6"/><path d="M60 50c-10-4-22-4-30 2M60 50c10-4 22-4 30 2M60 64c-12-4-26-2-34 6M60 64c12-4 26-2 34 6M60 78c-10-2-20 0-26 6M60 78c10-2 20 0 26 6" stroke-width="1.8"/></g><rect x="74" y="14" width="34" height="20" rx="6" fill="#D2FF00" stroke="#111" stroke-width="2"/><text x="91" y="29" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="14" fill="#111">F2</text></svg>`,
+    pup:`<svg viewBox="0 0 120 120" width="${s}" height="${s}" xmlns="${NS}"><defs><linearGradient id="pgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E7D4F"/><stop offset="1" stop-color="#0F3B24"/></linearGradient></defs><path d="M52 96C30 80 16 60 20 38c3-14 16-20 26-14 4 2 7 6 8 10 2-4 5-8 9-10 10-5 22 1 24 14 3 22-12 42-35 58z" fill="url(#pgl)" stroke="#06200F" stroke-width="2"/><g fill="none" stroke="#C9F7D9" stroke-width="1.8" stroke-linecap="round" opacity=".85"><path d="M54 36v56"/><path d="M54 48c-9-3-19-2-26 3M54 48c9-3 19-2 26 3M54 62c-10-3-22-1-28 5M54 62c10-3 22-1 28 5"/></g><path d="M88 104c-8-6-13-13-12-21 1-6 7-8 11-5 2 1 3 3 3 4 1-1 2-3 4-4 4-3 10-1 11 5 1 8-6 15-17 21z" fill="#7CF2A0" stroke="#06200F" stroke-width="2"/><path d="M58 104h52" stroke="#5A3A1E" stroke-width="5" stroke-linecap="round"/><path d="M30 18l6 8 6-10 6 10 6-8-2 12H32z" fill="#FFD447" stroke="#7A5600" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+    sd:`<svg viewBox="0 0 120 120" width="${s}" height="${s}" xmlns="${NS}"><path d="M34 70h52l-7 38H41z" fill="#D9774A" stroke="#5A2A12" stroke-width="2.4" stroke-linejoin="round"/><rect x="30" y="64" width="60" height="12" rx="4" fill="#E98A5B" stroke="#5A2A12" stroke-width="2.4"/><path d="M60 66V40" stroke="#2E7D4F" stroke-width="4" stroke-linecap="round"/><path d="M60 46C46 46 34 36 34 22c14 0 26 10 26 24z" fill="#9BE36D" stroke="#1E5A2C" stroke-width="2.2"/><path d="M60 40c4-14 18-22 32-20 0 14-14 24-32 20z" fill="#D2FF00" stroke="#1E5A2C" stroke-width="2.2"/><path d="M42 30l14 12M86 24L66 38" stroke="#1E5A2C" stroke-width="1.4" opacity=".6"/><circle cx="24" cy="36" r="3" fill="#FFF6C8"/><circle cx="98" cy="48" r="2.4" fill="#FFF6C8"/></svg>`};
+  const w=h('span',{class:'gri'}); w.innerHTML=svg[k]||svg.sd; return w; }
+// 禮物盒（蓋子分開才能打開）
+function grBox(){ const w=h('span',{class:'grb'}); w.innerHTML=`<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg"><g class="grb-body"><rect x="22" y="70" width="116" height="80" rx="8" fill="#D61F3C" stroke="#5E0A18" stroke-width="3"/><rect x="70" y="70" width="20" height="80" fill="#FFD447" stroke="#7A5600" stroke-width="2"/><path d="M22 96h116" stroke="#9E1428" stroke-width="3" opacity=".5"/></g><g class="grb-lid"><rect x="14" y="48" width="132" height="26" rx="7" fill="#EF3252" stroke="#5E0A18" stroke-width="3"/><rect x="68" y="48" width="24" height="26" fill="#FFD447" stroke="#7A5600" stroke-width="2"/><path d="M80 48c-14-26-44-26-40-6 3 10 26 8 40 6zM80 48c14-26 44-26 40-6-3 10-26 8-40 6z" fill="#FFD447" stroke="#7A5600" stroke-width="2.4"/><circle cx="80" cy="47" r="7" fill="#FFB800" stroke="#7A5600" stroke-width="2"/></g></svg>`; return w; }
+// 拍品圖右上角的動態印章
+function grStamp(){ return h('span',{class:'grs','aria-label':'禮物雨機會'}, h('span',{class:'grs-ring'}), h('i',{text:'🎁'}), h('b',{text:'禮物雨'}), h('small',{text:'機會'})); }
+// 中獎動畫：禮物從天而降砸到得標者 → 打開發光 → 跳出獎品
+function grShow(c,ev){ if(!c?.gift||document.querySelector('.grx')) return; const g=c.gift, P=GR_P[g.k]||{t:g.t,d:g.d,c:'#D2FF00'}, me=c.top?.uid===S.me, who=me?'你':pubName(c.top?.uid,c.shop);
+  const rain=h('div',{class:'grx-rain','aria-hidden':'true'}, ...Array.from({length:22},(_,i)=>h('span',{style:`left:${(i*4.6+Math.random()*4)%100}%;animation-delay:${(Math.random()*1.4).toFixed(2)}s;animation-duration:${(1.6+Math.random()*1.4).toFixed(2)}s;font-size:${18+Math.round(Math.random()*18)}px`,text:['🎁','❄️','🎄','⭐'][i%4]})));
+  const box=grBox(), prize=h('div',{class:'grx-prize'}, h('div',{class:'grx-rays'}), grIcon(g.k,132), h('small',{text:'🎄 聖誕禮物'}), h('b',{style:'color:'+P.c,text:P.t}), h('span',{text:P.d}), h('em',{text:me?'送給你！會跟得標的植物一起寄出':'送給 '+who+'！'}));
+  const ov=h('div',{class:'grx'+(me?' me':''),role:'dialog','aria-label':'禮物雨'}, rain, h('div',{class:'grx-c'}, h('div',{class:'grx-hit'}, h('b',{text:'💥 BONK!'}), h('span',{text:who+' 被禮物砸到了！'})), h('div',{class:'grx-drop'}, box), prize), h('button',{type:'button',class:'grx-x',text:'關閉',onclick:()=>close()}));
+  let T=[]; const close=()=>{ T.forEach(clearTimeout); ov.classList.add('bye'); setTimeout(()=>ov.remove(),350); };
+  document.body.append(ov); const pg=$('#livePage');
+  T.push(setTimeout(()=>{ ov.classList.add('hit'); pg?.classList.add('grx-shake'); setTimeout(()=>pg?.classList.remove('grx-shake'),600); try{ navigator.vibrate?.([60,40,120]); }catch(e){} },900));
+  T.push(setTimeout(()=>ov.classList.add('open'),2300));
+  T.push(setTimeout(()=>ov.classList.add('reveal'),2900));
+  T.push(setTimeout(close,Math.max(7600,Math.min(9500,(c.gapUntil||0)-lvNow()-300)))); }
+function grCheck(ev){ const c=ev?.cur; if(!c||!c.gapUntil||c.result!=='sold'||!c.gift) return; const k=c.lid+':'+c.endsAt; if(LV.grSeen===k) return; LV.grSeen=k; if(lvNow()>c.gapUntil-1500) return; grShow(c,ev); }
 // 拍賣會畫面以伺服器為準：快照比手上的舊就不用；最後幾秒、時間到時主動向伺服器再要一次最新狀態（避免手機網路慢，看到自己領先但其實已經被別人超過）
 function lvApplyEv(d){ if(!d?.exists) return; const ev={id:d.id,...d.data(),kind:'live'}; const o=LV.ev;
   if(o&&o.id===ev.id&&(+o.now||0)>(+ev.now||0)) return; // 舊資料晚到：不要蓋掉新的
-  if(ev.now) lvOff(ev.now-Date.now()); LV.ev=ev; lvOnEv(ev); lvChatLock(); }
+  if(ev.now) lvOff(ev.now-Date.now()); LV.ev=ev; lvOnEv(ev); lvChatLock(); try{ grCheck(ev); }catch(e){} }
 function lvFresh(key){ if(!LV.id||!S.db) return; LV.fr=LV.fr||{}; if(LV.fr[key]) return; LV.fr[key]=1; const id=LV.id;
   const ref=S.db.doc('lives/'+id); (ref.getServer?ref.getServer():ref.get()).then(d=>{ if(LV.id===id){ LV.evCache=false; LV.evPn=performance.now(); lvApplyEv(d); } }).catch(()=>{}); }
 const lvSettling=c=>!!c&&!c.gapUntil&&!lvPrev(c)&&lvNow()>=c.endsAt;
@@ -14997,11 +15079,12 @@ function lvLotsSheet(){ const ov=h('div',{class:'lv-hist lv-lots'}), list=h('div
   const draw=()=>{ const L=lvLotList(), ev=LV.ev, c=ev?.cur, W=lvWatchSet(), ci=L.findIndex(l=>l.id===c?.lid), per=(15+(+ev?.dur||60))*1000+5000;
     list.replaceChildren(...L.map((l,i)=>{ const p=S.plants.get(l.pid), done=l.status==='sold'||l.status==='pass'||l.status==='skip'||ev?.phase==='done', now2=l.status==='live', ahead=ci>=0?i-ci:i, gb=!c&&ev&&lvGath(ev)?Math.max(0,lvGU(ev)-lvNow()):0, eta=!done&&!now2&&ev?.phase==='on'&&(ahead>0||gb>0)?Math.round((gb+ahead*per)/60000):null, on=W.has(l.pid);
       const stx=l.status==='sold'?'成交 '+money(l.final||0):l.status==='pass'?'流標':l.status==='skip'||ev?.phase==='done'&&!now2?'未開拍':now2?'● 拍賣中':eta!=null?'約 '+Math.max(1,eta)+' 分後':'等待中';
-      return h('div',{class:'lv-lt st-'+l.status+(now2?' now':'')+(on?' wt':'')},
-        h('button',{type:'button',class:'lv-lt-im',onclick:()=>lvHist(l.pid),'aria-label':'看履歷'}, h('img',{src:p?cover(p):l.thumb||'m/p1.jpg',alt:'',loading:'lazy'}), h('span',{class:'lv-lt-no',text:String(i+1)}), h('span',{class:'lv-lt-st',text:stx}), h('span',{class:'lv-lt-h',text:'📜 履歷'})),
+      const grk=grOn(ev,l.shop)&&!['sold','pass','skip','gone'].includes(l.status);
+      return h('div',{class:'lv-lt st-'+l.status+(now2?' now':'')+(on?' wt':'')+(grk?' grk':'')},
+        h('button',{type:'button',class:'lv-lt-im',onclick:()=>lvHist(l.pid),'aria-label':'看履歷'}, h('img',{src:p?cover(p):l.thumb||'m/p1.jpg',alt:'',loading:'lazy'}), h('span',{class:'lv-lt-no',text:String(i+1)}), h('span',{class:'lv-lt-st',text:stx}), h('span',{class:'lv-lt-h',text:'📜 履歷'}), grk?grStamp():null, l.gift?h('span',{class:'gr-lt-won',text:'🎁 '+((GR_P[l.gift.k]||{}).t||l.gift.t)}):null),
         h('div',{class:'lv-lt-tx',onclick:()=>lvHist(l.pid)}, h('b',{text:l.name||l.code}), memoEl(p,'mdk lvm'), h('small',{text:'起拍 '+money(l.start||0)}), h('small',{class:'lv-lt-sh',text:shopName(l.shop)})),
         h('div',{class:'lv-lt-bs'}, done?null:now2?h('button',{type:'button',class:'lv-lt-b go',onclick:()=>{ ov.remove(); blDone('lvl'); },text:'回競標'}):h('button',{type:'button',class:'lv-lt-b'+(on?' on':''),onclick:()=>lvWatch(l,!on),text:on?'🔔 已設提醒':'🔔 到了叫我'}), h('button',{type:'button',class:'lv-lt-sh2','aria-label':'轉發這件',onclick:e=>{ e.stopPropagation(); lvLotShare(l,i,L.length); }}, h('i',{text:'↗'}), done?' 轉發':''))); })); };
-  ov.__draw=draw; ov.append(h('div',{class:'lv-hh'}, h('b',{text:'🗂 拍賣順序'}), h('button',{type:'button',class:'lv-x',onclick:()=>{ ov.remove(); blDone('lvl'); },text:'✕'})), h('p',{class:'lv-lhint',text:'依序一件一件拍。點圖看履歷，按「到了叫我」輪到時通知你。'}), list); draw();
+  ov.__draw=draw; ov.append(h('div',{class:'lv-hh'}, h('b',{text:'🗂 拍賣順序'}), h('button',{type:'button',class:'lv-x',onclick:()=>{ ov.remove(); blDone('lvl'); },text:'✕'})), h('p',{class:'lv-lhint',text:'依序一件一件拍。點圖看履歷，按「到了叫我」輪到時通知你。'}), LV.ev?.gr?.on?h('div',{class:'gr-rule'}, h('b',{text:'🎁 禮物雨'}), h('span',{text:GR_RULE})):null, list); draw();
   document.body.append(ov); blPush('lvl',()=>ov.remove()); }
 
 /* ---- 拍賣會聊天室：大家一起聊、出價與成交也會跑進來 ---- */
@@ -15081,6 +15164,7 @@ function lvGather(box,top,L){ const ev=LV.ev, n=L.length; if(LV.gi==null) LV.gi=
   const pic=l=>{ const p=S.plants.get(l.pid); return p?cover(p):l.thumb||'m/p1.jpg'; }, W=lvWatchSet();
   const stage=h('div',{class:'lvg-st'}, lvChatBox(), h('button',{type:'button',class:'lv-cbtn lvg-cb','aria-label':'聊天室',onclick:e=>{ e.stopPropagation(); lvChatOpen(); }}, h('i',{text:'💬'}), h('small',{text:'聊天'}), h('em',{class:'lv-cbn',hidden:true}))), dots=h('div',{class:'lvg-dots'}), info=h('div',{class:'lvg-in'});
   const show=(k,dir)=>{ if(!n) return; k=((k%n)+n)%n; LV.gi=k; const l=L[k], p=S.plants.get(l.pid), on=lvWatchSet().has(l.pid);
+    { const gs=stage.querySelector('.grs'); if(grOn(ev,l.shop)){ if(!gs) stage.append(grStamp()); } else gs?.remove(); }
     if(stage.dataset.k!==l.id){ stage.dataset.k=l.id; const im=h('img',{src:pic(l),alt:'',class:'lvg-im'+(dir<0?' l':'')}); stage.querySelectorAll('.lvg-im').forEach(x=>{ x.classList.add('out'); setTimeout(()=>x.remove(),700); }); stage.prepend(im); }
     info.replaceChildren(h('span',{class:'lvg-no mono',text:String(k+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')}), h('b',{class:'lvg-nm',text:p?pName(p):l.name||l.code}), h('small',{class:'mono',text:(l.code||p?.code||'')+' · '+shopName(l.shop)}), memoEl(p,'mdk lvm'),
       h('div',{class:'lvg-row'}, h('span',{class:'lvg-pr'}, h('small',{text:'起拍'}), h('b',{text:money(l.start||0)})), h('button',{type:'button',class:'lvg-w'+(on?' on':''),onclick:e=>{ e.stopPropagation(); auto(); lvWatch(l,!on).then(()=>show(LV.gi,0)); },text:on?'🔔 已提醒':'🔔 到了叫我'}), h('button',{type:'button',class:'lvg-h',onclick:e=>{ e.stopPropagation(); auto(); lvHist(l.pid); },text:'📜'})));
@@ -15111,6 +15195,7 @@ function lvPaint(){ const box=$('#livePage'), ev=LV.ev; if(!box||!ev) return; co
   if(st!=='on'){ const sold=L.filter(l=>l.status==='sold');
     box.replaceChildren(h('div',{class:'lv lv-idle'}, top, h('div',{class:'lv-idlein'}, ev.html?h('div',{class:'lv-cust'}, evHtml(ev)):ev.cover?h('img',{class:'lv-cov',src:ev.cover,alt:''}):h('div',{class:'lv-cov ph',text:'🔴'}),
       st==='soon'?h('div',{class:'lv-start'}, h('small',{text:'距離開場'}), h('b',{class:'mono',text:lvWait()?'…':fmtLeft((ev.startAt||0)-lvNow())}), h('span',{text:evWhen(ev.startAt)+' 集合 · '+Math.round((lvGU(ev)-ev.startAt)/6e4)+' 分鐘後開拍 · 每件 '+(ev.dur||60)+' 秒'})):h('div',{class:'lv-start'}, h('small',{text:'本場結束'}), h('b',{text:sold.length+' 件成交'}), h('span',{text:'總成交 '+money(sold.reduce((n,l)=>n+(+l.final||0),0))})),
+      ev.gr?.on&&st!=='done'?h('div',{class:'gr-rule'}, h('b',{text:'🎁 禮物雨'}), h('span',{text:GR_RULE})):null,
       h('div',{class:'lv-idb'}, h('button',{type:'button',class:'btn soft',onclick:lvLotsSheet,text:'🗂 看全部拍品（'+L.length+'）'}), st==='done'&&ev.chatPurged?null:h('button',{type:'button',class:'btn lv-ichat',onclick:lvChatOpen}, '💬 聊天室', h('span',{class:'lv-cbn',hidden:true}))))));
     return; }
   const p=S.plants.get(c.pid), lot=LV.lots.get(c.lid)||{}, M=p?((p.media||[]).filter(x=>x.url&&x.type!=='video').map(x=>x.url)):[]; (LV.hist?.[c.pid]||[]).forEach(u=>{ if(!M.includes(u)) M.push(u); }); if(p&&!M.length) M.push(cover(p)); if(!M.length) M.push(lot.thumb||'m/p1.jpg');
@@ -15118,9 +15203,9 @@ function lvPaint(){ const box=$('#livePage'), ev=LV.ev; if(!box||!ev) return; co
   const imgs=lot.vid?h('div',{class:'lv-ph lv-vid'}, h('video',{src:lot.vid,autoplay:true,muted:true,loop:true,playsinline:true,'webkit-playsinline':'',preload:'auto',poster:p?cover(p):''}), h('span',{class:'lv-vtag',text:'🎬 影片'})):h('div',{class:'lv-ph'}, ...M.slice(0,8).map((u,i)=>h('img',{src:u,alt:'',class:i===LV.photo%M.length?'on':''})), M.length>1?h('div',{class:'lv-dots'}, ...M.slice(0,8).map((_,i)=>h('i',{class:i===LV.photo%M.length?'on':''}))):null);
   clearInterval(LV.pt); if(!lot.vid&&M.length>1) LV.pt=setInterval(()=>{ const ph=$('#livePage .lv-ph'); if(!ph) return; LV.photo++; const n=Math.min(8,M.length), k=LV.photo%n; ph.querySelectorAll('img').forEach((im,i)=>im.classList.toggle('on',i===k)); ph.querySelectorAll('.lv-dots i').forEach((d,i)=>d.classList.toggle('on',i===k)); },3200);
   const gap=!!c.gapUntil;
-  const res=gap?h('div',{class:'lv-res '+(c.result==='sold'?'ok':'pass')}, c.result==='sold'?[h('b',{class:'lv-stampbig',text:'成交'}), h('span',{class:'lv-rs',text:(c.top?.uid===S.me?'🏆 你':pubName(c.top?.uid,c.shop))+' 以 '+money(c.top?.amt||0)+' 得標'}), h('small',{text:'下一件馬上開始…'})]:[h('b',{class:'lv-stampbig',text:'流標'}), h('small',{text:'下一件馬上開始…'})]):null;
+  const res=gap?h('div',{class:'lv-res '+(c.result==='sold'?'ok':'pass')}, c.result==='sold'?[h('b',{class:'lv-stampbig',text:'成交'}), h('span',{class:'lv-rs',text:(c.top?.uid===S.me?'🏆 你':pubName(c.top?.uid,c.shop))+' 以 '+money(c.top?.amt||0)+' 得標'}), c.gift?h('span',{class:'lv-rs gr-won',text:'🎁 還被禮物砸到：'+((GR_P[c.gift.k]||{}).t||c.gift.t)}):null, h('small',{text:'下一件馬上開始…'})]:[h('b',{class:'lv-stampbig',text:'流標'}), h('small',{text:'下一件馬上開始…'})]):null;
   const pvEl=h('div',{class:'lv-pv',hidden:true}, h('small',{text:'下一件 · 先看看照片和履歷'}), h('b',{text:'15'}), h('span',{text:'秒後開拍 · 起拍 '+money(c.start||0)}), h('button',{type:'button',class:'lv-pvh',onclick:()=>lvHist(c.pid),text:'📜 看履歷'}));
-  const stage=h('div',{class:'lv-stage'}, imgs, pvEl, lvChatBox(), h('div',{class:'lv-lead2'}), h('div',{class:'lv-side'},
+  const stage=h('div',{class:'lv-stage'}, imgs, grOn(ev,c.shop)&&!gap?grStamp():null, pvEl, lvChatBox(), h('div',{class:'lv-lead2'}), h('div',{class:'lv-side'},
     h('button',{type:'button',class:'lv-cbtn',onclick:lvChatOpen}, h('i',{text:'💬'}), h('small',{text:'聊天'}), h('em',{class:'lv-cbn',hidden:true})),
     h('button',{type:'button',onclick:()=>lvHist(c.pid)}, h('i',{text:'📜'}), h('small',{text:'履歷'})), h('button',{type:'button',onclick:lvLotsSheet}, h('i',{text:'🗂'}), h('small',{text:'拍品'})), h('button',{type:'button',onclick:()=>{ if(navigator.share) navigator.share({title:ev.title||'VEIN 拍賣會',url:siteUrl()+'#/live/'+ev.id}).catch(()=>{}); else copyText(siteUrl()+'#/live/'+ev.id); }}, h('i',{text:'↗'}), h('small',{text:'分享'}))), res);
   const panel=h('div',{class:'lv-panel'}, h('div',{class:'lv-pi'}, h('img',{src:p?cover(p):'m/p1.jpg',alt:''}), h('div',{class:'lv-pn'}, h('b',{text:p?pName(p):c.name||c.code}), h('small',{class:'mono',text:(c.code||p?.code||'')+' · '+kindLabel(p||{kind:lot.kind})+' · '+shopName(c.shop)}), memoEl(p,'lvm lt'), h('small',{class:'lv-nb',text:(c.n||0)+' 次出價'})),
@@ -15234,6 +15319,11 @@ function evEdit(kind,x){ const isM=kind==='mkt', d=JSON.parse(JSON.stringify(x||
     h('section',{class:'pf-sec'}, h('h4',{text:'基本'}), field('名稱',inp('title',isM?'例如：雙 11 天南星市集':'例如：週五夜 VEIN 拍賣會')), field('副標（選填）',inp('sub','一句話介紹')), h('div',{class:'field'}, h('span',{text:'封面圖'}), cov),
       h('div',{class:'two'}, field('開始時間',dt('startAt')), isM?field('結束時間',dt('endAt')):field('每件競標秒數',inp('dur','60','number'))),
       !isM?h('div',{class:'two'}, field('防尾刀秒數（最後幾秒有人出價就延長）',inp('snipe','10','number')), field('每口加價（0＝依價格自動）',inp('step','0','number'))):null,
+      !isM?(()=>{ d.gr=d.gr||{on:false,by:''}; const on=h('input',{type:'checkbox',checked:!!d.gr.on}), sel=h('select',{}, h('option',{value:'',text:'全部拍品都有機會'}), ...[...new Set([S.me,...all().filter(p=>p.shop).map(p=>p.shop)])].filter(Boolean).slice(0,60).map(u=>h('option',{value:u,text:'只有「'+shopName(u)+'」的拍品',selected:d.gr.by===u})));
+        if(!x&&!d.gr.by){ d.gr.by=S.me; sel.value=S.me; }
+        const body=h('div',{class:'gr-ed-b'}, field('哪些拍品有禮物雨',sel), h('p',{class:'hint',text:'得標的人有機會被聖誕禮物砸到（中獎與獎品由系統決定，機率不公開）。禮物會加進得標訂單一起寄出，由提供禮物的賣場負責寄送。'}));
+        const sy=()=>{ d.gr.on=on.checked; body.hidden=!on.checked; }; on.addEventListener('change',sy); sel.addEventListener('change',()=>{ d.gr.by=sel.value; }); sy();
+        return h('div',{class:'gr-ed'}, h('label',{class:'row',style:'gap:10px;align-items:center'}, on, h('span',{}, h('b',{text:'🎁 禮物雨模式'}), h('small',{class:'hint',text:'　得標有機會被禮物砸到'}))), body); })():null,
       isM?field('版型（預設模板）',sel('tpl',EV_TPL)):null, isM?field('上方再放一頁式廣告（可用元件工具或自訂程式碼排版；到「頁面設計」新增）',lpSel):null),
     (()=>{ const ta=h('textarea',{rows:6,class:'mono',placeholder:'選填：自訂 HTML／CSS。可用 {title} {start} {status} {cta} {dur} {snipe}'}, d.html||''); const pv=h('div',{class:'ev-pv'}); const up=()=>{ d.html=ta.value; pv.replaceChildren(ta.value.trim()?evHtml({...d,kind}):h('span',{class:'hint',text:'沒有自訂外觀，會用預設卡片'})); }; ta.addEventListener('input',up); up();
       return h('section',{class:'pf-sec'}, h('h4',{text:'限時頁卡片外觀（進階：程式碼）'}), h('div',{class:'row',style:'gap:6px;flex-wrap:wrap'}, !isM?h('button',{type:'button',class:'btn soft sm',onclick:()=>{ ta.value=EV_TPL_MW; up(); },text:'套用範本：週中拍賣會 · 實驗好康場'}):null, !isM?h('button',{type:'button',class:'btn soft sm',onclick:()=>{ ta.value=EV_TPL_WK; up(); },text:'套用範本：週末拍賣會'}):null, h('button',{type:'button',class:'bf-lk',onclick:()=>{ ta.value=''; up(); },text:'清除'})), ta, h('small',{class:'hint',text:'預覽'}), pv); })(),
@@ -17018,7 +17108,7 @@ function admGuard(m){
   draw();
 }
 if (location.hostname==='localhost') window.__lvDbg=()=>{ const e=LV.ev; if(!e) return null; if(e.phase==='done') return {done:true}; const c=e.cur; if(!c) return null; return {lid:c.lid,i:c.i||0,left:c.endsAt-lvNow(),pv:!!lvPrev(c),gap:!!c.gapUntil,top:c.top?.uid||null,me:S.me}; };
-if (location.hostname==='localhost') window.__vein={S,plantCopy:(p,n)=>plantCopy(p,n),plantCopyAsk:p=>plantCopyAsk(p),openShare:(p,m)=>openShare(p,m),openShopShare:u=>openShopShare(u),saveSocial:x=>saveSocial(x),mySocial:()=>mySocial(),openPhone:r=>openPhone(r),openCart:()=>openCart(),openChat:(u,o)=>openChat(u,o),canVideo:u=>canVideo(u),openFriends:x=>openFriends(x),openMemberQR:()=>openMemberQR(),friendsOk:()=>friendsOk(),mqDraw:(...a)=>mqDraw(...a),rA:()=>renderAdmin(true),custSheet:p=>custSheet(p),CU,plantMore:p=>plantMoreBtns(p),rgSheet:(...a)=>rgSheet(...a),plantQuick:p=>plantQuick(p,()=>{}),FD:()=>FD,rs:()=>renderShop(true),pushCard:n=>pushCard(n),admPhonePanel:(u,p)=>admPhonePanel(u,p),vwFlush:()=>vwFlush(),admViews:u=>admViews(u),ghPoster:(...a)=>ghPoster(...a),placeBid:(i,a)=>placeBid(i,a),ezEgg:i=>ezEgg(i),editPlant:(i,t)=>editPlant(i,t),bidsFor:id=>bidsFor(id),sdRender,SD_DEF,openShare,canVideo:u=>canVideo(u),rateOK,listed,lsGet,abuseReport,renderAll,live,memberOK,eligCheck,bidsFor,openVerify,smsTake,aucPoster,rafPoster,gridPoster,shopPosterData,groupPosterData,openAucShare,openRaffleShare,openShopShare,openGroupShare,get SF_COMP(){ return SF_COMP; },renderShop,shareBatch,batchKeyOf,prepareMedia,videoDuration,videoPoster};
+if (location.hostname==='localhost') window.__vein={S,plantCopy:(p,n)=>plantCopy(p,n),plantCopyAsk:p=>plantCopyAsk(p),openShare:(p,m)=>openShare(p,m),openShopShare:u=>openShopShare(u),saveSocial:x=>saveSocial(x),mySocial:()=>mySocial(),openPhone:r=>openPhone(r),openCart:()=>openCart(),openChat:(u,o)=>openChat(u,o),canVideo:u=>canVideo(u),openFriends:x=>openFriends(x),openMemberQR:()=>openMemberQR(),friendsOk:()=>friendsOk(),mqDraw:(...a)=>mqDraw(...a),rA:()=>renderAdmin(true),custSheet:p=>custSheet(p),CU,plantMore:p=>plantMoreBtns(p),rgSheet:(...a)=>rgSheet(...a),plantQuick:p=>plantQuick(p,()=>{}),FD:()=>FD,rs:()=>renderShop(true),pushCard:n=>pushCard(n),admPhonePanel:(u,p)=>admPhonePanel(u,p),vwFlush:()=>vwFlush(),admViews:u=>admViews(u),ghPoster:(...a)=>ghPoster(...a),placeBid:(i,a)=>placeBid(i,a),ezEgg:i=>ezEgg(i),editPlant:(i,t)=>editPlant(i,t),bidsFor:id=>bidsFor(id),sdRender,SD_DEF,openShare,canVideo:u=>canVideo(u),rateOK,listed,lsGet,abuseReport,renderAll,live,memberOK,eligCheck,bidsFor,openVerify,smsTake,aucPoster,rafPoster,gridPoster,shopPosterData,groupPosterData,openAucShare,openRaffleShare,openShopShare,openGroupShare,get SF_COMP(){ return SF_COMP; },renderShop,shareBatch,batchKeyOf,prepareMedia,videoDuration,videoPoster,evEdit:(k,x)=>evEdit(k,x),grIcon:(k,s)=>grIcon(k,s)};
 /* ================= 加到主畫面（像 App 一樣）＋手機推播 ================= */
 const UA=navigator.userAgent;
 const isIOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
@@ -18442,7 +18532,8 @@ function openOrder(o0,k0){ if(!S.me) return;
     const items=(o.items||[]).map(i=>S.plants.get(i)).filter(Boolean);
     const sum=sec('💰 金額', h('div',{class:'od2-sum'}, h('div',{}, h('span',{text:'商品 '+items.length+' 件'}), h('b',{text:money(o.total||0)})), h('div',{}, h('span',{text:'運費'+(x?'（'+x.n+'）':'')}), h('b',{text:x?(x.fee==null?'另計':money(+x.fee||0)):'—'})), h('div',{class:'t'}, h('span',{text:'合計'}), h('b',{text:money(ordGrand(o))}))));
     const gsL=(ordSo(o)?.gship||o.gship||{}).list||[], GX=window.__gcx; const gsS=gsL.length&&GX?sec('🎁 轉蛋獎品 '+gsL.length+' 件', h('div',{class:'gk-names'}, ...gsL.map(x=>h('div',{}, h('img',{src:GX.imgOf(x),alt:'',loading:'lazy'}), GX.tc(x.k==='LAST'?'LAST':x.k,x.k==='LAST'?'r4':'r1'), h('span',{text:(x.name||'')+(x.vn?'（'+x.vn+'）':'')}), x.val?h('small',{text:GX.M$(x.val)}):null)))):null;
-    info.replaceChildren(seller()?sellerOrdCard(o,true):orderCard(o,true), gsS, shipS, recvS, sum);
+    const GF=o.gifts||ordSo(o)?.gifts||[]; const grS=GF.length?sec('🎁 聖誕禮物雨 '+GF.length+' 份（免費）', h('div',{class:'gr-ord'}, ...GF.map(g=>h('div',{class:'gr-ord-r'}, grIcon(g.k,52), h('span',{}, h('b',{text:(GR_P[g.k]||{}).t||g.t}), h('small',{text:(GR_P[g.k]||{}).d||g.d||''}))))), h('p',{class:'hint',style:'margin-top:6px',text:seller()?'請跟得標的植物一起寄出，不另收費。':'賣家會跟得標的植物一起寄出，不另收費。'})):null;
+    info.replaceChildren(seller()?sellerOrdCard(o,true):orderCard(o,true), grS, gsS, shipS, recvS, sum);
   };
   const MP='ordmsg/'+shop+'/o/'+oid+'/m';
   const paintMsgs=()=>{ const stick=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<40;
@@ -18511,7 +18602,7 @@ function ordRow(o,side){ { const src0=ordSo(o)?.src||o.src; if(src0==='gacha'||s
     h('span',{class:'or-im'}, ...(ps.length?ps:[null]).slice(0,3).map((p,i)=>p?h('img',{src:cover(p),alt:'',style:'--i:'+i}):h('i',{text:'🌿'})), qty>1?h('em',{text:String(qty)}):null),
     h('span',{class:'or-m'},
       h('span',{class:'or-who'}, side==='buyer'?avatar(who,18):h('span',{class:'av',style:'width:18px;height:18px;font-size:9px',text:[...nameOf(who)].slice(-1).join('')}), h('b',{text:side==='buyer'?shopName(who):nameOf(who)}), h('small',{text:'#'+String(o.id).slice(-6)})),
-      h('span',{class:'or-it',text:ps.length?(ps[0].code+' '+pName(ps[0])+(ps.length>1?' 等 '+ps.length+' 件':'')):'（商品資料讀取中）'}),
+      h('span',{class:'or-it',text:(ps.length?(ps[0].code+' '+pName(ps[0])+(ps.length>1?' 等 '+ps.length+' 件':'')):'（商品資料讀取中）')+((o.gifts||ordSo(o)?.gifts||[]).length?' ＋🎁 '+(o.gifts||ordSo(o)?.gifts).map(g=>(GR_P[g.k]||{}).t||g.t).join('、'):'')}),
       st==='cancelled'?h('span',{class:'or-st x',text:'已取消'+(ordSo(o)?.cancelWhy?'（'+ordSo(o).cancelWhy+'）':'')}):h('span',{class:'or-dots'}, ...OSTEPS.map((s,i)=>h('i',{class:i<si?'d':i===si?'c':''})), h('small',{text:OST[st]||''}))),
     h('span',{class:'or-r'}, h('b',{class:'mono',text:money(ordGrand(o))}), h('span',{class:'or-nx'+(me?' go':''),text:nx+(me?' →':'')}), h('small',{text:ago(o.at)}))); }
 function ordFilterBar(F,cur,set,list){ return h('div',{class:'ofb'}, ...F.map(([k,l,fn,hot])=>{ const n=list.filter(fn).length; return h('button',{type:'button','aria-pressed':String(cur===k),class:hot&&n?'hot':'',onclick:()=>set(k)}, l, h('b',{text:String(n)})); })); }
