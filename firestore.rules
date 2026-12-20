@@ -361,7 +361,7 @@ service cloud.firestore {
     // xgOut／xgIn：配對後伺服器寫入；寄件人只能填單號＋寄出時間，收件人只能按收件完成；配對對照表 xgPair 誰都讀不到
     function xgCfg() { return get(/databases/$(database)/documents/xg/main).data; }
     function xgReg() { return exists(/databases/$(database)/documents/xg/main) && xgCfg().get('phase', '') == 'reg' && request.time.toMillis() < xgCfg().get('regEnd', 0); }
-    function xgShipOK(s) { return s is map && s.keys().hasOnly(['name', 'phone', 'k', 'place']) && s.name is string && s.name.size() <= 30 && s.phone is string && s.phone.size() <= 20 && s.k in ['store', 'home'] && s.place is string && s.place.size() <= 120; }
+    function xgShipOK(s) { return s is map && s.keys().hasOnly(['name', 'phone', 'k', 'place']) && s.name is string && s.name.size() > 0 && s.name.size() <= 30 && s.phone is string && s.phone.size() > 0 && s.phone.size() <= 20 && s.k in ['store', 'home'] && s.place is string && s.place.size() > 0 && s.place.size() <= 120; }
     function xgEntryOK(uid) {
       let d = request.resource.data;
       return d.keys().hasOnly(['uid', 'src', 'name', 'img', 'val', 'note', 'ship', 'status', 'at', 'upd', 'pid', 'shop', 'code'])
@@ -381,7 +381,8 @@ service cloud.firestore {
       allow read: if isMe(uid) || isAdmin();
       allow create: if isMe(uid) && notBanned() && xgReg() && xgEntryOK(uid);
       allow update: if (isMe(uid) && notBanned() && xgReg() && xgEntryOK(uid))
-        || (isMe(uid) && notBanned() && xgCfg().get('phase', '') == 'reg' && onlyKeys(['ship', 'upd']) && xgShipOK(request.resource.data.ship))
+        || (isMe(uid) && notBanned() && xgCfg().get('phase', '') in ['reg', 'matched'] && onlyKeys(['ship', 'upd', 'shipCk']) && xgShipOK(request.resource.data.ship)
+            && (!('shipCk' in request.resource.data) || request.resource.data.shipCk is int))
         || (isMe(uid) && notBanned() && xgCfg().get('phase', '') == 'reg' && xgCfg().get('cfmOpen', false) == true && resource.data.status == 'ok' && resource.data.get('cfm', null) == null
             && onlyKeys(['cfm', 'cfmAt']) && request.resource.data.cfm is bool && request.resource.data.cfmAt is int)
         || (isAdmin() && onlyKeys(['status', 'why', 'rvAt', 'cfm', 'cfmAt']) && request.resource.data.status in ['ok', 'no', 'pending']);
@@ -396,6 +397,21 @@ service cloud.firestore {
       allow update: if isMe(uid) && onlyKeys(['rcvAt']) && !('rcvAt' in resource.data) && request.resource.data.rcvAt is int;
     }
     match /xgPair/{uid} { allow read: if isAdmin(); allow write: if false; }
+    // 交換禮物聊天室：寄件人與收件人匿名對話（訊息只記角色 s／r，不記是誰）；誰是誰只有伺服器知道（xgChatMeta）
+    function xgChatRole(tid, role) {
+      return signedIn() && ((role == 's' && exists(/databases/$(database)/documents/xgOut/$(request.auth.uid)) && get(/databases/$(database)/documents/xgOut/$(request.auth.uid)).data.get('chat', '') == tid)
+        || (role == 'r' && exists(/databases/$(database)/documents/xgIn/$(request.auth.uid)) && get(/databases/$(database)/documents/xgIn/$(request.auth.uid)).data.get('chat', '') == tid));
+    }
+    match /xgChat/{tid} {
+      allow read: if isAdmin() || xgChatRole(tid, 's') || xgChatRole(tid, 'r');
+      allow write: if false;
+      match /m/{mid} {
+        allow read: if isAdmin() || xgChatRole(tid, 's') || xgChatRole(tid, 'r');
+        allow create: if notBanned() && request.resource.data.keys().hasOnly(['by', 'text', 'at']) && request.resource.data.by in ['s', 'r'] && xgChatRole(tid, request.resource.data.by)
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500 && request.resource.data.at is int;
+      }
+    }
+    match /xgChatMeta/{tid} { allow read, write: if false; }
     // 管理員指定配對（只有管理員看得到）
     match /xgFix/{id} { allow read, write: if isAdmin(); }
     match /xgDraft/{id} { allow read: if isAdmin(); allow write: if false; }

@@ -1009,4 +1009,4 @@ for (const k of ['gachaReq', 'gachaOrder', 'gachaDraw', 'gachaShip', 'gachaSweep
 
 // 聖誕交換禮物（限時玩法）
 const XG = require('./xmas')({ db, push, displayName, logger, onDocumentWritten, onSchedule });
-for (const k of ['xmasEntry', 'xmasCfg', 'xmasOut', 'xmasIn', 'xmasSweep']) exports[k] = XG[k];
+for (const k of ['xmasEntry', 'xmasCfg', 'xmasOut', 'xmasIn', 'xmasSweep', 'xmasChat']) exports[k] = XG[k];

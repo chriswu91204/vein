@@ -9,6 +9,8 @@ module.exports = ctx => {
   const { db, push, displayName, logger, onDocumentWritten, onSchedule } = ctx;
   const X = {};
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const newTid = () => crypto.randomBytes(12).toString('hex');
+  const FV = () => require('firebase-admin').firestore.FieldValue;
   const shipOK = s => !!(s && s.name && s.phone && s.k && s.place);
   const md = t => { const d = new Date((+t || 0) + 8 * 3600e3); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
   async function admins() { try { const a = await db.doc('site/admins').get(); const x = a.exists ? a.data().uids : null; return Array.isArray(x) ? x : Object.keys(x || {}); } catch (e) { return []; } }
@@ -60,9 +62,11 @@ module.exports = ctx => {
         const b = db.batch();
         for (let k = i; k < Math.min(n, i + 120); k++) {
           const s = L[k], r = by[to[s.uid]], f = by[from[s.uid]];
-          b.set(db.doc('xgPair/' + s.uid), { to: r.uid, from: f.uid, at: now });
-          b.set(db.doc('xgOut/' + s.uid), { ship: r.ship, gift: s.name, giftImg: s.img || '', shipBy: cfg.shipBy || 0, trk: '', at: now });
-          b.set(db.doc('xgIn/' + r.uid), { at: now });
+          const tid = newTid();
+          b.set(db.doc('xgPair/' + s.uid), { to: r.uid, from: f.uid, at: now, chat: tid });
+          b.set(db.doc('xgOut/' + s.uid), { ship: r.ship, gift: s.name, giftImg: s.img || '', shipBy: cfg.shipBy || 0, trk: '', at: now, chat: tid });
+          b.set(db.doc('xgIn/' + r.uid), { at: now, chat: tid });
+          b.set(db.doc('xgChatMeta/' + tid), { s: s.uid, r: r.uid, at: now });
         }
         await b.commit();
       }
@@ -74,6 +78,34 @@ module.exports = ctx => {
       logger.info('xmas matched', { n });
     } catch (e) { logger.warn('xmas match', e.message); await ref.update({ matching: null }).catch(() => {}); }
   }
+  async function sysMsg(tid, text) { if (!tid) return; await db.collection('xgChat/' + tid + '/m').add({ by: 'sys', text, at: Date.now() }); }
+  async function shipChanged(uid, ship) {
+    const cfg = (await db.doc('xg/main').get()).data() || {}; if (cfg.phase !== 'matched' || !shipOK(ship)) return;
+    const pr = await db.collection('xgPair').where('to', '==', uid).limit(1).get(); if (pr.empty) return;
+    const sender = pr.docs[0].id, oRef = db.doc('xgOut/' + sender), o = (await oRef.get()).data() || {};
+    if (JSON.stringify(o.ship || {}) === JSON.stringify(ship)) return;
+    await oRef.update({ ship, shipUpd: Date.now() });
+    await sysMsg(o.chat, '📮 對方更新了收件資料' + (o.shipAt ? '（你已經寄出了，如果要改寄請在這裡跟對方說）' : '，寄出前請看最新的資料'));
+    await push(sender, '📮 神秘對象更新了收件資料', o.shipAt ? '你已寄出，如需處理請到聊天室聯絡對方' : '寄出前請看最新的收件資料', '/#/xmas', 'xmas-s');
+  }
+  // 配對後補開聊天室（已配對但還沒有聊天室的組合）；並請收件人重新確認一次收件資料
+  async function chatInit(d) {
+    const P = await db.collection('xgPair').get(); let n = 0;
+    for (const p of P.docs) { const x = p.data(); if (x.chat) continue; const tid = newTid(), now = Date.now(); const b = db.batch();
+      b.update(p.ref, { chat: tid }); b.set(db.doc('xgOut/' + p.id), { chat: tid }, { merge: true }); b.set(db.doc('xgIn/' + x.to), { chat: tid }, { merge: true }); b.set(db.doc('xgChatMeta/' + tid), { s: p.id, r: x.to, at: now }); await b.commit(); n++; }
+    const now = Date.now(); await db.doc('xg/main').update({ chatInit: now, shipCk: d.shipCk || now });
+    for (const p of P.docs) { const r = p.data().to; try { const i = (await db.doc('xgIn/' + r).get()).data() || {}; if (!i.rcvAt) await push(r, '📮 交換禮物：請再確認一次收件資料', '名字、電話、門市有錯現在就能改；也可以在聊天室跟神秘對象說話', '/#/xmas', 'xmas-k'); } catch (e) {} }
+    logger.info('xmas chatInit', { n });
+  }
+  // 聊天室新訊息 → 通知另一方（不透露是誰）
+  X.xmasChat = onDocumentWritten('xgChat/{tid}/m/{mid}', async ev => {
+    const b = ev.data?.before?.data(), a = ev.data?.after?.data(); if (b || !a || a.by === 'sys') return;
+    const tid = ev.params.tid, m = (await db.doc('xgChatMeta/' + tid).get()).data(); if (!m) return;
+    const to = a.by === 's' ? m.r : m.s;
+    await db.doc('xgChat/' + tid).set({ lastAt: a.at || Date.now(), lastBy: a.by, n: FV().increment(1) }, { merge: true });
+    const who = a.by === 's' ? '要送你禮物的神秘對象' : '你要送禮的神秘對象';
+    await push(to, '💬 ' + who + '傳訊息給你', String(a.text || '').slice(0, 60), '/#/xmas', 'xmas-chat-' + tid.slice(0, 6));
+  });
   // 登錄有變：通知、更新數量、新的登錄通知管理員
   X.xmasEntry = onDocumentWritten('xgE/{uid}', async ev => {
     const b = ev.data?.before?.data(), a = ev.data?.after?.data(), uid = ev.params.uid;
@@ -84,6 +116,8 @@ module.exports = ctx => {
       else if (a.status === 'no' && a.cancel) await push(uid, '交換禮物報名已取消', String(a.why || '').slice(0, 80), '/#/xmas', 'xmas-e');
       else if (a.status === 'no') await push(uid, '交換禮物沒有通過', String(a.why || '可以修改或換一株再送出').slice(0, 80), '/#/xmas', 'xmas-e');
     }
+    // 配對後改收件資料 → 同步給寄件人、通知他、在聊天室留一句
+    if (b && JSON.stringify(b.ship || {}) !== JSON.stringify(a.ship || {})) await shipChanged(uid, a.ship).catch(e => logger.warn('xmas ship sync', e.message));
     if (a.status === 'pending' && (!b || b.status !== 'pending' || b.upd !== a.upd && b.name !== a.name)) { for (const u of await admins()) { try { await push(u, '🎁 交換禮物有新登錄', String(a.name || '').slice(0, 30) + '・NT$ ' + (+a.val || 0).toLocaleString('zh-TW'), '/#admin/xmas', 'xmas-adm'); } catch (e) {} } }
   });
   // 管理員按「現在配對」
@@ -123,6 +157,7 @@ module.exports = ctx => {
       for (const e of E.docs) if (e.data().cfm == null) { n++; try { await push(e.id, t, body, '/#/xmas', 'xmas-c'); } catch (x) {} }
       logger.info('xmas cfm nudge', { n, lastHr });
     }
+    if (d.phase === 'matched' && !d.chatInit) await chatInit(d);
     if (d.phase === 'matched' && d.shipBy && !d.remind1 && now >= d.shipBy - 864e5) {
       await db.doc('xg/main').update({ remind1: now });
       const s = await db.collection('xgOut').get();
