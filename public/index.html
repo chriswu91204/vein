@@ -4732,6 +4732,33 @@ body #playTabs.pt-story .ptb.hot>small{color:#B8430A!important}
 @media (prefers-reduced-motion:reduce){.gmx-c.shk,.gmx-c.shk2,.gmx-card{animation:none!important}}
 .gmx-wbox.gmx-scene{border:0!important;box-shadow:none!important;background:none!important}.gmx-wbox.gmx-scene::after{display:none}
 .gmx-left:empty{display:none!important}
+/* ===== 彩蛋卡通風：貼紙白框、粗黑邊、實心落影、圓胖字（蓋過玻璃風） ===== */
+.gmx .gmx-tt{font:900 23px/1.1 'Noto Sans TC',system-ui,sans-serif!important;color:#fff!important;letter-spacing:.04em;text-shadow:0 3px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000,2px 2px 0 #000,-2px 2px 0 #000!important}
+.gmx .gmx-hint{font-weight:900!important;color:#fff!important;text-shadow:0 2px 0 #000,1px 0 0 #000,-1px 0 0 #000!important}
+.gmx .gmx-sub,.gmx .gmx-wtop small,.gmx .gmx-top small{color:#E9EDF2!important;font-weight:800!important}
+.gmx .gmx-scene,.gmx .gmx-mach,.gmx .gmc-v,.gmx .gmm,.gmx .gmp,.gmx .gmf-sky,.gmx .gmk-bd,.gmx .gmx-sea,.gmx .gmx-rod,.gmx .gmx-bait{border:3px solid #FFFBF0!important;border-radius:24px!important;box-shadow:0 0 0 3px #000,0 9px 0 3px #000!important}
+.gmx .gmx-scene::after{box-shadow:none}
+.gmx .gmx-wbox.gmx-scene{border:0!important;box-shadow:none!important}
+.gmx .gmx-lc{background:#232936!important;backdrop-filter:none;-webkit-backdrop-filter:none;border:3px solid #000!important;border-radius:16px!important;box-shadow:0 0 0 2px rgba(255,255,255,.22),0 4px 0 2px #000!important}
+.gmx .gmx-lc small{color:#C9D0DA!important;font-weight:900}
+.gmx .gmx-lc.ok{background:#2FA35A!important}.gmx .gmx-lc.ok small{color:#fff!important}
+.gmx .gmx-lc.nx{background:#2B3242!important;box-shadow:0 0 0 3px #D2FF00,0 5px 0 3px #000,0 0 22px rgba(210,255,0,.45)!important}
+.gmx .gmx-lc.got{background:#D2FF00!important;color:#000!important;box-shadow:0 0 0 3px #fff,0 6px 0 3px #000!important}.gmx .gmx-lc.got small{color:#000!important}
+.gmx .gmx-sg,.gmx .gmx-go,.gmx .gmx-reelb,.gmx .gmx-ss,.gmx .gmx-stop{border:3px solid #000!important;border-radius:20px!important;box-shadow:0 6px 0 #000,inset 0 -5px 0 rgba(0,0,0,.16),inset 0 3px 0 rgba(255,255,255,.55)!important;text-shadow:none}
+.gmx .gmx-sg,.gmx .gmx-go,.gmx .gmx-reelb{background:#D2FF00!important;color:#000!important}
+.gmx .gmx-ss{background:#FFC93C!important;color:#2A1600!important}
+.gmx .gmx-stop{background:#FF4D6A!important;color:#fff!important}
+.gmx .gmx-sg b,.gmx .gmx-ss b,.gmx .gmx-go,.gmx .gmx-reelb b{font-weight:900!important}
+.gmx .gmx-sg:active:not(:disabled),.gmx .gmx-go:active:not(:disabled),.gmx .gmx-ss:active:not(:disabled),.gmx .gmx-reelb:active,.gmx .gmx-stop:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #000,inset 0 -3px 0 rgba(0,0,0,.16)!important}
+.gmx .gmx-sg:disabled,.gmx .gmx-ss:disabled,.gmx .gmx-go:disabled,.gmx .gmx-stop:disabled{background:#2A2F3A!important;color:#8E96A3!important;border-color:#000!important;box-shadow:0 4px 0 #000!important}
+.gmx .gmx-left{background:#FFC93C!important;color:#000!important;border:2.5px solid #000!important;box-shadow:0 3px 0 #000;font-weight:900!important}
+.gmx .gmx-left.hot{background:#FF4D6A!important;color:#fff!important}
+.gmx .gmx-x,.gmx .gmx-mute{background:#FFFBF0!important;color:#000!important;border:2.5px solid #000!important;box-shadow:0 3px 0 #000;backdrop-filter:none;-webkit-backdrop-filter:none;font-weight:900}
+.gmx .gmx-mute[aria-pressed=false]{color:#9AA0AA!important}
+.gmx .gmx-card{background:#1B2029!important;backdrop-filter:none;-webkit-backdrop-filter:none;border:3px solid #FFFBF0!important;box-shadow:0 0 0 3px #000,0 10px 0 3px #000!important}
+.gmx .gmx-card.win{border-color:#FFC93C!important;box-shadow:0 0 0 3px #000,0 10px 0 3px #000,0 0 60px -6px rgba(255,201,60,.55)!important}
+.gmx .gmx-card.bust{border-color:#FF4D6A!important}
+.gmx .gmx-cpic{background:#FFFBF0;box-shadow:0 0 0 3px #000,0 5px 0 3px #000}
 /* ===== 彩蛋 3D（g3d.js）：3D 畫面在下、原本可以點的元素保留但隱形 ===== */
 .g3-wrap{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;overflow:hidden}
 .g3-wrap .g3-cv{display:block;width:100%!important;height:100%!important}
@@ -15924,7 +15951,7 @@ function gmPlinko(c,ev,me,who){ const g=c.gift, P=grPrizes(ev), st=grOv('gm-plin
   btn.onclick=()=>{ if(me) drop(); }; M.on(x=>{ if(x.x!=null&&!dropped) setB(x.x); if(x.drop) drop(x.seq); }); st.later(()=>{ if(!dropped) drop(); },me?5000:7400); return st; }
 // 觸發時跳出（只跳一次；釣魚會隨著伺服器結果更新）
 // 3D：第一次需要時才載入（本站 /js/g3d.js＋Three.js）；手機不支援 WebGL 或載入失敗 → 繼續用 2D
-let G3P=null; const g3Load=()=>G3P||(G3P=import('/js/g3d.js?v=20261226a').catch(e=>{ console.warn('3D 載入失敗，改用 2D',e); return null; }));
+let G3P=null; const g3Load=()=>G3P||(G3P=import('/js/g3d.js?v=20261226b').catch(e=>{ console.warn('3D 載入失敗，改用 2D',e); return null; }));
 function gx3(st,mode,info){ try{ if(localStorage.getItem('vein.no3d')==='1') return; }catch(e){} g3Load().then(m=>{ if(!m||st.closed||!m.supported()) return; const v=m.mount(mode,st.ov,info||{}); if(v) st.offs.push(()=>{ try{ v.dispose(); }catch(e){} }); }); }
 function grShow(c,ev){ const me=c.top?.uid===S.me, who=me?'你':pubName(c.top?.uid,c.shop), m=c.gift?.mode||'rain';
   const st0=grShow0(c,ev,me,who,m); gx3(st0,m,{prizes:grPrizes(ev),gift:c.gift,lad:grLadP(ev,c.gift)}); return st0; }
