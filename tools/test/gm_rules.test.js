@@ -1,0 +1,20 @@
+// 得標彩蛋：規則（本機模擬器）— 機率／比重／釣魚結果一般人讀不到、只有管理員能改；選竿只能用自己的身分
+const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
+const fs = require('fs'), path = require('path'); let pass = 0, fail = 0;
+const t = async (p, m) => { try { await p; pass++; console.log('✓', m); } catch (e) { fail++; console.log('✗', m, e.message.slice(0, 100)); } };
+(async () => { const env = await initializeTestEnvironment({ projectId: 'demo-vein', firestore: { rules: fs.readFileSync(path.join(__dirname, '../../firestore.rules'), 'utf8') } });
+  await env.withSecurityRulesDisabled(async c => { const db = c.firestore(); await db.doc('lives/E1').set({ title: 'x', gr: { on: true, mode: 'fish', prizes: [{ t: 'a' }] } }); await db.doc('lives/E1/gsec/cfg').set({ p: 250, w: [1] }); await db.doc('lives/E1/gsec/L1').set({ rods: [{ t: 'a' }] }); await db.doc('site/bans').set({ uids: { BAN: {} } }); });
+  const as = u => env.authenticatedContext(u, { email: u + '@x.com', email_verified: true }).firestore(), U = as('U2'), BAN = as('BAN'), anon = env.unauthenticatedContext().firestore(), OWN = env.authenticatedContext('O', { email: 'chriswu91204@gmail.com', email_verified: true }).firestore();
+  await t(assertSucceeds(anon.doc('lives/E1').get()), '活動（含獎品名稱）大家都看得到');
+  await t(assertFails(U.doc('lives/E1/gsec/cfg').get()), '會員讀不到觸發機率和比重');
+  await t(assertFails(anon.doc('lives/E1/gsec/cfg').get()), '沒登入也讀不到');
+  await t(assertFails(U.doc('lives/E1/gsec/L1').get()), '讀不到釣魚三支竿的答案');
+  await t(assertFails(U.doc('lives/E1/gsec/cfg').set({ p: 1000, w: [1] })), '會員不能把機率改成 100%');
+  await t(assertSucceeds(OWN.doc('lives/E1/gsec/cfg').get()), '管理員讀得到設定');
+  await t(assertSucceeds(OWN.doc('lives/E1/gsec/cfg').set({ p: 100, w: [1], at: 1 })), '管理員可以改設定');
+  await t(assertSucceeds(U.collection('livePick').add({ uid: 'U2', eid: 'E1', lid: 'L1', rod: 2, at: Date.now() })), '選竿：用自己的身分送出');
+  await t(assertFails(U.collection('livePick').add({ uid: 'U3', eid: 'E1', lid: 'L1', rod: 2, at: Date.now() })), '不能冒用別人的身分選竿');
+  await t(assertFails(U.collection('livePick').add({ uid: 'U2', eid: 'E1', lid: 'L1', rod: 5, at: Date.now() })), '不能選不存在的竿子');
+  await t(assertFails(U.collection('livePick').add({ uid: 'U2', eid: 'E1', lid: 'L1', rod: 1, at: Date.now(), res: 'ok', pick: 0 })), '不能自己寫結果');
+  await t(assertFails(BAN.collection('livePick').add({ uid: 'BAN', eid: 'E1', lid: 'L1', rod: 1, at: Date.now() })), '停權的人不能選');
+  console.log('PASS', pass, 'FAIL', fail); await env.cleanup(); process.exit(fail ? 1 : 0); })().catch(e => { console.log('ERR', e); process.exit(1); });

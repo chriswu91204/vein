@@ -42,17 +42,17 @@ const evBase = { title: '聖誕夜｜禮物雨拍賣會', dur: 60, snipe: 10, gr
   await p.waitForTimeout(800); await p.screenshot({ path: path.join(OUT, 'gr_04_drop.png') });
   await p.waitForTimeout(700); ok(await p.evaluate(() => document.querySelector('.grx').classList.contains('hit')) && /被禮物砸到了/.test(await p.locator('.grx-hit').innerText()), '禮物砸下來：「你 被禮物砸到了！」');
   await p.screenshot({ path: path.join(OUT, 'gr_05_hit.png') });
-  await p.waitForTimeout(1700); ok(await p.evaluate(() => document.querySelector('.grx').classList.contains('reveal')), '禮物打開發光 → 跳出獎品');
-  const pz = await p.locator('.grx-prize').innerText(); ok(/紅皇后 F2/.test(pz) && /送給你/.test(pz), '獎品：紅皇后 F2・送給你 → ' + pz.replace(/\n/g, ' / '));
-  ok(await p.locator('.grx-prize .gri svg').count() === 1, '獎品有圖示');
+  for (let i = 0; i < 3; i++) { await p.locator('.gmx-box').click({ force: true }); await p.waitForTimeout(250); } await p.waitForTimeout(900); ok(await p.evaluate(() => document.querySelector('.grx').classList.contains('reveal')), '禮物打開發光 → 跳出獎品');
+  const pz = await p.locator('.gmx-rv').innerText(); ok(/紅皇后 F2/.test(pz) && /送給你/.test(pz), '獎品：紅皇后 F2・送給你 → ' + pz.replace(/\n/g, ' / '));
+  ok(await p.locator('.gmx-rv .gri svg').count() === 1, '獎品有圖示');
   await p.screenshot({ path: path.join(OUT, 'gr_06_reveal.png') }); await p.waitForTimeout(7000);
   ok(!(await p.locator('.grx').count()), '動畫自己關掉');
-  ok(/禮物砸到：紅皇后 F2/.test(await p.locator('.lv-res').innerText().catch(() => '')), '成交畫面寫上禮物');
+  ok(/彩蛋：紅皇后 F2/.test(await p.locator('.lv-res').innerText().catch(() => '')), '成交畫面寫上禮物');
   await cdp.send('Page.stopScreencast'); fs.writeFileSync(path.join(OUT, 'gr_frames.json'), JSON.stringify(frames.map(f => ({ t: f.t, d: f.d }))));
   ok(!p.errs.length, '沒有 JS 錯誤 ' + p.errs.join('|')); await p.context().close();
   // 4. 旁觀者：看到別人被砸
   D['lives/E1'].cur = { ...D['lives/E1'].cur, top: { uid: 'U3', amt: 6800 }, endsAt: now - 100, gapUntil: now + 12000, result: 'sold', gift: { k: 'sd', t: '花燭實生小苗' } };
-  D['lives/E1'].cur.gapUntil = Date.now() + 16000; p = await open('U9', '#/live/E1', D); console.log('dbg', await p.evaluate(() => [!!document.querySelector('.grx'), document.querySelector('.lv-res')?.innerText])); await p.waitForTimeout(3200); const pz2 = await p.locator('.grx-prize').innerText().catch(() => ''); ok(/花燭實生小苗/.test(pz2) && /送給/.test(pz2) && !/送給你/.test(pz2), '旁觀者也看得到：送給 林*姐');
+  D['lives/E1'].cur.gapUntil = Date.now() + 16000; p = await open('U9', '#/live/E1', D); console.log('dbg', await p.evaluate(() => [!!document.querySelector('.grx'), document.querySelector('.lv-res')?.innerText])); await p.waitForTimeout(3200); const pz2 = await p.locator('.gmx-rv').innerText().catch(() => ''); ok(/花燭實生小苗/.test(pz2) && /送給/.test(pz2) && !/送給你/.test(pz2), '旁觀者也看得到：送給 林*姐');
   await p.context().close();
   // 5. 訂單
   D = base(); D['lives/E1'] = { ...evBase, phase: 'done' }; D['shops/S1/orders/lv-E1-U2'] = { buyer: 'U2', items: ['P1'], prices: { P1: 6800 }, total: 6800, status: 'confirmed', src: 'live', liveId: 'E1', at: now, note: '聖誕夜 得標 1 件＋🎁', gifts: [{ lid: 'P1', pid: 'P1', k: 'rq', t: '紅皇后 F2', d: 'Anthurium Red Queen F2' }] };
@@ -60,7 +60,7 @@ const evBase = { title: '聖誕夜｜禮物雨拍賣會', dur: 60, snipe: 10, gr
   p = await open('U2', '#/me/orders', D); await p.waitForTimeout(800);
   const row = await p.locator('.or').first().innerText().catch(() => ''); ok(/🎁 紅皇后 F2/.test(row), '我的訂單列表：看得到＋🎁 紅皇后 F2');
   await p.locator('.or').first().click(); await p.waitForTimeout(900);
-  const det = await p.evaluate(() => document.querySelector('.od2-info')?.innerText || ''); ok(/聖誕禮物雨 1 份/.test(det) && /紅皇后 F2/.test(det) && /一起寄出/.test(det), '訂單內容：禮物區塊（免費、一起寄出）');
+  const det = await p.evaluate(() => document.querySelector('.od2-info')?.innerText || ''); ok(/得標彩蛋 1 份/.test(det) && /紅皇后 F2/.test(det) && /一起寄出/.test(det), '訂單內容：禮物區塊（免費、一起寄出）');
   await p.evaluate(() => document.querySelector('.gr-ord')?.scrollIntoView({ block: 'center' })); await p.screenshot({ path: path.join(OUT, 'gr_07_order.png') });
   ok(!p.errs.length, '沒有 JS 錯誤 ' + p.errs.join('|')); await p.context().close();
   console.log('PASS', pass, 'FAIL', fail); await b.close(); process.exit(fail ? 1 : 0); })();

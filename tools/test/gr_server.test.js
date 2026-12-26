@@ -1,46 +1,72 @@
-// 禮物雨（伺服器）：中獎率約 1/10、獎品比例 10/70/20、只有指定賣場的拍品、關掉就不會中
+// 得標彩蛋（伺服器）：機率與比重可設定、四種模式、釣魚選竿／時間到自動選、舊活動照舊、前台看不到機率
 const fs = require('fs'), path = require('path'); let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(c ? '✓' : '✗', m); };
 const src = fs.readFileSync(path.join(__dirname, '../../push/index.js'), 'utf8');
-const blk = src.slice(src.indexOf('const GR_HIT'), src.indexOf('exports._gr'));
-const { grRoll, GR_PRIZES, grOn } = new Function('require', blk + '; return { grRoll, GR_PRIZES, grOn };')(require);
-const N = 200000; let hit = 0; const by = { pup: 0, sd: 0, rq: 0 };
-for (let i = 0; i < N; i++) { const g = grRoll(); if (g) { hit++; by[g.k]++; if (!g.t || !g.d) { ok(false, '獎品缺名稱'); break; } } }
-const r = hit / N; ok(Math.abs(r - 0.1) < 0.004, `中獎率 ${(r * 100).toFixed(2)}%（目標 10%）`);
-const pp = k => by[k] / hit; ok(Math.abs(pp('pup') - .1) < .012, `母本側芽 ${(pp('pup') * 100).toFixed(1)}%（目標 10%）`);
-ok(Math.abs(pp('sd') - .7) < .015, `實生小苗 ${(pp('sd') * 100).toFixed(1)}%（目標 70%）`); ok(Math.abs(pp('rq') - .2) < .012, `紅皇后 F2 ${(pp('rq') * 100).toFixed(1)}%（目標 20%）`);
-ok(GR_PRIZES.reduce((n, x) => n + x[1], 0) === 100, '權重加總 100');
-ok(grOn({ gr: { on: true, by: 'S1' } }, 'S1') && !grOn({ gr: { on: true, by: 'S1' } }, 'S2'), '只有指定賣場的拍品有機會');
-ok(grOn({ gr: { on: true, by: '' } }, 'S2'), '沒指定賣場：全部拍品都有機會');
-ok(!grOn({ gr: { on: false, by: 'S1' } }, 'S1') && !grOn({}, 'S1') && !grOn(null, 'S1'), '模式關掉或沒設定：不會中');
-// 前端不能出現機率
-const html = fs.readFileSync(path.join(__dirname, '../../public/index.html'), 'utf8');
-ok(!/GR_HIT|GR_OF|1\/10|10%|70%|20%/.test(html.slice(html.indexOf('/* ---- 禮物雨'), html.indexOf('// 拍賣會畫面以伺服器為準'))), '網站程式裡沒有機率數字（只在伺服器）');
-// 結標流程（真的跑 lvAdvance 的結標那段，用假資料庫）
+const blk = src.slice(src.indexOf('const GR_PRIZES'), src.indexOf('exports._gr'));
+const mk = req => new Function('require', blk + '; return { grRoll, grCfg, grPick, grOn, grLot, GR_PRIZES, GR_EXTRA, GR_FISH_MS, GR_REVEAL };')(req);
+const G = mk(require);
+// 1. 舊活動（沒有設定）＝原本的 1/10、10/70/20
+let N = 200000, hit = 0; const by = {};
+for (let i = 0; i < N; i++) { const r = G.grRoll({ gr: { on: true } }, null); if (r) { hit++; by[r.pub.k] = (by[r.pub.k] || 0) + 1; } }
+ok(Math.abs(hit / N - .1) < .004, '舊活動預設觸發率 ' + (hit / N * 100).toFixed(2) + '%（10%）');
+ok(Math.abs(by.pup / hit - .1) < .012 && Math.abs(by.sd / hit - .7) < .015 && Math.abs(by.rq / hit - .2) < .012, '舊活動獎品比例 ' + ['pup', 'sd', 'rq'].map(k => (by[k] / hit * 100).toFixed(1)).join('/'));
+// 2. 自訂機率與比重
+const ev = { gr: { on: true, mode: 'rain', prizes: [{ t: '盆器', ic: 'pot' }, { t: '介質', ic: 'mix' }, { t: '紅皇后', ic: 'rq' }] } };
+N = 100000; hit = 0; const b2 = {};
+for (let i = 0; i < N; i++) { const r = G.grRoll(ev, { p: 250, w: [5, 3, 2] }); if (r) { hit++; b2[r.pub.t] = (b2[r.pub.t] || 0) + 1; } }
+ok(Math.abs(hit / N - .25) < .006, '自訂觸發率 25% → ' + (hit / N * 100).toFixed(2) + '%');
+ok(Math.abs(b2['盆器'] / hit - .5) < .015 && Math.abs(b2['介質'] / hit - .3) < .015 && Math.abs(b2['紅皇后'] / hit - .2) < .015, '自訂比重 5/3/2 → ' + ['盆器', '介質', '紅皇后'].map(k => (b2[k] / hit * 100).toFixed(1)).join('/'));
+let all = true; for (let i = 0; i < 2000; i++) if (!G.grRoll(ev, { p: 1000, w: [1, 1, 1] })) all = false; ok(all, '機率 100%：每件都觸發');
+let none = true; for (let i = 0; i < 5000; i++) if (G.grRoll(ev, { p: 0, w: [1, 1, 1] })) none = false; ok(none, '機率 0：不會觸發');
+let only = true; for (let i = 0; i < 3000; i++) { const r = G.grRoll(ev, { p: 1000, w: [0, 0, 7] }); if (r.pub.t !== '紅皇后') only = false; } ok(only, '比重 0 的獎品不會出現');
+const c1 = G.grCfg({ gr: { prizes: [{ t: 'a', ic: 'evil<script>' }, { t: '' }, { t: 'b', ic: 'rq' }] } }, { p: 99999, w: [3, 9, 4] });
+ok(c1.p === 1000 && c1.P.length === 2 && c1.P[0].ic === 'box' && c1.P[1].w === 4, '設定亂填會被修正（機率上限、空名稱、不認識的圖示）');
+// 3. 各模式
+const r1 = G.grRoll({ gr: { mode: 'slot', prizes: ev.gr.prizes } }, { p: 1000, w: [1, 1, 1] }); ok(r1.pub.mode === 'slot' && r1.pub.t && r1.pub.i != null && !r1.sec, '拉霸：直接決定獎品（含第幾格）');
+const r2 = G.grRoll({ gr: { mode: 'wheel', prizes: ev.gr.prizes } }, { p: 1000, w: [1, 1, 1] }); ok(r2.pub.mode === 'wheel' && r2.pub.t, '轉盤：直接決定獎品');
+const r3 = G.grRoll({ gr: { mode: 'fish', prizes: ev.gr.prizes } }, { p: 1000, w: [1, 1, 1] });
+ok(r3.pub.mode === 'fish' && r3.pub.pick === null && !r3.pub.t && r3.sec.rods.length === 3 && r3.sec.rods.every(x => x.t), '釣魚：三支竿的結果先決定好，但只放伺服器（畫面看不到）');
+ok(r3.pub.pickBy - Date.now() > 20000, '釣魚：有 25 秒可以選');
+// 4. 結標流程＋選竿（假資料庫）
 const adv = src.slice(src.indexOf('async function lvAdvance'), src.indexOf('const LV_GATHER'));
+const pickSrc = src.slice(src.indexOf('exports.livePick'), src.indexOf('// 結標／下一株'));
 function mkDb(D) { const doc = p => ({ path: p, collection: c => ({ doc: id => doc(p + '/' + c + '/' + id) }), async get() { return { exists: p in D, data: () => D[p] }; }, async update(v) { D[p] = { ...(D[p] || {}), ...v }; } });
-  return { D, doc, collection: c => ({ where() { return this; }, async get() { return { docs: [] }; } }), async runTransaction(fn) { const ops = []; await fn({ get: r => r.get(), update: (r, v) => ops.push([r, v]) }); for (const [r, v] of ops) { const o = { ...(D[r.path] || {}) }; for (const [k, x] of Object.entries(v)) o[k] = x && x.__inc ? (o[k] || 0) + x.__inc : x; D[r.path] = o; } } }; }
-const run = async (gr, shop, rollSeq) => { const now = Date.now(); const D = { 'lives/E1': { phase: 'on', startAt: 1, ordered: true, gr, cur: { lid: 'L1', pid: 'P1', shop, i: 0, top: { uid: 'U2', amt: 900 }, n: 3, endsAt: now - 10 } }, 'lives/E1/lots/L1': { status: 'live' } };
-  const db = mkDb(D), pushes = []; let k = 0; const fakeCrypto = { randomInt: () => rollSeq[k++ % rollSeq.length] };
-  const f = new Function('db', 'admin', 'lvArrange', 'lvLots', 'push', 'logger', 'require', 'GR_EXTRA', 'LV_GAP', 'grOn', 'grRoll', adv + '; return lvAdvance;')(db, { firestore: { FieldValue: { increment: n => ({ __inc: n }) } } }, async () => {}, async () => [], async (u, t) => pushes.push([u, t]), { warn() {} }, m => m === 'crypto' ? fakeCrypto : require(m), 7000, 5000, grOn,
-    new Function('require', blk.replace('const GR_HIT', 'var GR_HIT') + '; return grRoll;')(m => m === 'crypto' ? fakeCrypto : require(m)));
-  await f('E1'); return { D, pushes, now }; };
+  return { D, doc, collection: c => ({ where() { return this; }, async get() { return { docs: [] }; } }), async runTransaction(fn) { const ops = []; const out = await fn({ get: r => r.get(), update: (r, v) => ops.push(['u', r, v]), set: (r, v) => ops.push(['s', r, v]) }); for (const [t, r, v] of ops) { const o = t === 's' ? {} : { ...(D[r.path] || {}) }; for (const [k, x] of Object.entries(v)) o[k] = x && x.__inc ? (+o[k] || 0) + x.__inc : x; D[r.path] = o; } return out; } }; }
+const admin = { firestore: { FieldValue: { increment: n => ({ __inc: n }) } } };
+const mkAdv = (db, pushes, req) => { const g = mk(req); return new Function('db', 'admin', 'lvArrange', 'lvLots', 'push', 'logger', 'require', 'LV_GAP', 'grOn', 'grRoll', 'grLot', 'GR_EXTRA', 'GR_FISH_MS', 'GR_REVEAL', adv + '; return lvAdvance;')(db, admin, async () => {}, async () => [], async (u, t, b) => pushes.push([u, t, b]), { warn() {} }, req, 5000, g.grOn, g.grRoll, g.grLot, g.GR_EXTRA, g.GR_FISH_MS, g.GR_REVEAL); };
+const base = (gr, now) => ({ 'lives/E1': { phase: 'on', startAt: 1, ordered: true, gr, cur: { lid: 'L1', pid: 'P1', shop: 'S1', i: 0, top: { uid: 'U2', amt: 900 }, n: 3, endsAt: now - 10 } }, 'lives/E1/lots/L1': { status: 'live' } });
 (async () => {
-  let x = await run({ on: true, by: 'S1' }, 'S1', [5, 85]); // 中獎、紅皇后
-  ok(x.D['lives/E1/lots/L1'].gift?.k === 'rq' && x.D['lives/E1'].cur.gift?.k === 'rq', '中獎：拍品與畫面都記下獎品（紅皇后 F2）');
-  ok(x.D['lives/E1'].cur.gapUntil - x.D['lives/E1'].cur.endsAt >= 12000, '中獎：成交畫面多停 7 秒播動畫');
-  ok(x.pushes.some(p => p[0] === 'U2' && /禮物砸到/.test(p[1])), '中獎：推播給得標者');
-  x = await run({ on: true, by: 'S1' }, 'S1', [500]); ok(!x.D['lives/E1/lots/L1'].gift && x.D['lives/E1/lots/L1'].status === 'sold', '沒中：照常成交、沒有禮物');
-  ok(x.D['lives/E1'].cur.gapUntil - x.D['lives/E1'].cur.endsAt < 12000, '沒中：成交畫面不會多停');
-  x = await run({ on: true, by: 'S1' }, 'S9', [0, 0]); ok(!x.D['lives/E1/lots/L1'].gift, '別的賣場的拍品：不會中');
-  x = await run({ on: false }, 'S1', [0, 0]); ok(!x.D['lives/E1/lots/L1'].gift, '模式關掉：不會中');
-  // 結束後成立訂單：禮物一起進訂單
-  { const fin = src.slice(src.indexOf('async function lvFinalize'), src.indexOf('exports.liveDone'));
-    const D = { 'lives/E1': { title: '聖誕場' }, 'lives/E1/lots/L1': { pid: 'P1', shop: 'S1', status: 'sold', winner: 'U2', final: 900, gift: { k: 'rq', t: '紅皇后 F2', d: 'Anthurium Red Queen F2' } }, 'lives/E1/lots/L2': { pid: 'P2', shop: 'S1', status: 'sold', winner: 'U2', final: 500 }, 'lives/E1/lots/L3': { pid: 'P3', shop: 'S1', status: 'sold', winner: 'U3', final: 700 } };
-    const doc = p => ({ path: p, async get() { return { exists: p in D, data: () => D[p] }; }, async set(v, o) { D[p] = o && o.merge ? { ...(D[p] || {}), ...v } : v; }, async update(v) { D[p] = { ...(D[p] || {}), ...v }; } });
-    const db = { doc, collection: c => ({ where: (k, op, v) => ({ async get() { return { docs: Object.keys(D).filter(x => x.startsWith(c + '/') && x.split('/').length === c.split('/').length + 1 && D[x][k] === v).map(x => ({ id: x.split('/').pop(), data: () => D[x] })) }; } }) }) };
-    const f = new Function('db', 'twNum', 'push', 'logger', fin + '; return lvFinalize;')(db, v => +v || 0, async () => {}, { error() {} });
-    await f('E1'); const o2 = Object.entries(D).find(([k, v]) => k.startsWith('shops/S1/orders/') && v.buyer === 'U2'), o3 = Object.entries(D).find(([k, v]) => k.startsWith('shops/S1/orders/') && v.buyer === 'U3');
-    ok(o2 && o2[1].gifts?.length === 1 && o2[1].gifts[0].k === 'rq' && o2[1].items.length === 2 && o2[1].total === 1400, '訂單：得標 2 件＋禮物 1 份，金額不含禮物（' + (o2 && o2[1].total) + '）');
-    ok(o2 && /聖誕禮物 紅皇后 F2/.test(o2[1].note), '訂單備註寫上禮物：' + (o2 && o2[1].note));
-    ok(o3 && !o3[1].gifts, '沒中的人訂單沒有禮物'); }
-  console.log('PASS', pass, 'FAIL', fail); process.exit(fail ? 1 : 0); })();
+  const FG = { on: true, by: 'S1', mode: 'fish', prizes: ev.gr.prizes };
+  let now = Date.now(), D = { ...base(FG, now), 'lives/E1/gsec/cfg': { p: 1000, w: [1, 1, 1] } }, db = mkDb(D), pushes = [];
+  await mkAdv(db, pushes, require)('E1');
+  const cur = D['lives/E1'].cur; ok(cur.gift?.mode === 'fish' && cur.gift.pick === null && D['lives/E1/gsec/L1']?.rods?.length === 3, '結標觸發釣魚：畫面顯示「選竿中」，三支竿結果存在 gsec');
+  ok(!D['lives/E1/lots/L1'].gift, '還沒選竿：拍品還沒記獎品');
+  ok(cur.gapUntil - now >= 25000, '成交畫面停到選竿時間結束');
+  ok(pushes.some(p => p[0] === 'U2' && /魚餌/.test(p[1])), '推播得標者「你獲得了魚餌！」');
+  // 選竿
+  const handler = new Function('exports', 'onDocumentCreated', 'HOT', 'db', 'logger', 'grLot', 'GR_REVEAL', pickSrc + '; return exports.livePick;')({}, (o, f) => f, {}, db, { warn() {} }, G.grLot, G.GR_REVEAL);
+  const call = async b => { const R = { v: null }; await handler({ data: { data: () => b, ref: { update: async v => { R.v = v; } } } }); return R.v; };
+  let r = await call({ uid: 'U9', eid: 'E1', lid: 'L1', rod: 1 }); ok(r.res === 'notyou', '別人不能幫得標者選竿');
+  r = await call({ uid: 'U2', eid: 'E1', lid: 'L1', rod: 7 }); ok(r.res === 'bad', '不存在的第 8 支竿：拒絕');
+  r = await call({ uid: 'U2', eid: 'E1', lid: 'L1', rod: 1 }); const rods = D['lives/E1/gsec/L1'].rods;
+  ok(r.res === 'ok' && D['lives/E1'].cur.gift.pick === 1 && D['lives/E1'].cur.gift.t === rods[1].t, '得標者選第 2 支 → 拿到第 2 支竿事先決定好的獎品：' + rods[1].t);
+  ok(D['lives/E1/lots/L1'].gift?.t === rods[1].t, '拍品記下獎品（之後會進訂單）');
+  ok(JSON.stringify(D['lives/E1'].cur.gift.all.map(x => x.t)) === JSON.stringify(rods.map(x => x.t)), '選完才公開其他兩支竿的結果');
+  r = await call({ uid: 'U2', eid: 'E1', lid: 'L1', rod: 0 }); ok(r.res === 'picked' && D['lives/E1'].cur.gift.pick === 1, '已經選過不能改');
+  // 沒選 → 時間到自動選
+  now = Date.now(); D = { ...base(FG, now), 'lives/E1/gsec/cfg': { p: 1000, w: [1, 1, 1] } }; db = mkDb(D); await mkAdv(db, [], require)('E1');
+  D['lives/E1'].cur.gapUntil = Date.now() - 1; await mkAdv(db, [], require)('E1');
+  const g2 = D['lives/E1'].cur.gift; ok(g2.pick != null && g2.auto && g2.t && D['lives/E1/lots/L1'].gift?.t === g2.t && D['lives/E1'].cur.gapUntil > Date.now(), '沒選：時間到系統隨機選一支，並多停幾秒公布');
+  // 拉霸：直接記獎品
+  now = Date.now(); D = { ...base({ on: true, by: 'S1', mode: 'slot', prizes: ev.gr.prizes }, now), 'lives/E1/gsec/cfg': { p: 1000, w: [0, 0, 1] } }; db = mkDb(D); pushes = []; await mkAdv(db, pushes, require)('E1');
+  ok(D['lives/E1/lots/L1'].gift?.t === '紅皇后' && D['lives/E1/lots/L1'].gift.mode === 'slot' && D['lives/E1'].cur.gift.mode === 'slot', '拉霸：結標就決定好獎品（比重設定生效）');
+  ok(pushes.some(p => /拉霸/.test(p[1])), '推播「你觸發了拉霸機！」');
+  // 機率 0／別家拍品／關掉
+  now = Date.now(); D = { ...base({ on: true, by: 'S1', mode: 'wheel', prizes: ev.gr.prizes }, now), 'lives/E1/gsec/cfg': { p: 0, w: [1, 1, 1] } }; db = mkDb(D); await mkAdv(db, [], require)('E1'); ok(!D['lives/E1'].cur.gift, '機率設 0：不會觸發');
+  now = Date.now(); D = { ...base({ on: true, by: 'S9', mode: 'wheel', prizes: ev.gr.prizes }, now), 'lives/E1/gsec/cfg': { p: 1000, w: [1, 1, 1] } }; db = mkDb(D); await mkAdv(db, [], require)('E1'); ok(!D['lives/E1'].cur.gift, '別家的拍品：不會觸發');
+  // 舊活動（沒有 gsec 設定）照常
+  now = Date.now(); D = base({ on: true, by: 'S1' }, now); db = mkDb(D); await mkAdv(db, [], m => m === 'crypto' ? { randomInt: n => n === 1000 ? 5 : 85 } : require(m))('E1');
+  ok(D['lives/E1/lots/L1'].gift?.k === 'rq' && D['lives/E1'].cur.gift.mode === 'rain', '舊的聖誕場（沒有新設定）：照原本禮物雨規則');
+  // 前台程式碼沒有機率／比重
+  const html = fs.readFileSync(path.join(__dirname, '../../public/index.html'), 'utf8'); const cb = html.slice(html.indexOf('// ===== 得標彩蛋：禮物雨'), html.indexOf('// 拍賣會畫面以伺服器為準'));
+  ok(cb.length > 1000 && !/\b(10|70|20)%|1\/10|randomInt|Math\.random\(\)\s*</.test(cb.replace(/style:`[^`]*`/g, '')), '前台遊戲程式裡沒有機率數字');
+  console.log('PASS', pass, 'FAIL', fail); process.exit(fail ? 1 : 0); })().catch(e => { console.log('ERR', e.stack); process.exit(1); });

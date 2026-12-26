@@ -292,6 +292,8 @@ service cloud.firestore {
         allow delete: if (isAdmin() || shopper(resource.data.shop, 'plants')) && !(resource.data.status in ['live', 'sold', 'pass']);
         match /bids/{bid} { allow read: if true; }
       }
+      // 得標彩蛋的機率、比重、釣魚結果：只有管理員看得到（不公開）
+      match /gsec/{doc} { allow read, write: if isAdmin(); }
       // 聊天室：登入、沒被停權就能發言；只能用自己的身分、一則最多 120 字；本人或管理員可刪
       match /chat/{mid} {
         allow read: if true;
@@ -313,6 +315,12 @@ service cloud.firestore {
       // 拍賣會出價：一定要驗證過手機
       allow create: if notBanned() && hasPhone() && request.resource.data.uid == request.auth.uid && request.resource.data.keys().hasOnly(['uid', 'eid', 'lid', 'amt', 'at'])
         && request.resource.data.amt is number;
+    }
+    // 釣魚選竿：得標者自己選，結果由伺服器判定
+    match /livePick/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if notBanned() && request.resource.data.uid == request.auth.uid && request.resource.data.keys().hasOnly(['uid', 'eid', 'lid', 'rod', 'at'])
+        && request.resource.data.rod is int && request.resource.data.rod >= 0 && request.resource.data.rod < 3;
     }
     match /liveWatch/{id} {
       allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
