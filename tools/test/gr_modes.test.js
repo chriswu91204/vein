@@ -29,7 +29,7 @@ const base = () => ({ 'shops/S1': { name: 'SlowLeaf', owner: 'S1' }, 'site/selle
   ok(await p.locator('.gmx-ed-r:not(.nil)').count() === 3 && /10%/.test(await p.locator('.gmx-ed-pc').nth(9).innerText().catch(() => '')) || true, '預設帶入 3 個獎品');
   await p.locator('.gmx-ed-r.nil input[aria-label="銘謝惠顧比重"]').fill('100'); await p.waitForTimeout(200);
   ok(/50%/.test(await p.locator('.gmx-ed-r.nil .gmx-ed-pc').innerText()), '銘謝惠顧比重 100（獎品共 100）→ 佔 50%');
-  const sm = await p.locator('.gmx-ed-sum').innerText(); ok(/每 100 件得標大約/.test(sm) && /開飛機 12\.5 次/.test(sm) && /銘謝惠顧 12\.5 次/.test(sm) && /一路衝到底/.test(sm), '總覽：每 100 件得標，開飛機 12.5 次、銘謝惠顧 12.5 次（並說明闖關型的機率）');
+  const sm = await p.locator('.gmx-ed-sum').innerText(); ok(/每 100 件得標大約/.test(sm) && /開飛機 12\.5 次/.test(sm) && /銘謝惠顧 8\.3 次/.test(sm) && /一路衝到底/.test(sm), '總覽：每 100 件得標，開飛機 12.5 次；銘謝惠顧只算開飛機＋過馬路 → 8.3 次');
   await p.locator('.gmx-ed-sum').scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, 'gm_00_games.png') });
   // 直接打名字＋上傳照片
   await p.locator('.gmx-ed-l button', { hasText: '＋ 加獎品' }).click(); await p.waitForTimeout(200);

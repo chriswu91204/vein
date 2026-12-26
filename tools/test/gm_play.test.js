@@ -30,7 +30,10 @@ const docs = mode => ({ 'shops/S1': { name: 'SlowLeaf', owner: 'S1' }, 'site/sel
   const game = async (mode, gift, ms, play, check, L) => { if (ONLY && !ONLY.includes(mode)) return;
     const W = await open('U2', mode), Sp = await open('U9', mode); if (L != null) await srv(W, L);
     const sw = await rec(W), ss = await rec(Sp); await W.waitForTimeout(700); await fire(W, gift, ms); const stopB = bridge(W, Sp); await W.waitForTimeout(400);
-    await play(W, Sp); await check(W, Sp); stopB(); await sw('gp_' + mode + '_w'); await ss('gp_' + mode + '_s');
+    await play(W, Sp);
+    const q = await W.evaluate(() => { const ov = document.querySelector('.gmx'); if (!ov) return null; const cv = ov.querySelector('.gmx-fx'); const emo = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{23F3}]/u.test(ov.innerText); return { emo, dpr: devicePixelRatio, cw: cv && cv.width, ww: cv && cv.clientWidth, glass: getComputedStyle(ov.querySelector('.gmx-lc,.gmx-card,.gmx-rod,.gmx-mach,.gmk-bd,.gmx-sea') || ov).backdropFilter || '', mute: !!ov.querySelector('.gmx-mute') }; });
+    if (q) { ok(!q.emo, mode + '：畫面裡沒有任何系統 emoji'); ok(q.cw === Math.round(q.ww * q.dpr) && q.dpr === 2, mode + '：特效 Canvas 跟螢幕解析度一樣（' + q.cw + 'px ＝ ' + q.ww + '×' + q.dpr + '）'); ok(q.mute, mode + '：有靜音開關'); }
+    await check(W, Sp); stopB(); await sw('gp_' + mode + '_w'); await ss('gp_' + mode + '_s');
     ok(!W.errs.length && !Sp.errs.length, mode + '：沒有 JS 錯誤 ' + W.errs.concat(Sp.errs).join('|')); await W.context().close(); await Sp.context().close(); };
   const txt = (p, s) => p.locator(s).innerText().catch(() => '');
   // 1 禮物雨
@@ -48,20 +51,20 @@ const docs = mode => ({ 'shops/S1': { name: 'SlowLeaf', owner: 'S1' }, 'site/sel
     async (W, S) => { const ang = p => p.evaluate(() => { const m = getComputedStyle(document.querySelector('.gmx-wheel')).transform.match(/matrix\(([^,]+),([^,]+)/); return m ? Math.round(((Math.atan2(+m[2], +m[1]) * 180 / Math.PI) + 360) % 360) : null; });
       const a1 = await ang(W), a2 = await ang(S); ok(a1 != null && Math.abs(a1 - a2) < 3, '轉盤：兩邊停在同一個角度（' + a1 + '° / ' + a2 + '°）'); ok(/母本側芽/.test(await txt(S, '.gmx-rv')), '轉盤：旁觀者也看到「母本側芽」'); await W.screenshot({ path: path.join(OUT, 'gp_wheel_w.png') }); await W.waitForTimeout(1500); });
   // 4 彈珠台
-  await game('plinko', { mode: 'plinko', nil: true, t: '銘謝惠顧' }, 16000, async (W, S) => { await W.waitForTimeout(1300); const bd = await W.locator('.gmk-bd').boundingBox(); await W.mouse.move(bd.x + bd.width * .5, bd.y + 30); await W.mouse.down(); await W.mouse.move(bd.x + bd.width * .25, bd.y + 30, { steps: 8 }); await W.mouse.up(); await W.waitForTimeout(700);
+  await game('plinko', { mode: 'plinko', i: 1, k: 'p1', t: '萬象盆 ×3', ic: 'pot', img: 'https://img.test/pot.jpg' }, 16000, async (W, S) => { await W.waitForTimeout(1300); const bd = await W.locator('.gmk-bd').boundingBox(); await W.mouse.move(bd.x + bd.width * .5, bd.y + 30); await W.mouse.down(); await W.mouse.move(bd.x + bd.width * .25, bd.y + 30, { steps: 8 }); await W.mouse.up(); await W.waitForTimeout(700);
       const x1 = await W.evaluate(() => parseFloat(document.querySelector('.gmk-rb').style.left)), x2 = await S.evaluate(() => parseFloat(document.querySelector('.gmk-rb').style.left)); ok(Math.abs(x1 - x2) < 2, '彈珠台：得標者拖兔子，旁觀者的兔子跟著移動（' + x1.toFixed(0) + '% / ' + x2.toFixed(0) + '%）');
       await W.locator('.gmx-go').click(); await W.waitForTimeout(1200); await S.screenshot({ path: path.join(OUT, 'gp_plinko_s.png') }); await W.waitForTimeout(2800); },
     async (W, S) => { const sl = p => p.evaluate(() => [...document.querySelectorAll('.gmk-s')].findIndex(x => x.classList.contains('got'))); const a = await sl(W), bb = await sl(S);
-      ok(a >= 0 && a === bb, '彈珠台：兩邊掉進同一格（第 ' + (a + 1) + ' 格）'); ok(/銘謝惠顧/.test(await txt(W, '.gmx-rv')), '彈珠台：抽到「銘謝惠顧」也能正常顯示'); await W.screenshot({ path: path.join(OUT, 'gp_plinko_w.png') }); await W.waitForTimeout(2000); });
+      ok(a >= 0 && a === bb, '彈珠台：兩邊掉進同一格（第 ' + (a + 1) + ' 格）'); ok(/萬象盆/.test(await txt(W, '.gmx-rv')) && /萬象盆/.test(await txt(S, '.gmx-rv')), '彈珠台：兩邊都拿到「萬象盆 ×3」（彈珠台不會有銘謝惠顧）'); await W.screenshot({ path: path.join(OUT, 'gp_plinko_w.png') }); await W.waitForTimeout(2000); });
   // 5 釣魚
   await game('fish', { mode: 'fish', n: 3, pick: null }, 34000, async (W, S) => { await W.waitForTimeout(2200); await W.locator('.gmx-rod').nth(1).click(); await W.waitForTimeout(600);
       ok(await S.locator('.gmx-rod.sel').count() === 1 && await S.locator('.gm-fish.cast').count() === 1, '釣魚：得標者選碳纖竿，旁觀者看到同一支被選、開始拋竿');
-      const R = [{ i: 3, k: 'p3', t: '介質一包', ic: 'mix' }, { i: 0, k: 'p0', t: '紅皇后 F2', d: 'Anthurium Red Queen F2', ic: 'rq' }, { nil: true, t: '銘謝惠顧' }];
+      const R = [{ i: 3, k: 'p3', t: '介質一包', ic: 'mix' }, { i: 0, k: 'p0', t: '紅皇后 F2', d: 'Anthurium Red Queen F2', ic: 'rq' }, { i: 2, k: 'p2', t: '母本側芽', ic: 'pup' }];
       await W.evaluate(R => { const c = __fdb.get('lives/E1').cur; __fdb.update('lives/E1', { now: Date.now(), cur: { ...c, gift: { ...c.gift, ...R[1], pick: 1, all: R }, gapUntil: Date.now() + 12000 } }); }, R); await W.waitForTimeout(700);
       for (let i = 0; i < 4; i++) { if (await W.locator('.gmx-reelb').isVisible()) await W.locator('.gmx-reelb').click({ force: true }); await W.waitForTimeout(150); }
       const m1 = await W.evaluate(() => parseFloat(document.querySelector('.gmx-rm i').style.width)), m2 = await S.evaluate(() => parseFloat(document.querySelector('.gmx-rm i').style.width)); ok(m2 > 30, '釣魚：旁觀者的收線條跟著得標者連點變長（' + m1.toFixed(0) + '% / ' + m2.toFixed(0) + '%）'); await S.screenshot({ path: path.join(OUT, 'gp_fish_s.png') });
       for (let i = 0; i < 5; i++) { if (await W.locator('.gmx-reelb').isVisible()) await W.locator('.gmx-reelb').click({ force: true }); await W.waitForTimeout(150); } await W.waitForTimeout(2200); },
-    async (W, S) => { ok(/紅皇后 F2/.test(await txt(W, '.gmx-rv')) && /紅皇后 F2/.test(await txt(S, '.gmx-rv')), '釣魚：兩邊都釣到「紅皇后 F2」，另外兩支也公開'); ok(/銘謝惠顧/.test((await W.locator('.gmx-rod em').allInnerTexts()).join()), '釣魚：沒選的竿子可能是銘謝惠顧'); await W.screenshot({ path: path.join(OUT, 'gp_fish_w.png') }); await W.waitForTimeout(2000); });
+    async (W, S) => { ok(/紅皇后 F2/.test(await txt(W, '.gmx-rv')) && /紅皇后 F2/.test(await txt(S, '.gmx-rv')), '釣魚：兩邊都釣到「紅皇后 F2」，另外兩支也公開'); ok((await W.locator('.gmx-rod em').allInnerTexts()).join() === '介質一包,紅皇后 F2,母本側芽', '釣魚：揭曉另外兩支竿的獎品');  await W.screenshot({ path: path.join(OUT, 'gp_fish_w.png') }); await W.waitForTimeout(2000); });
   // 6 刺蝟過馬路（最多能過 2 關，得標者在第 2 關收手）
   await game('cross', { mode: 'cross' }, 52000, async (W, S) => { await W.waitForTimeout(800); for (let i = 0; i < 2; i++) { await W.locator('.gmx-sg').click(); await W.waitForTimeout(1300); }
       ok(await S.locator('.gmx-lc.ok').count() === 2, '過馬路：旁觀者看到刺蝟過了 2 條車道'); await S.screenshot({ path: path.join(OUT, 'gp_cross_s.png') }); await W.screenshot({ path: path.join(OUT, 'gp_cross_w1.png') });

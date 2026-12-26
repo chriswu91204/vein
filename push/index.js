@@ -803,7 +803,8 @@ function grPick(P) { return grOut(grDraw({ P, nil: 0 })); }
 const grNil = (mode, now) => ({ mode, nil: true, t: '銘謝惠顧', at: now });
 function grGame(c) { const cr = require('crypto'), tot = c.games.reduce((a, x) => a + x.w, 0); let r = cr.randomInt(tot); for (const x of c.games) { if (r < x.w) return x.m; r -= x.w; } return c.games[0].m; }
 // 擲骰：沒觸發回 null；觸發回 { pub（公開給畫面）, sec（只放伺服器的答案）}
-function grRoll(ev, priv) { const cr = require('crypto'), c = grCfg(ev, priv), now = Date.now(); if (cr.randomInt(1000) >= c.p) return null; const m = grGame(c);
+const GR_NILG = ['crash', 'cross', 'pump']; // 只有開飛機、刺蝟過馬路、熊貓吹氣球會有「銘謝惠顧」，其他遊戲一定有獎
+function grRoll(ev, priv) { const cr = require('crypto'), c0 = grCfg(ev, priv), now = Date.now(); if (cr.randomInt(1000) >= c0.p) return null; const m = grGame(c0), c = GR_NILG.includes(m) ? c0 : { ...c0, nil: 0 };
   if (GR_LADDER.includes(m)) { const N = c.lv.length, x = grDraw(c), L = x ? c.lv.findIndex(y => y.i === x.i) + 1 : 0, lvl = c.lv.map(y => y.i);
     if (m === 'crash') { const t0 = now + GR_CRASH_CD, step = GR_CRASH_STEP, crashT = L >= N ? null : t0 + L * step + 150 + cr.randomInt(step - 300);
       return { pub: { mode: 'crash', st: 'play', lv: 0, n: N, lvl, t0, step, by: t0 + N * step + 1500, at: now }, sec: { L, crashT, at: now } }; }

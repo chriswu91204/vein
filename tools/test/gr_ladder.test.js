@@ -11,6 +11,7 @@ for (const mode of ['cross', 'mines', 'pump', 'crash']) {
   let lvl = null; for (let i = 0; i < N; i++) { const r = G.grRoll(ev, pv); cnt[r.sec.L]++; lvl = r.pub.lvl; }
   const ge = k => cnt.slice(k).reduce((a, b) => a + b, 0) / N;
   if (mode === 'cross') ok(JSON.stringify(lvl) === '[1,2,0]', '關卡順序自動排：越常見越前面（介質 → 盆器 → 紅皇后）');
+  if (mode === 'mines') { ok(ge(1) === 1 && Math.abs(ge(2) - 30 / 90) < .01 && Math.abs(ge(3) - 5 / 90) < .005, 'mines：沒有銘謝惠顧 → 第 1 關一定過；一路衝到底 介質／盆器／紅皇后 = ' + [[1, 2], [2, 3], [3, 4]].map(([a, b]) => ((ge(a) - (b < 4 ? ge(b) : 0)) * 100).toFixed(1) + '%').join('／') + '（60／25／5 重新分配）'); continue; }
   ok(Math.abs(ge(1) - .9) < .008 && Math.abs(ge(2) - .3) < .01 && Math.abs(ge(3) - .05) < .005, mode + '：一路衝到底拿到 介質／盆器／紅皇后 的機率 ' + [[1, 2], [2, 3], [3, 4]].map(([a, b]) => ((ge(a) - (b < 4 ? ge(b) : 0)) * 100).toFixed(1) + '%').join('／') + '，沒中 ' + ((1 - ge(1)) * 100).toFixed(1) + '%（設定 60／25／5／10）');
 }
 const r0 = G.grRoll({ gr: { mode: 'cross', prizes: PR } }, { p: 1000, w: [5, 3, 1] }); ok(r0.pub.st === 'play' && r0.pub.lv === 0 && r0.pub.n === 3 && !('L' in r0.pub) && r0.sec.L != null, '畫面只知道「第幾關、共幾關」，看不到最多能過幾關');
@@ -42,9 +43,8 @@ r = G.grAuto(cur(g), g, { L: 3, crashT: null }, P, g.by + 10); ok(r.cur.gift.st 
 let early = 0, late = 0; for (let i = 0; i < 20000; i++) { const x = G.grRoll({ gr: { mode: 'crash', prizes: PR } }, { p: 1000, w: [3, 2, 1], nil: 3 }); if (x.sec.crashT) { const k = (x.sec.crashT - x.pub.t0) / st; if (Math.floor(k) !== x.sec.L) late++; if (k - Math.floor(k) < .05) early++; } }
 ok(late === 0, '爆炸時間一定落在「最多能到的關」和下一關之間');
 // 彈珠台：可以沒中
-const pe = { gr: { games: ['plinko'], prizes: PR } }; let nil = 0; const N2 = 60000; for (let i = 0; i < N2; i++) { const x = G.grRoll(pe, { p: 1000, w: [1, 1, 2], nil: 6 }); if (x.pub.nil) nil++; }
-ok(Math.abs(nil / N2 - .6) < .01, '彈珠台「銘謝惠顧」比重 6／(6+4) → 沒中 ' + pct(nil, N2) + '（應為 60%）');
-let nil2 = 0; for (let i = 0; i < 20000; i++) if (G.grRoll({ gr: { mode: 'rain', prizes: PR } }, { p: 1000, w: [1, 1, 1], nil: 1 }).pub.nil) nil2++; ok(Math.abs(nil2 / 20000 - .25) < .015, '銘謝惠顧是共用獎池的一部分：禮物雨也照比重 ' + pct(nil2, 20000));
+for (const m of ['rain', 'fish', 'slot', 'wheel', 'plinko', 'mines']) { let n2 = 0; for (let i = 0; i < 4000; i++) { const x = G.grRoll({ gr: { games: [m], prizes: PR } }, { p: 1000, w: [1, 1, 1], nil: 9 }); if (x.pub.nil || (x.sec && x.sec.L === 0) || (x.sec && x.sec.rods && x.sec.rods.some(r => r.nil))) n2++; } ok(n2 === 0, m + '：不會有銘謝惠顧（只有開飛機／過馬路／吹氣球會有）'); }
+for (const m of ['crash', 'cross', 'pump']) { let n3 = 0; for (let i = 0; i < 20000; i++) if (G.grRoll({ gr: { games: [m], prizes: PR } }, { p: 1000, w: [1, 1, 1], nil: 1 }).sec.L === 0) n3++; ok(Math.abs(n3 / 20000 - .25) < .015, m + '：銘謝惠顧照比重 ' + pct(n3, 20000) + '（設定 25%）'); }
 // 遊戲比重：觸發後玩哪一種
 const ge2 = { gr: { games: ['rain', 'fish', 'cross', 'crash', 'plinko'], prizes: PR } }, gc = {}; for (let i = 0; i < 50000; i++) { const x = G.grRoll(ge2, { p: 1000, w: [1, 1, 1], gw: { rain: 10, fish: 20, cross: 30, crash: 30, plinko: 10 } }); gc[x.pub.mode] = (gc[x.pub.mode] || 0) + 1; }
 ok(['rain', 'fish', 'cross', 'crash', 'plinko'].every((m, i) => Math.abs(gc[m] / 50000 - [.1, .2, .3, .3, .1][i]) < .01), '遊戲比重 10／20／30／30／10 → ' + ['rain', 'fish', 'cross', 'crash', 'plinko'].map(m => pct(gc[m], 50000)).join('／'));
