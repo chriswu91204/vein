@@ -3,7 +3,7 @@ const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@fir
 const fs = require('fs'), path = require('path'); let pass = 0, fail = 0;
 const t = async (p, m) => { try { await p; pass++; console.log('✓', m); } catch (e) { fail++; console.log('✗', m, e.message.slice(0, 100)); } };
 (async () => { const env = await initializeTestEnvironment({ projectId: 'demo-vein', firestore: { rules: fs.readFileSync(path.join(__dirname, '../../firestore.rules'), 'utf8') } });
-  await env.withSecurityRulesDisabled(async c => { const db = c.firestore(); await db.doc('lives/E1').set({ title: 'x', gr: { on: true, mode: 'fish', prizes: [{ t: 'a' }] } }); await db.doc('lives/E1/gsec/cfg').set({ p: 250, w: [1] }); await db.doc('lives/E1/gsec/L1').set({ rods: [{ t: 'a' }] }); await db.doc('site/bans').set({ uids: { BAN: {} } }); });
+  await env.withSecurityRulesDisabled(async c => { const db = c.firestore(); await db.doc('lives/E1').set({ title: 'x', gr: { on: true, mode: 'fish', prizes: [{ t: 'a' }] }, cur: { lid: 'L1', top: { uid: 'U2', amt: 100 } } }); await db.doc('lives/E1/gsec/cfg').set({ p: 250, w: [1] }); await db.doc('lives/E1/gsec/L1').set({ rods: [{ t: 'a' }] }); await db.doc('site/bans').set({ uids: { BAN: {} } }); });
   const as = u => env.authenticatedContext(u, { email: u + '@x.com', email_verified: true }).firestore(), U = as('U2'), BAN = as('BAN'), anon = env.unauthenticatedContext().firestore(), OWN = env.authenticatedContext('O', { email: 'chriswu91204@gmail.com', email_verified: true }).firestore();
   await t(assertSucceeds(anon.doc('lives/E1').get()), '活動（含獎品名稱）大家都看得到');
   await t(assertFails(U.doc('lives/E1/gsec/cfg').get()), '會員讀不到觸發機率和比重');
@@ -17,4 +17,16 @@ const t = async (p, m) => { try { await p; pass++; console.log('✓', m); } catc
   await t(assertFails(U.collection('livePick').add({ uid: 'U2', eid: 'E1', lid: 'L1', rod: 5, at: Date.now() })), '不能選不存在的竿子');
   await t(assertFails(U.collection('livePick').add({ uid: 'U2', eid: 'E1', lid: 'L1', rod: 1, at: Date.now(), res: 'ok', pick: 0 })), '不能自己寫結果');
   await t(assertFails(BAN.collection('livePick').add({ uid: 'BAN', eid: 'E1', lid: 'L1', rod: 1, at: Date.now() })), '停權的人不能選');
+  const U3 = as('U3');
+  await t(assertSucceeds(U.doc('lives/E1/gplay/L1').set({ uid: 'U2', s: { t: 2 }, at: Date.now() })), '直播同步：得標者可以寫自己的動作');
+  await t(assertSucceeds(anon.doc('lives/E1/gplay/L1').get()), '直播同步：大家都看得到（沒登入也可以）');
+  await t(assertFails(U3.doc('lives/E1/gplay/L1').set({ uid: 'U3', s: { t: 3 }, at: Date.now() })), '直播同步：不是得標者不能寫');
+  await t(assertFails(U3.doc('lives/E1/gplay/L1').set({ uid: 'U2', s: { t: 3 }, at: Date.now() })), '直播同步：不能冒用得標者身分');
+  await t(assertFails(U.doc('lives/E1/gplay/L9').set({ uid: 'U2', s: {}, at: Date.now() })), '直播同步：只能寫現在這一件');
+  await t(assertFails(U.doc('lives/E1/gplay/L1').set({ uid: 'U2', s: {}, at: Date.now(), gift: { t: '假獎品' } })), '直播同步：不能夾帶其他欄位');
+  await t(assertSucceeds(U.collection('liveMove').add({ uid: 'U2', eid: 'E1', lid: 'L1', a: 'go', at: Date.now(), x: 5 })), '闖關動作：前進（含挖哪一格）');
+  await t(assertSucceeds(U3.collection('liveMove').add({ uid: 'U3', eid: 'E1', lid: 'L1', a: 'poll', at: Date.now() })), '開飛機：任何人都能問「爆了沒」（伺服器判斷）');
+  await t(assertFails(U.collection('liveMove').add({ uid: 'U2', eid: 'E1', lid: 'L1', a: 'win', at: Date.now() })), '不能送「直接贏」這種動作');
+  await t(assertFails(U.collection('liveMove').add({ uid: 'U2', eid: 'E1', lid: 'L1', a: 'go', at: Date.now(), lv: 9 })), '不能自己改關卡');
+  await t(assertFails(U3.collection('liveMove').add({ uid: 'U2', eid: 'E1', lid: 'L1', a: 'stop', at: Date.now() })), '不能冒用得標者收手');
   console.log('PASS', pass, 'FAIL', fail); await env.cleanup(); process.exit(fail ? 1 : 0); })().catch(e => { console.log('ERR', e); process.exit(1); });

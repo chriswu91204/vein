@@ -28,11 +28,11 @@ ok(r3.pub.mode === 'fish' && r3.pub.pick === null && !r3.pub.t && r3.sec.rods.le
 ok(r3.pub.pickBy - Date.now() > 20000, '釣魚：有 25 秒可以選');
 // 4. 結標流程＋選竿（假資料庫）
 const adv = src.slice(src.indexOf('async function lvAdvance'), src.indexOf('const LV_GATHER'));
-const pickSrc = src.slice(src.indexOf('exports.livePick'), src.indexOf('// 結標／下一株'));
+const pickSrc = src.slice(src.indexOf('exports.livePick'), src.indexOf('// 闖關型：前進／收手'));
 function mkDb(D) { const doc = p => ({ path: p, collection: c => ({ doc: id => doc(p + '/' + c + '/' + id) }), async get() { return { exists: p in D, data: () => D[p] }; }, async update(v) { D[p] = { ...(D[p] || {}), ...v }; } });
   return { D, doc, collection: c => ({ where() { return this; }, async get() { return { docs: [] }; } }), async runTransaction(fn) { const ops = []; const out = await fn({ get: r => r.get(), update: (r, v) => ops.push(['u', r, v]), set: (r, v) => ops.push(['s', r, v]) }); for (const [t, r, v] of ops) { const o = t === 's' ? {} : { ...(D[r.path] || {}) }; for (const [k, x] of Object.entries(v)) o[k] = x && x.__inc ? (+o[k] || 0) + x.__inc : x; D[r.path] = o; } return out; } }; }
 const admin = { firestore: { FieldValue: { increment: n => ({ __inc: n }) } } };
-const mkAdv = (db, pushes, req) => { const g = mk(req); return new Function('db', 'admin', 'lvArrange', 'lvLots', 'push', 'logger', 'require', 'LV_GAP', 'grOn', 'grRoll', 'grLot', 'GR_EXTRA', 'GR_FISH_MS', 'GR_REVEAL', adv + '; return lvAdvance;')(db, admin, async () => {}, async () => [], async (u, t, b) => pushes.push([u, t, b]), { warn() {} }, req, 5000, g.grOn, g.grRoll, g.grLot, g.GR_EXTRA, g.GR_FISH_MS, g.GR_REVEAL); };
+const mkAdv = (db, pushes, req) => new Function('db', 'admin', 'lvArrange', 'lvLots', 'push', 'logger', 'require', 'LV_GAP', blk + '\n' + adv + '; return lvAdvance;')(db, admin, async () => {}, async () => [], async (u, t, b) => pushes.push([u, t, b]), { warn() {} }, req, 5000);
 const base = (gr, now) => ({ 'lives/E1': { phase: 'on', startAt: 1, ordered: true, gr, cur: { lid: 'L1', pid: 'P1', shop: 'S1', i: 0, top: { uid: 'U2', amt: 900 }, n: 3, endsAt: now - 10 } }, 'lives/E1/lots/L1': { status: 'live' } });
 (async () => {
   const FG = { on: true, by: 'S1', mode: 'fish', prizes: ev.gr.prizes };
@@ -43,7 +43,7 @@ const base = (gr, now) => ({ 'lives/E1': { phase: 'on', startAt: 1, ordered: tru
   ok(cur.gapUntil - now >= 25000, '成交畫面停到選竿時間結束');
   ok(pushes.some(p => p[0] === 'U2' && /魚餌/.test(p[1])), '推播得標者「你獲得了魚餌！」');
   // 選竿
-  const handler = new Function('exports', 'onDocumentCreated', 'HOT', 'db', 'logger', 'grLot', 'GR_REVEAL', pickSrc + '; return exports.livePick;')({}, (o, f) => f, {}, db, { warn() {} }, G.grLot, G.GR_REVEAL);
+  const handler = new Function('exports', 'onDocumentCreated', 'HOT', 'db', 'logger', 'require', blk + '\n' + pickSrc + '; return exports.livePick;')({}, (o, f) => f, {}, db, { warn() {} }, require);
   const call = async b => { const R = { v: null }; await handler({ data: { data: () => b, ref: { update: async v => { R.v = v; } } } }); return R.v; };
   let r = await call({ uid: 'U9', eid: 'E1', lid: 'L1', rod: 1 }); ok(r.res === 'notyou', '別人不能幫得標者選竿');
   r = await call({ uid: 'U2', eid: 'E1', lid: 'L1', rod: 7 }); ok(r.res === 'bad', '不存在的第 8 支竿：拒絕');
@@ -68,5 +68,5 @@ const base = (gr, now) => ({ 'lives/E1': { phase: 'on', startAt: 1, ordered: tru
   ok(D['lives/E1/lots/L1'].gift?.k === 'rq' && D['lives/E1'].cur.gift.mode === 'rain', '舊的聖誕場（沒有新設定）：照原本禮物雨規則');
   // 前台程式碼沒有機率／比重
   const html = fs.readFileSync(path.join(__dirname, '../../public/index.html'), 'utf8'); const cb = html.slice(html.indexOf('// ===== 得標彩蛋：禮物雨'), html.indexOf('// 拍賣會畫面以伺服器為準'));
-  ok(cb.length > 1000 && !/\b(10|70|20)%|1\/10|randomInt|Math\.random\(\)\s*</.test(cb.replace(/style:`[^`]*`/g, '')), '前台遊戲程式裡沒有機率數字');
+  ok(cb.length > 1000 && !/\b(10|70|20)%|1\/10|randomInt|Math\.random\(\)\s*</.test(cb.replace(/style:`[^`]*`/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '')), '前台遊戲程式裡沒有機率數字');
   console.log('PASS', pass, 'FAIL', fail); process.exit(fail ? 1 : 0); })().catch(e => { console.log('ERR', e.stack); process.exit(1); });

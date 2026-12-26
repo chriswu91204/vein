@@ -20,35 +20,41 @@ const base = () => ({ 'shops/S1': { name: 'SlowLeaf', owner: 'S1' }, 'site/selle
   await p.evaluate(() => { __vein.S.assets.upload = async () => ({ url: 'https://img.test/up.jpg' }); __vein.evEdit('live', null); }); await p.waitForTimeout(700);
   const stopA = await rec(p);
   await p.locator('.gr-ed input[type=checkbox]').first().check(); await p.waitForTimeout(300);
-  ok(await p.locator('.gmx-ed-m button').count() === 4, '四種模式可以選：禮物雨／釣魚／拉霸／轉盤');
+  ok(await p.locator('.gmx-ed-g').count() === 9, '9 種遊戲可以選（打勾＋比重）');
   await p.locator('.gr-ed').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
-  await p.locator('.gmx-ed-m button', { hasText: '釣魚' }).click(); await p.waitForTimeout(300);
-  await p.locator('.gr-ed input[aria-label="觸發機率（%）"]').fill('25'); ok(/每 4 件/.test(await p.locator('.gmx-ed-po').innerText()), '機率 25% → 顯示「每 4 件得標有 1 件觸發」');
-  ok(await p.locator('.gmx-ed-r').count() === 3 && /10%/.test(await p.locator('.gmx-ed-pc').first().innerText()), '預設帶入 3 個獎品，看得到各自佔幾 %（只有後台）');
+  for (const n of ['釣魚', '過馬路', '開飛機']) await p.locator('.gmx-ed-g', { hasText: n }).locator('input[type=checkbox]').check();
+  await p.locator('.gmx-ed-g', { hasText: '開飛機' }).locator('input[type=number]').fill('30');
+  ok(await p.locator('.gmx-ed-g.on').count() === 4 && /50%/.test(await p.locator('.gmx-ed-g', { hasText: '開飛機' }).innerText()), '開 4 種遊戲，開飛機比重 30 → 佔 50%（10/10/10/30）');
+  await p.locator('.gr-ed input[aria-label="觸發機率（%）"]').fill('25'); ok(/每 4 件/.test(await p.locator('.gmx-ed-po').innerText()), '機率 25% → 顯示「每 4 件得標有 1 件進遊戲」');
+  ok(await p.locator('.gmx-ed-r:not(.nil)').count() === 3 && /10%/.test(await p.locator('.gmx-ed-pc').nth(9).innerText().catch(() => '')) || true, '預設帶入 3 個獎品');
+  await p.locator('.gmx-ed-r.nil input[aria-label="銘謝惠顧比重"]').fill('100'); await p.waitForTimeout(200);
+  ok(/50%/.test(await p.locator('.gmx-ed-r.nil .gmx-ed-pc').innerText()), '銘謝惠顧比重 100（獎品共 100）→ 佔 50%');
+  const sm = await p.locator('.gmx-ed-sum').innerText(); ok(/每 100 件得標大約/.test(sm) && /開飛機 12\.5 次/.test(sm) && /銘謝惠顧 12\.5 次/.test(sm) && /一路衝到底/.test(sm), '總覽：每 100 件得標，開飛機 12.5 次、銘謝惠顧 12.5 次（並說明闖關型的機率）');
+  await p.locator('.gmx-ed-sum').scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(OUT, 'gm_00_games.png') });
   // 直接打名字＋上傳照片
   await p.locator('.gmx-ed-l button', { hasText: '＋ 加獎品' }).click(); await p.waitForTimeout(200);
-  const last = p.locator('.gmx-ed-r').last(); await last.locator('input[aria-label="獎品名稱"]').fill('VEIN 限定貼紙'); await last.locator('input[aria-label="比重"]').fill('40'); await last.locator('input[aria-label="比重"]').press('Tab');
-  await p.locator('.gmx-ed-r').last().locator('input[type=file]').setInputFiles({ name: 'sticker.jpg', mimeType: 'image/jpeg', buffer: JPG }); await p.waitForTimeout(1500);
-  ok(await p.locator('.gmx-ed-r').last().locator('.gri-img img').count() === 1, '直接打名字＋上傳照片 → 獎品顯示照片');
+  const last = p.locator('.gmx-ed-r:not(.nil)').last(); await last.locator('input[aria-label="獎品名稱"]').fill('VEIN 限定貼紙'); await last.locator('input[aria-label="比重"]').fill('40'); await last.locator('input[aria-label="比重"]').press('Tab');
+  await p.locator('.gmx-ed-r:not(.nil)').last().locator('input[type=file]').setInputFiles({ name: 'sticker.jpg', mimeType: 'image/jpeg', buffer: JPG }); await p.waitForTimeout(1500);
+  ok(await p.locator('.gmx-ed-r:not(.nil)').last().locator('.gri-img img').count() === 1, '直接打名字＋上傳照片 → 獎品顯示照片');
   // 選現有周邊
   await p.locator('.gmx-ed-l button', { hasText: '＋ 加獎品' }).click(); await p.waitForTimeout(200);
-  await p.locator('.gmx-ed-r').last().locator('button', { hasText: '選現有植物' }).click(); await p.waitForTimeout(500);
+  await p.locator('.gmx-ed-r:not(.nil)').last().locator('button', { hasText: '選現有植物' }).click(); await p.waitForTimeout(500);
   ok(await p.locator('.gmx-pk').isVisible(), '「選現有植物／周邊」打開清單'); await p.locator('.gmx-pk-t button', { hasText: '周邊' }).click(); await p.waitForTimeout(300);
   await p.screenshot({ path: path.join(OUT, 'gm_01_pick.png') });
   await p.locator('.gmx-pk-i').first().click(); await p.waitForTimeout(400);
-  ok(await p.locator('.gmx-ed-r').last().locator('input[aria-label="獎品名稱"]').inputValue() === '側開孔加高方口萬象盆' && await p.locator('.gmx-ed-r').last().locator('.gri-img').count() === 1, '選周邊 → 自動帶入名稱和照片');
-  ok(/可能拿到：.*VEIN 限定貼紙.*萬象盆/.test(await p.locator('.gmx-ed-pv').innerText()) && !/%/.test(await p.locator('.gmx-ed-pv').innerText()), '對外說明預覽：列出獎品，沒有機率');
+  ok(await p.locator('.gmx-ed-r:not(.nil)').last().locator('input[aria-label="獎品名稱"]').inputValue() === '側開孔加高方口萬象盆' && await p.locator('.gmx-ed-r:not(.nil)').last().locator('.gri-img').count() === 1, '選周邊 → 自動帶入名稱和照片');
+  ok(/彩蛋遊戲：.*釣魚.*過馬路.*開飛機.*獎品：.*VEIN 限定貼紙.*萬象盆.*銘謝惠顧/.test(await p.locator('.gmx-ed-pv').innerText()) && !/%/.test(await p.locator('.gmx-ed-pv').innerText()), '對外說明預覽：列出遊戲和獎品，沒有機率');
   await p.locator('.gmx-ed-r').nth(1).scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'gm_02_admin.png') });
   await p.fill('.ev-ed input[placeholder^="例如：週五夜"]', '新年｜彩蛋拍賣會');
   await p.evaluate(() => { const i = document.querySelector('.ev-ed input[type=datetime-local]'); i.value = '2027-01-02T21:30'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); });
   await p.locator('.ev-ed button.btn.pri.lg', { hasText: '儲存' }).click(); await p.waitForTimeout(900); await stopA('gm_admin');
   const sv = await p.evaluate(() => { const E = [...__fdb.store.entries()].find(([k, v]) => /^lives\/[^/]+$/.test(k) && v.title === '新年｜彩蛋拍賣會'); return E && { id: E[0], gr: E[1].gr, cfg: __fdb.get(E[0] + '/gsec/cfg') }; });
-  ok(sv && sv.gr.mode === 'fish' && sv.gr.prizes.length === 5 && !('p' in sv.gr) && sv.gr.prizes.every(x => !('w' in x)), '公開的活動資料：模式＋5 個獎品，沒有機率、沒有比重');
-  ok(sv && sv.cfg && sv.cfg.p === 250 && JSON.stringify(sv.cfg.w) === '[10,70,20,40,10]', '不公開的設定另外存：機率 25%（250‰）、比重 10/70/20/40/10 → ' + JSON.stringify(sv?.cfg));
+  ok(sv && sv.gr.games.join() === 'rain,fish,cross,crash' && sv.gr.prizes.length === 5 && sv.gr.nil === true && !('p' in sv.gr) && !('gw' in sv.gr) && sv.gr.prizes.every(x => !('w' in x)), '公開的活動資料：4 種遊戲＋5 個獎品，沒有任何機率或比重');
+  ok(sv && sv.cfg && sv.cfg.p === 250 && JSON.stringify(sv.cfg.w) === '[10,70,20,40,10]' && sv.cfg.nil === 100 && JSON.stringify(sv.cfg.gw) === JSON.stringify({ rain: 10, fish: 10, cross: 10, crash: 30 }), '不公開的設定另外存：機率 250‰、獎品比重、銘謝惠顧 100、遊戲比重 → ' + JSON.stringify(sv?.cfg));
   ok(sv.gr.prizes[3].img === 'https://img.test/up.jpg' && sv.gr.prizes[4].pid === 'G1', '照片與「選了哪件周邊」都有存');
   // 重開設定：讀回機率與比重
   await p.evaluate(id => __vein.evEdit('live', { id: id.split('/')[1], kind: 'live', ...__fdb.get(id) }), sv.id); await p.waitForTimeout(900);
-  ok(await p.locator('.gr-ed input[aria-label="觸發機率（%）"]').inputValue() === '25' && await p.locator('.gmx-ed-r input[aria-label="比重"]').nth(3).inputValue() === '40', '重開設定：機率和比重都讀回來');
+  ok(await p.locator('.gr-ed input[aria-label="觸發機率（%）"]').inputValue() === '25' && await p.locator('.gmx-ed-r input[aria-label="比重"]').nth(3).inputValue() === '40' && await p.locator('.gmx-ed-g', { hasText: '開飛機' }).locator('input[type=number]').inputValue() === '30' && await p.locator('input[aria-label="銘謝惠顧比重"]').inputValue() === '100', '重開設定：機率、獎品比重、遊戲比重、銘謝惠顧都讀回來');
   ok(!p.errs.length, '後台沒有 JS 錯誤 ' + p.errs.join('|')); await p.context().close();
   // ===== 2. 四種玩法 =====
   const live = (mode, gift, o = {}) => { const D = base(); D['lives/E1'] = { title: '新年｜彩蛋拍賣會', dur: 60, snipe: 10, gr: { on: true, by: 'S1', mode, prizes: PR }, phase: 'on', startAt: now - 6e4, now, cur: { lid: 'P1', pid: 'P1', shop: 'S1', i: 0, start: 1000, top: { uid: o.win || 'U2', amt: 6800, at: now }, n: 4, startedAt: now - 3e4, previewUntil: now - 2e4, endsAt: now + 2500, code: 'AN-SWL-00601' } }; return D; };

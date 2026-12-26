@@ -294,6 +294,12 @@ service cloud.firestore {
       }
       // 得標彩蛋的機率、比重、釣魚結果：只有管理員看得到（不公開）
       match /gsec/{doc} { allow read, write: if isAdmin(); }
+      // 彩蛋直播同步：只有這一件的得標者能寫自己的動作，大家都能看
+      match /gplay/{lid} {
+        allow read: if true;
+        allow write: if signedIn() && request.resource.data.uid == request.auth.uid && request.resource.data.keys().hasOnly(['uid', 's', 'at']) && request.resource.data.s is map
+          && get(/databases/$(database)/documents/lives/$(id)).data.cur.lid == lid && get(/databases/$(database)/documents/lives/$(id)).data.cur.top.uid == request.auth.uid;
+      }
       // 聊天室：登入、沒被停權就能發言；只能用自己的身分、一則最多 120 字；本人或管理員可刪
       match /chat/{mid} {
         allow read: if true;
@@ -321,6 +327,11 @@ service cloud.firestore {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
       allow create: if notBanned() && request.resource.data.uid == request.auth.uid && request.resource.data.keys().hasOnly(['uid', 'eid', 'lid', 'rod', 'at'])
         && request.resource.data.rod is int && request.resource.data.rod >= 0 && request.resource.data.rod < 3;
+    }
+    // 闖關型彩蛋的動作：只能用自己的身分；結果由伺服器判定
+    match /liveMove/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if notBanned() && request.resource.data.uid == request.auth.uid && request.resource.data.keys().hasOnly(['uid', 'eid', 'lid', 'a', 'at', 'x']) && request.resource.data.a in ['go', 'stop', 'poll'] && (!('x' in request.resource.data) || request.resource.data.x is int);
     }
     match /liveWatch/{id} {
       allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
