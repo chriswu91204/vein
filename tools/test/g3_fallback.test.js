@@ -1,0 +1,13 @@
+// 3D 降級：太慢的裝置自動改回 2D；關掉 WebGL 也照常玩（2D）
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'); const FAKE = fs.readFileSync(path.join(__dirname, 'fakefb.js'), 'utf8');
+let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(c ? '✓' : '✗', m); };
+(async () => { for (const [label, args] of [['很慢的裝置（軟體繪圖）', ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']], ['不支援 WebGL', ['--disable-webgl', '--disable-webgl2']]]) {
+    const b = await chromium.launch({ args }); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true }); const now = Date.now();
+    const D = { 'shops/S1': { name: 'SlowLeaf', owner: 'S1' }, 'lives/E1/lots/P1': { pid: 'P1', shop: 'S1', start: 1000, ord: 1, status: 'live', at: now }, 'lives/E1': { title: 'x', dur: 60, gr: { on: true, by: 'S1', games: ['pump'], prizes: [{ t: '紅皇后 F2', ic: 'rq' }, { t: '介質', ic: 'mix' }] }, phase: 'on', startAt: now - 6e4, now, cur: { lid: 'P1', pid: 'P1', shop: 'S1', i: 0, start: 1000, top: { uid: 'U2', amt: 900, at: now }, n: 1, startedAt: now - 3e4, previewUntil: now - 2e4, endsAt: now + 3e5 } } };
+    await ctx.addInitScript(d => { window.__SEED = d; localStorage.setItem('vein.ck', '1'); }, { me: 'U2', names: { U2: '王小明' }, docs: D });
+    await ctx.route('**/*', r => { const u = r.request().url(); if (u.includes('/js/vein-firebase.js')) return r.fulfill({ contentType: 'text/javascript', body: FAKE }); if (u.startsWith('http://localhost:8767')) return r.continue(); return r.abort(); });
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto('http://localhost:8767/#/live/E1'); await p.waitForTimeout(3000);
+    await p.evaluate(() => { const t = Date.now(); __fdb.update('lives/E1', { now: t, cur: { ...__fdb.get('lives/E1').cur, endsAt: t - 50, gapUntil: t + 50000, result: 'sold', gift: { mode: 'pump', st: 'play', lv: 0, n: 2, lvl: [0, 1], by: t + 45000, at: t } } }); }); for (let i = 0; i < 6; i++) { await p.waitForTimeout(1500); console.log('  t', i, await p.evaluate(() => [document.querySelector('.gmx')?.className, !!document.querySelector('.g3-wrap')].join(' '))); }
+    const r = await p.evaluate(() => { const ov = document.querySelector('.gmx'); return { on: ov && ov.classList.contains('g3-on'), wrap: !!document.querySelector('.g3-wrap'), vis: ov && getComputedStyle(ov.querySelector('.gmp-b')).opacity, btn: !!ov?.querySelector('.gmx-sg:not(:disabled)') }; });
+    ok(!r.on && !r.wrap && r.vis === '1' && r.btn, label + '：自動改回 2D，遊戲照常可以玩'); ok(!errs.length, label + '：沒有 JS 錯誤 ' + errs.join('|')); await b.close(); }
+  console.log('PASS', pass, 'FAIL', fail); process.exit(fail ? 1 : 0); })();

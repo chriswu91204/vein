@@ -11,7 +11,7 @@ const base = () => ({ 'shops/S1': { name: 'SlowLeaf', owner: 'S1' }, 'shops/S2':
 const evBase = { title: '聖誕夜｜禮物雨拍賣會', dur: 60, snipe: 10, gr: { on: true, by: 'S1' } };
 (async () => { const b = await chromium.launch();
   const open = async (me, hash, docs, vp) => { const ctx = await b.newContext({ viewport: vp || { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    await ctx.addInitScript(d => { window.__SEED = d; try { localStorage.setItem('vein.ck', '1'); } catch (e) {} new MutationObserver(() => document.querySelectorAll('.gt-ov,.coach').forEach(x => x.remove())).observe(document, { childList: true, subtree: true }); }, { me, names: { S1: 'SlowLeaf', S2: 'Ark.garden', U2: '王小明', U3: '林小姐' }, docs });
+    await ctx.addInitScript(d => { window.__SEED = d; try { localStorage.setItem('vein.ck', '1'); localStorage.setItem('vein.no3d', '1'); } catch (e) {} new MutationObserver(() => document.querySelectorAll('.gt-ov,.coach').forEach(x => x.remove())).observe(document, { childList: true, subtree: true }); }, { me, names: { S1: 'SlowLeaf', S2: 'Ark.garden', U2: '王小明', U3: '林小姐' }, docs });
     await ctx.route('**/*', r => { const u = r.request().url(); if (u.includes('/js/vein-firebase.js')) return r.fulfill({ contentType: 'text/javascript', body: FAKE }); if (u.startsWith('http://localhost:8767')) return r.continue(); return r.abort(); });
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto('http://localhost:8767/' + hash); await p.waitForTimeout(3800); return p; };
   // 1. 開場前：規則、拍品印章

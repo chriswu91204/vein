@@ -4732,6 +4732,23 @@ body #playTabs.pt-story .ptb.hot>small{color:#B8430A!important}
 @media (prefers-reduced-motion:reduce){.gmx-c.shk,.gmx-c.shk2,.gmx-card{animation:none!important}}
 .gmx-wbox.gmx-scene{border:0!important;box-shadow:none!important;background:none!important}.gmx-wbox.gmx-scene::after{display:none}
 .gmx-left:empty{display:none!important}
+/* ===== 彩蛋 3D（g3d.js）：3D 畫面在下、原本可以點的元素保留但隱形 ===== */
+.g3-wrap{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;overflow:hidden}
+.g3-wrap .g3-cv{display:block;width:100%!important;height:100%!important}
+.g3w-rain{inset:auto;left:50%;top:48%;width:min(94vw,420px);height:min(94vw,420px);transform:translate(-50%,-50%);border-radius:0;overflow:visible}
+.g3-on.g3-rain .grx-drop .grb{opacity:0}.g3-on.g3-rain .grx-drop{z-index:2}.g3-on.g3-rain .grx-hit,.g3-on.g3-rain .gmx-rv,.g3-on.g3-rain .gmx-cnt,.g3-on.g3-rain .gmx-hint{z-index:3}
+.g3w-slot{position:relative;inset:auto;height:min(46vh,330px);margin:-4px -4px 10px;pointer-events:auto;cursor:pointer;border-radius:20px}
+.g3-on.g3-slot .gmx-top,.g3-on.g3-slot .gmx-win,.g3-on.g3-slot .gmx-lever{display:none}.g3-on.g3-slot .gmx-reels{margin-right:0}
+.g3-on.g3-slot .gmx-mach{background:linear-gradient(180deg,rgba(30,45,38,.55),rgba(16,20,18,.85))!important;border-color:rgba(200,169,106,.35)!important}
+.g3-on.g3-wheel .gmx-wheel,.g3-on.g3-wheel .gmx-ptr{opacity:0}.g3w-wheel{inset:-6% -10% -30%;overflow:visible}.g3-on.g3-wheel .gmx-wbox{margin-bottom:26%}
+.g3-on.g3-plinko .gmk-svg,.g3-on.g3-plinko .gmk-ball,.g3-on.g3-plinko .gmk-rb{opacity:0}.g3-on.g3-plinko .gmk-sl{z-index:2}
+.g3-on.g3-fish .gmx-sea>*:not(.g3-wrap):not(.gmx-catch){opacity:0}.g3-on.g3-fish .gmx-sea{height:240px!important;background:linear-gradient(180deg,#1A2A2A,#101412)!important}.g3-on.g3-fish .gmx-catch{z-index:2}
+.g3-on.g3-cross .gmc-w{opacity:0}.g3-on.g3-cross .gmc-v{background:#101412!important}
+.g3w-mines{inset:0;z-index:0}.g3-on.g3-mines .gmm{background:#2A1F16!important}.g3-on.g3-mines .gmm-hd,.g3-on.g3-mines .gmm-g{position:relative;z-index:2}
+.g3-on.g3-mines .gmm-c{background:transparent!important;box-shadow:none!important}.g3-on.g3-mines .gmm-c>*{opacity:0}.g3-on.g3-mines .gmm-hd b,.g3-on.g3-mines .gmm-hd small{color:#EAE5D9!important;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.g3w-sq{position:relative;inset:auto;width:84px;height:84px;flex:none;overflow:visible}.g3-hide{display:none!important}
+.g3-on.g3-pump .gmp>*:not(.g3-wrap){opacity:0}.g3-on.g3-pump .gmp{background:linear-gradient(180deg,#1C2622,#101412)!important}
+.g3-on.g3-crash .gmf-sky>:is(.gmf-cl,.gmf-gd,.gmf-tr,.gmf-pl,.gmf-bm,.gmf-ch){opacity:0}.g3-on.g3-crash .gmf-hud,.g3-on.g3-crash .gmf-cd{z-index:3}
 /* ===== 交換禮物：匿名聊天室 ===== */
 .xm-cbtn{display:flex;align-items:center;gap:12px;width:100%;border:0;cursor:pointer;text-align:left;background:#D2FF00;color:#0A0B0D;border-radius:18px;padding:12px 14px;margin:0 0 12px;font:inherit;box-shadow:0 6px 18px -8px rgba(210,255,0,.7)}
 .xm-cbtn i{font-style:normal;font-size:24px;flex:none}
@@ -15596,10 +15613,10 @@ const GFX=(()=>{ let cv=null, cx=null, host=null, P=[], raf=0, dpr=1, W=0, H=0;
   const run=()=>{ if(raf) return; let last=performance.now(); const f=t=>{ const dt=Math.min(.05,(t-last)/1000); last=t; if(!cx){ raf=0; return; } cx.clearRect(0,0,W,H);
       P=P.filter(p=>{ p.life-=dt; if(p.life<=0) return false; const k=p.life/p.max; p.vx*=p.drag||1; p.vy=p.vy*(p.drag||1)+(p.g||0)*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot=(p.rot||0)+(p.vr||0)*dt;
         cx.save(); cx.globalAlpha=Math.max(0,Math.min(1,p.a*(p.fade===false?1:k)));
-        if(p.t==='ring'){ cx.strokeStyle=p.c; cx.lineWidth=2.5*k+.5; cx.beginPath(); cx.arc(p.x,p.y,p.r+(1-k)*p.grow,0,7); cx.stroke(); }
+        if(p.t==='ring'){ cx.strokeStyle=p.c; cx.lineWidth=2.5*k+.5; cx.beginPath(); cx.arc(p.x,p.y,Math.max(.1,p.r+(1-k)*p.grow),0,7); cx.stroke(); }
         else if(p.t==='conf'){ cx.translate(p.x,p.y); cx.rotate(p.rot); cx.scale(1,Math.cos(p.rot*2)); cx.fillStyle=p.c; cx.fillRect(-p.r,-p.r*.45,p.r*2,p.r*.9); }
         else if(p.t==='beam'){ cx.translate(p.x,p.y); cx.rotate(p.rot); const gr=cx.createLinearGradient(0,0,0,-p.len); gr.addColorStop(0,p.c); gr.addColorStop(1,'rgba(255,255,255,0)'); cx.fillStyle=gr; cx.globalCompositeOperation='lighter'; cx.fillRect(-p.r,-p.len,p.r*2,p.len); }
-        else { cx.globalCompositeOperation='lighter'; const r=p.r*(p.shrink===false?1:(.4+.6*k)); const gr=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*2.2); gr.addColorStop(0,p.c); gr.addColorStop(.35,p.c); gr.addColorStop(1,'rgba(0,0,0,0)'); cx.fillStyle=gr; cx.beginPath(); cx.arc(p.x,p.y,r*2.2,0,7); cx.fill(); }
+        else { cx.globalCompositeOperation='lighter'; const r=Math.max(.1,p.r*(p.shrink===false?1:(.4+.6*k))); const gr=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*2.2); gr.addColorStop(0,p.c); gr.addColorStop(.35,p.c); gr.addColorStop(1,'rgba(0,0,0,0)'); cx.fillStyle=gr; cx.beginPath(); cx.arc(p.x,p.y,r*2.2,0,7); cx.fill(); }
         cx.restore(); return true; });
       if(P.length) raf=requestAnimationFrame(f); else { raf=0; cx.clearRect(0,0,W,H); } }; raf=requestAnimationFrame(f); };
   const add=p=>{ if(!cx) return; P.push({a:1,max:p.life,...p}); if(P.length>900) P.splice(0,P.length-900); run(); };
@@ -15825,7 +15842,7 @@ function gmCross(c,ev,me,who){ return gmStep(c,ev,me,who,{ic:'cross',gi:'go',id:
       L.append(h('div',{class:'gmc-bar'}), h('div',{class:'gmc-mk'}, grPic(p,40), h('b',{text:p.t})), grSvg(ART.car('#1F2937'),'gmc-hit')); world.append(L); return L; });
     const hog=grSvg(ART.hog(),'gmc-hog'); world.append(hog);
     const posY=k=>k<=0?SW/2:k>N?SW+LH*N+SW/2:SW+LH*(k-.5);
-    const place=(k,an)=>{ hog.style.bottom=(posY(k)-26)+'px'; const vh=view.clientHeight||360; const off=Math.max(0,Math.min(H-vh,posY(k)-vh*.3)); world.style.transform=`translateY(${off}px)`; if(an){ hog.classList.remove('hop'); void hog.offsetWidth; hog.classList.add('hop'); } };
+    const place=(k,an)=>{ world.dataset.k=k; hog.style.bottom=(posY(k)-26)+'px'; const vh=view.clientHeight||360; const off=Math.max(0,Math.min(H-vh,posY(k)-vh*.3)); world.style.transform=`translateY(${off}px)`; if(an){ hog.classList.remove('hop'); void hog.offsetWidth; hog.classList.add('hop'); } };
     setTimeout(()=>place(0),0);
     return {el:view, pend(){ hog.classList.add('crouch'); SFX.whoosh(true); }, cancel(){ hog.classList.remove('crouch'); },
       safe(k){ hog.classList.remove('crouch'); place(k,true); setTimeout(()=>{ lanes[k-1]?.classList.add('safe'); SFX.clack(); GFX.sparkleEl(hog,{n:8,c:['#E6C9A0','#FFFFFF','#D2FF00'],v:140,g:300}); },420); },
@@ -15906,9 +15923,14 @@ function gmPlinko(c,ev,me,who){ const g=c.gift, P=grPrizes(ev), st=grOv('gm-plin
     st.later(step,340); };
   btn.onclick=()=>{ if(me) drop(); }; M.on(x=>{ if(x.x!=null&&!dropped) setB(x.x); if(x.drop) drop(x.seq); }); st.later(()=>{ if(!dropped) drop(); },me?5000:7400); return st; }
 // 觸發時跳出（只跳一次；釣魚會隨著伺服器結果更新）
+// 3D：第一次需要時才載入（本站 /js/g3d.js＋Three.js）；手機不支援 WebGL 或載入失敗 → 繼續用 2D
+let G3P=null; const g3Load=()=>G3P||(G3P=import('/js/g3d.js?v=20261226a').catch(e=>{ console.warn('3D 載入失敗，改用 2D',e); return null; }));
+function gx3(st,mode,info){ try{ if(localStorage.getItem('vein.no3d')==='1') return; }catch(e){} g3Load().then(m=>{ if(!m||st.closed||!m.supported()) return; const v=m.mount(mode,st.ov,info||{}); if(v) st.offs.push(()=>{ try{ v.dispose(); }catch(e){} }); }); }
 function grShow(c,ev){ const me=c.top?.uid===S.me, who=me?'你':pubName(c.top?.uid,c.shop), m=c.gift?.mode||'rain';
+  const st0=grShow0(c,ev,me,who,m); gx3(st0,m,{prizes:grPrizes(ev),gift:c.gift,lad:grLadP(ev,c.gift)}); return st0; }
+function grShow0(c,ev,me,who,m){
   return m==='fish'?gmFish(c,ev,me,who):m==='slot'?gmSlot(c,ev,me,who):m==='wheel'?gmWheel(c,ev,me,who):m==='plinko'?gmPlinko(c,ev,me,who):m==='cross'?gmCross(c,ev,me,who):m==='crash'?gmCrash(c,ev,me,who):m==='mines'?gmMines(c,ev,me,who):m==='pump'?gmPump(c,ev,me,who):gmRain(c,ev,me,who); }
-function grCheck(ev){ const c=ev?.cur; if(!c||!c.gapUntil||c.result!=='sold'||!c.gift) return; const k=c.lid+':'+c.endsAt;
+function grCheck(ev){ if(ev?.gr?.on&&!G3P) (window.requestIdleCallback||setTimeout)(()=>g3Load(),{timeout:4000}); const c=ev?.cur; if(!c||!c.gapUntil||c.result!=='sold'||!c.gift) return; const k=c.lid+':'+c.endsAt;
   if(LV.gx&&LV.gx.k===k){ try{ LV.gx.st.upd?.(c); }catch(e){} return; } if(LV.grSeen===k) return; LV.grSeen=k; if(lvNow()>c.gapUntil-1500) return;
   if(LV.gx) try{ LV.gx.st.close(); }catch(e){} const st=grShow(c,ev); LV.gx={k,st}; }
 // 拍賣會畫面以伺服器為準：快照比手上的舊就不用；最後幾秒、時間到時主動向伺服器再要一次最新狀態（避免手機網路慢，看到自己領先但其實已經被別人超過）

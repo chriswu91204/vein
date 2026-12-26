@@ -7,7 +7,7 @@ const docs = { 'shops/S1': { name: 'SlowLeaf', owner: 'S1' }, 'site/sellers': { 
   'lives/E1': { title: '測試拍賣會', phase: 'reg', regOpen: true, approve: 'auto', dur: 60, startAt: now + 864e5, regEnd: now + 8e7, kind: 'live' },
   'lives/E1/lots/P1': { pid: 'P1', shop: 'S1', status: 'ok', start: 100, at: now - 1e5, code: 'AN-SWL-00001', name: 'Anthurium warocqueanum' } };
 (async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await ctx.addInitScript(d => { window.__SEED = d; try { localStorage.setItem('vein.ck', '1'); localStorage.setItem('vein.evtut.live', '1'); } catch (e) {} new MutationObserver(() => document.querySelectorAll('.gt-ov').forEach(x => x.remove())).observe(document, { childList: true, subtree: true }); }, { me: 'S1', names: { S1: 'SlowLeaf' }, docs });
+  await ctx.addInitScript(d => { window.__SEED = d; try { localStorage.setItem('vein.ck', '1'); localStorage.setItem('vein.no3d', '1'); localStorage.setItem('vein.evtut.live', '1'); } catch (e) {} new MutationObserver(() => document.querySelectorAll('.gt-ov').forEach(x => x.remove())).observe(document, { childList: true, subtree: true }); }, { me: 'S1', names: { S1: 'SlowLeaf' }, docs });
   await ctx.route('**/*', r => { const u = r.request().url(); if (u.includes('/js/vein-firebase.js')) return r.fulfill({ contentType: 'text/javascript', body: FAKE }); if (u.startsWith('http://localhost:8767')) return r.continue(); return r.abort(); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); const W = t => p.waitForTimeout(t);
   await p.goto('http://localhost:8767/#/reg/live/E1'); await W(3500);
