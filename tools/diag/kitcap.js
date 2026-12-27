@@ -8,7 +8,8 @@ const fs = require('fs'), path = require('path');
 const SITE = 'https://vein-48ec8.web.app/';
 const cfgName = (process.env.IMG_PATHS || 'survey').replace(/[^a-z0-9_-]/gi, '');
 const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'kit', cfgName + '.json'), 'utf8'));
-execSync('npm i playwright@1.49.1 --no-audit --no-fund', { stdio: 'inherit' });
+execSync('npm i playwright@1.49.1 ffmpeg-static@5 --no-audit --no-fund', { stdio: 'inherit' });
+const FF = require('ffmpeg-static');
 execSync('npx playwright install --with-deps chromium', { stdio: 'inherit' });
 const { chromium } = require('playwright');
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
@@ -40,7 +41,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         else if (st.type) { const L = p.locator(st.type.sel).first(); await L.click({ timeout: 5000 }).catch(() => {}); await L.fill('').catch(() => {}); for (const ch of st.type.text) { await L.press(ch === '-' ? 'Minus' : ch).catch(() => L.type(ch)); for (let i = 0; i < (st.type.fpc || 2); i++) { await sleep(20); await snap(); } } }
         else if (st.hash) { await p.evaluate(h => { location.hash = h; }, st.hash); }
       }
-      execSync(`ffmpeg -loglevel error -y -framerate 30 -i ${dir}/%04d.jpg -c:v libx264 -crf 17 -preset medium -pix_fmt yuv420p ${path.join(OUT, 'clip_' + c.name + '.mp4')}`);
+      execSync(`${FF} -loglevel error -y -framerate 30 -i ${dir}/%04d.jpg -c:v libx264 -crf 17 -preset medium -pix_fmt yuv420p ${path.join(OUT, 'clip_' + c.name + '.mp4')}`);
       fs.rmSync(dir, { recursive: true, force: true }); log.push({ clip: c.name, ok: true, frames: f });
     } catch (e) { log.push({ clip: c.name, ok: false, err: String(e.message).slice(0, 200) }); fs.rmSync(dir, { recursive: true, force: true }); }
     await p.close();
