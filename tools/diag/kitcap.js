@@ -19,10 +19,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 新訪客會看到的 Cookie／教學提示先關掉，畫面才乾淨
   await ctx.addInitScript(() => { try { localStorage.setItem('vein.ck', '1'); localStorage.setItem('vein.coach', '1'); } catch (e) {} });
   const log = [];
-  const open = async (p, hash) => { await p.goto(SITE + (hash || ''), { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(cfg.settle || 6000); await p.evaluate(() => document.querySelectorAll('.gt-ov,.coach,.ckbar,#ckbar').forEach(x => x.remove())).catch(() => {}); };
+  const open = async (p, hash, extra) => { await p.goto(SITE + (hash || ''), { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep((cfg.settle || 6000) + (extra || 0)); await p.evaluate(() => document.querySelectorAll('.gt-ov,.coach,.ckbar,#ckbar').forEach(x => x.remove())).catch(() => {}); };
   for (const s of cfg.shots || []) {
     const p = await ctx.newPage();
-    try { await open(p, s.hash); if (s.wait) await sleep(s.wait);
+    try { await open(p, s.hash, s.wait || 0);
       await p.screenshot({ path: path.join(OUT, 'shot_' + s.name + '.jpg'), type: 'jpeg', quality: 86, fullPage: !!s.full });
       const h = await p.evaluate(() => document.documentElement.scrollHeight); log.push({ shot: s.name, ok: true, h });
     } catch (e) { log.push({ shot: s.name, ok: false, err: String(e.message).slice(0, 200) }); }
@@ -31,12 +31,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   for (const c of cfg.clips || []) {
     const p = await ctx.newPage(); const dir = path.join(OUT, 'f_' + c.name); fs.mkdirSync(dir, { recursive: true }); let f = 0;
     const snap = async () => { await p.screenshot({ path: path.join(dir, String(f++).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 90 }); };
-    try { await open(p, c.hash);
+    try { await open(p, c.hash, c.wait || 0);
       for (const st of c.steps) {
         if (st.scroll) { const n = st.frames || 30; for (let i = 0; i < n; i++) { const k = (1 - Math.cos(Math.PI * (i + 1) / n)) / 2 - (1 - Math.cos(Math.PI * i / n)) / 2; await p.evaluate(dy => window.scrollBy(0, dy), st.scroll * k); await sleep(30); await snap(); } }
         else if (st.wait) { const n = st.frames || Math.round(st.wait / 33); for (let i = 0; i < n; i++) { await sleep(st.wait / n); await snap(); } }
         else if (st.click) { await p.locator(st.click).first().click({ timeout: 5000 }).catch(e => log.push({ clip: c.name, miss: st.click })); }
         else if (st.tap) { await p.mouse.click(st.tap[0], st.tap[1]); }
+        else if (st.type) { const L = p.locator(st.type.sel).first(); await L.click({ timeout: 5000 }).catch(() => {}); await L.fill('').catch(() => {}); for (const ch of st.type.text) { await L.press(ch === '-' ? 'Minus' : ch).catch(() => L.type(ch)); for (let i = 0; i < (st.type.fpc || 2); i++) { await sleep(20); await snap(); } } }
         else if (st.hash) { await p.evaluate(h => { location.hash = h; }, st.hash); }
       }
       execSync(`ffmpeg -loglevel error -y -framerate 30 -i ${dir}/%04d.jpg -c:v libx264 -crf 17 -preset medium -pix_fmt yuv420p ${path.join(OUT, 'clip_' + c.name + '.mp4')}`);
