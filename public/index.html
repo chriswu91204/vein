@@ -14977,6 +14977,15 @@ function exSheet(p){ clearInterval(EX.poll); const s=EX.s, body=h('div',{class:'
 function meStaffCard(){ const L=(S.prefs.staffOf||[]).filter(u=>shopOf(u)); if(!L.length||S.work) return null;
   return h('div',{class:'me-card stf-mine'}, h('b',{text:'🧑‍💼 我協助管理的賣場'}), ...L.map(u=>h('div',{class:'row',style:'gap:10px;align-items:center;margin-top:10px'}, avatar(u,36), h('span',{style:'flex:1;min-width:0;font-weight:700',text:shopName(u)}), h('button',{class:'btn lime sm',type:'button',onclick:()=>staffEnter(u),text:'進入'}), h('button',{class:'btn soft sm',type:'button',onclick:()=>leaveStaff(u),text:'退出'})))); }
 
+// ---- Muse 素材區（只有站長）：產生／重設私密連結，交給 Meta Muse 每天來挑素材 ----
+function admMuse(main){ const box=h('div',{class:'panel'}, h('p',{class:'hint',text:'載入中…'})); main.append(h('h2',{text:'Muse 素材區'}), h('p',{class:'hint',text:'平台介紹影片、動畫、圖片與文案都放在一個私密網頁。把連結交給 Meta Muse，它每天會從裡面挑素材介紹 VEIN。沒有連結的人打不開，搜尋引擎也不會收錄。'}), box);
+  const ref=S.db.doc('ownerOnly/muse'); const mk=()=>{ const a=new Uint8Array(24); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+  const draw=d=>{ const key=d&&d.off!==true?d.key:null, url=key?siteUrl().replace(/\/$/,'')+'/muse/'+key:'';
+    box.replaceChildren(key?h('div',{}, h('p',{}, h('b',{text:'私密連結（只給 Muse，不要公開）'})), h('div',{class:'row',style:'gap:8px;flex-wrap:wrap'}, h('input',{readonly:true,value:url,style:'flex:1;min-width:240px',onclick:e=>e.target.select()}), h('button',{type:'button',class:'btn',onclick:()=>{ navigator.clipboard?.writeText(url).then(()=>toast('已複製')); },text:'複製'}), h('a',{class:'btn ghost',href:url,target:'_blank',rel:'noopener',text:'打開看看'})),
+        h('p',{class:'hint',text:'連結外流的話按「重設連結」，舊連結一分鐘內就會失效，再把新連結交給 Muse。'}),
+        h('div',{class:'row',style:'gap:8px'}, h('button',{type:'button',class:'btn ghost',onclick:async()=>{ if(!confirm('重設後舊連結會失效，要繼續嗎？')) return; await ref.set({key:mk(),at:Date.now()}); load(); },text:'重設連結'}), h('button',{type:'button',class:'btn ghost',onclick:async()=>{ if(!confirm('停用後 Muse 就打不開素材區，要繼續嗎？')) return; await ref.set({off:true,at:Date.now()},{merge:true}); load(); },text:'停用'})))
+      :h('div',{}, h('p',{text:'還沒有私密連結。'}), h('button',{type:'button',class:'btn',onclick:async()=>{ await ref.set({key:mk(),at:Date.now(),off:false}); load(); },text:'產生私密連結'}))); };
+  const load=()=>ref.get().then(d=>draw(d.exists?d.data():null)).catch(e=>box.replaceChildren(h('p',{class:'hint',text:'讀不到設定：'+(e.message||e)}))); load(); }
 function renderAdmin(force){ try{ ordAlert(); }catch(e){}
   if (!adm.open && !force) return;
   // 換頁就回到頂端；從某一株的管理頁回到清單時，回到剛剛捲到的位置
@@ -15045,6 +15054,7 @@ function renderAdmin(force){ try{ ordAlert(); }catch(e){}
   if (T==='guard'&&S.admin) return admGuard(main);
   if (T==='tiers'&&S.admin) return admTiers(main);
   if (T==='media'&&S.isOwner) return admMedia(main);
+  if (T==='muse'&&S.isOwner) return admMuse(main);
   S.admTab='home'; admHome(main);
 }
 function renderAdmNav(){
@@ -15062,7 +15072,7 @@ function renderAdmNav(){
     {k:'shop',t:'賣場',ic:'🏠',items:[['shop:basic','賣場設定'],['shop:ship','運送方式'],['shop:design','賣場裝修'+(proOf(S.me)?'':' 🔒')],['mytags','我的立牌'],...(S.work?[]:[['staff','小編管理'+(proOf(S.me)?'':' 🔒'),(S.staffL||[]).length],['expo','🎪 展會管理',(S.expoL||[]).filter(x=>x.on&&(!x.until||x.until>Date.now())).length]])]});
   if (S.work) G.forEach(g=>{ g.items=g.items.filter(it=>tabOK(it[0].split(':')[0])); });
   if (S.admin&&S.delReqN==null&&S.db){ S.delReqN=''; S.db.collection('delReq').where('status','==','pending').get().then(sn=>{ S.delReqN=sn.size||''; if(sn.size&&adm.open) renderAdmin(true); }).catch(()=>{}); }
-  if (S.admin&&!PM&&!OM) G.push({k:'admin',t:'平台管理',ic:'🛡',items:[['sellers','賣家審核',apps],['events','市集／拍賣會'],['xmas','🎁 交換禮物',(XM.admL||[]).filter(e=>(e.status||'pending')==='pending').length||''],['canned','罐頭訊息'],['mod','內容管理'],['phreq','📱 手機審核',S.phreqN||0],['delreq','🗑 刪除申請',S.delReqN||''],['users','會員中心',Object.keys(S.bans||{}).length],['tiers','認證會員',S.upreqN||0],['bcast','推播通知'],['chatmon','對話監控'],['tags','立牌 QR／NFC'],['standee','立牌設計'],['site','網站設定'],['sfront','頁面設計'],['spot','競標焦點',spotEvents().length],['pts','精選點數'],['guard','安全與流量',S.abuseN||0],...(S.isOwner?[['media','主頁編輯']]:[]),...(!hasShop()?[['house','開設官方賣場']]:[])]});
+  if (S.admin&&!PM&&!OM) G.push({k:'admin',t:'平台管理',ic:'🛡',items:[['sellers','賣家審核',apps],['events','市集／拍賣會'],['xmas','🎁 交換禮物',(XM.admL||[]).filter(e=>(e.status||'pending')==='pending').length||''],['canned','罐頭訊息'],['mod','內容管理'],['phreq','📱 手機審核',S.phreqN||0],['delreq','🗑 刪除申請',S.delReqN||''],['users','會員中心',Object.keys(S.bans||{}).length],['tiers','認證會員',S.upreqN||0],['bcast','推播通知'],['chatmon','對話監控'],['tags','立牌 QR／NFC'],['standee','立牌設計'],['site','網站設定'],['sfront','頁面設計'],['spot','競標焦點',spotEvents().length],['pts','精選點數'],['guard','安全與流量',S.abuseN||0],...(S.isOwner?[['media','主頁編輯'],['muse','Muse 素材區']]:[]),...(!hasShop()?[['house','開設官方賣場']]:[])]});
   const curK=it=>{ const [k]=it; const [base,sub]=k.split(':'); return (S.admTab==='lot'||(S.admTab==='new'&&S.newPreset?.list)?'list':S.admTab)===base&&(!sub||(S.shopTab||'basic')===sub); };
   S.navOpen=S.navOpen||{};
   G.forEach(g=>{ if(g.t&&g.items.some(curK)) S.navOpen[g.k]=true; });
@@ -16127,9 +16137,14 @@ function lvGather(box,top,L){ const ev=LV.ev, n=L.length; if(LV.gi==null) LV.gi=
   box.replaceChildren(h('div',{class:'lv lv-gat'}, top, stage, h('div',{class:'lvg-bot'}, cd, dots, info, h('button',{type:'button',class:'lvg-all',onclick:lvLotsSheet,text:'🗂 全部拍品'}))));
   LV.gshow=show; show(LV.gi,0); if(!LV.gt) auto(); lvClock(); lvChatDraw(); }
 // 拍賣會：不用點進履歷就看得到血統（實生＝母本×父本；側芽＝母株）。隱藏的親本只顯示名稱、不顯示照片
-function lvLin(p,lot){ const L=lot?.lin; if(L&&(L.mom||L.dad)) return L; if(!p) return null; const kind=p.kind||'mother';
+// 外部親本（不在 VEIN 上）的照片存在 ext.media[]，舊版只讀 ext.img → 拍賣時父母本照片出不來
+const extImg1=ext=>{ if(!ext) return ''; if(ext.img) return ext.img; const m=(ext.media||[]).find(x=>x&&(x.thumb||x.poster||(x.type!=='video'&&x.url))); return m?(m.thumb||m.poster||m.url||''):''; };
+function lvLin(p,lot){ const L0=lot?.lin; if(L0&&(L0.mom||L0.dad)){ // 拍品存的快照沒有照片時，用植物本身目前的父母本資料補上
+    if(!p) return L0; const fix=(x,ext,id)=>{ if(!x||x.img) return x; const P=id&&S.plants.get(id); const im=P&&(P.coverThumb||P.thumb||(P.media||[]).length)?cover(P):extImg1(ext); return im?{...x,img:im}:x; };
+    return {...L0, mom:fix(L0.mom,p.momExt,momId(p)), dad:L0.kind==='pup'?L0.dad:fix(L0.dad,p.dadExt,dadId(p))}; }
+  if(!p) return null; const kind=p.kind||'mother';
   const one=(id,code,ext)=>{ const P=id&&S.plants.get(id); if(P) return {id:P.id,code:P.code||code||'',name:P.cultivar||pName(P),img:(P.coverThumb||P.thumb||(P.media||[]).length)?cover(P):''};
-    const nm=ext&&(ext.name||ext.n)||''; return (code||nm)?{code:code||'',name:nm||'',img:ext&&ext.img||''}:null; };
+    const nm=ext&&(ext.name||ext.n)||''; return (code||nm||extImg1(ext))?{code:code||'',name:nm||'',img:extImg1(ext)}:null; };
   const mom=one(momId(p),momCode(p),p.momExt), dad=kind==='pup'?null:one(dadId(p),dadCode(p),p.dadExt);
   return (mom||dad)?{kind,mom,dad}:null; }
 function lvLinEl(p,lot){ const L=lvLin(p,lot); if(!L) return null; const pup=L.kind==='pup';

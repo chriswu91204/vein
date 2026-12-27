@@ -82,6 +82,11 @@ service cloud.firestore {
     }
 
     // 網站設定、賣家審核、管理員名單、封禁名單、主頁素材／文字／自訂區塊（media、text、blocks、verified 認證賣家名單 只有擁有者能改）
+    // 只有站長本人讀寫（例如 Muse 素材區的私密連結）
+    match /ownerOnly/{docId} {
+      allow read, write: if isOwner();
+    }
+
     match /site/{docId} {
       allow read: if true;
       allow write: if isAdmin() && (!(docId in ['admins', 'media', 'text', 'blocks', 'badges']) || isOwner());

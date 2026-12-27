@@ -108,9 +108,29 @@
             "value": "strict-origin-when-cross-origin"
           }
         ]
+      },
+      {
+        "source": "/kit/**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=86400"
+          }
+        ]
       }
     ],
     "rewrites": [
+      {
+        "source": "/muse/**",
+        "function": {
+          "functionId": "feed",
+          "region": "asia-east1"
+        }
+      },
       {
         "source": "/xapi",
         "function": {

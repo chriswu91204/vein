@@ -1054,13 +1054,21 @@ exports.mktEntryUpd = onDocumentUpdated('mkts/{id}/e/{pid}', async ev => {
 });
 // 拍賣會報名把關
 // 拍品的親本資訊（拍賣畫面不用點進履歷就看得到）：隱藏或私人的親本只留名稱與編號，不留照片
+// 外部親本的照片在 ext.media[]（thumb／url／影片的 poster），不是 ext.img
+const extImg1 = ext => { if (!ext) return ''; if (ext.img) return ext.img; const m = (ext.media || []).find(x => x && (x.thumb || x.poster || (x.type !== 'video' && x.url))); return m ? (m.thumb || m.poster || m.url || '') : ''; };
 async function lotLin(p, shop) {
   const kind = p.kind || 'mother';
+  const cover = x => String(x.coverThumb || x.thumb || ((x.media || [])[0] || {}).thumb || ((x.media || [])[0] || {}).poster || ((x.media || [])[0] || {}).url || '').slice(0, 500);
+  // 外部親本這株沒附照片 → 找同一個賣場、寫了同一個親本名稱的其他植物（例如同一批實生苗只在第一株放了親本照片）
+  const sib = async (nm, code) => { if (!nm && !code) return ''; for (const f of ['momExt', 'dadExt']) for (const [k, v] of [['name', nm], ['code', code]]) { if (!v) continue;
+      try { const q = await db.collection(`shops/${shop}/plants`).where(f + '.' + k, '==', v).limit(25).get(); for (const d of q.docs) { const im = extImg1(d.data()[f]); if (im) return im; } } catch (e) {} } return ''; };
   const one = async (id, code, ext) => {
     if (id) { let sh = shop; try { const o = await db.doc('owners/' + id).get(); if (o.exists && o.data().shop) sh = o.data().shop; } catch (e) {}
       try { const d = await db.doc(`shops/${sh}/plants/${id}`).get(); if (d.exists) { const x = d.data(), hid = !!(x.hidden || x.private || x.purgeAt);
-          return { id: hid ? null : id, code: String(x.code || code || ''), name: String(x.cultivar || x.species || '').replace(/^(Anthurium\s+)+(?=\S)/i, m => /^anthurium\s+anthurium/i.test(m) ? 'Anthurium ' : m).trim().slice(0, 60), img: hid ? '' : String(x.coverThumb || x.thumb || ((x.media || [])[0] || {}).thumb || ((x.media || [])[0] || {}).url || '').slice(0, 500), hid }; } } catch (e) {} }
-    const nm = ext && (ext.name || ext.n) || ''; return (code || nm) ? { id: null, code: String(code || ''), name: String(nm).slice(0, 60), img: String(ext && ext.img || '').slice(0, 500) } : null; };
+          // 隱藏／私藏的親本：不給連結；同一個賣家自己的親本照片照樣顯示（賣家放了就是想讓買家看到）
+          return { id: hid ? null : id, code: String(x.code || code || ''), name: String(x.cultivar || x.species || '').replace(/^(Anthurium\s+)+(?=\S)/i, m => /^anthurium\s+anthurium/i.test(m) ? 'Anthurium ' : m).trim().slice(0, 60), img: hid && sh !== shop ? '' : cover(x), hid }; } } catch (e) {} }
+    const nm = ext && (ext.name || ext.n) || ''; let im = extImg1(ext); if (!im && ext) im = await sib(nm, ext.code || code);
+    return (code || nm || im) ? { id: null, code: String(code || ''), name: String(nm).slice(0, 60), img: String(im).slice(0, 500) } : null; };
   const mom = await one(p.momId || p.parentId, p.momCode || p.parentCode, p.momExt), dad = kind === 'pup' ? null : await one(p.dadId, p.dadCode, p.dadExt);
   return (mom || dad) ? { kind, mom, dad } : null;
 }
