@@ -810,7 +810,8 @@ function grRoll(ev, priv) { const cr = require('crypto'), c0 = grCfg(ev, priv), 
       return { pub: { mode: 'crash', st: 'play', lv: 0, n: N, lvl, t0, step, by: t0 + N * step + 1500, at: now }, sec: { L, crashT, at: now } }; }
     return { pub: { mode: m, st: 'play', lv: 0, n: N, lvl, by: now + GR_STEP_MS, at: now }, sec: { L, at: now } }; }
   if (m === 'fish') { const rods = [0, 1, 2].map(() => { const x = grDraw(c); return x ? grOut(x) : { nil: true, t: '銘謝惠顧' }; }); return { pub: { mode: 'fish', n: 3, pickBy: now + GR_FISH_MS, pick: null, at: now }, sec: { rods, at: now } }; }
-  const x = grDraw(c); return { pub: x ? { mode: m, ...grOut(x), at: now } : grNil(m, now), sec: null }; }
+  const x = grDraw(c), ord = m === 'plinko' ? { lvl: c.lv.map(y => y.i) } : {}; // 彈珠台：常見的放中間、稀有的放兩邊（只給順序，不給機率）
+  return { pub: x ? { mode: m, ...grOut(x), ...ord, at: now } : { ...grNil(m, now), ...ord }, sec: null }; }
 const grOn = (ev, shop) => !!(ev && ev.gr && ev.gr.on && (!ev.gr.by || ev.gr.by === shop));
 const grLot = g => ({ mode: g.mode || 'rain', k: g.k, t: g.t, d: g.d || '', ic: g.ic || g.k, i: g.i == null ? null : g.i, img: g.img || '', gpid: g.pid || '' });
 // 闖關結算：win＝拿第 lv 關的獎品；bust／none＝沒有獎品
