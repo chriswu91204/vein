@@ -794,7 +794,10 @@ function grCfg(ev, priv) { const g = (ev && ev.gr) || {}, pv = priv || {};
   const list = Array.isArray(g.games) && g.games.length ? g.games.filter(m => GR_MODES.includes(m)) : [GR_MODES.includes(g.mode) ? g.mode : 'rain'];
   let games = list.map(m => ({ m, w: list.length === 1 ? 1 : Math.max(0, Math.min(10000, Math.round(+((pv.gw || {})[m]) || 0))) })).filter(x => x.w > 0); if (!games.length) games = [{ m: list[0] || 'rain', w: 1 }];
   const lv = P.map((x, k) => ({ ...x, k0: k })).sort((a, b) => (b.w - a.w) || (a.k0 - b.k0)); // 關卡順序：越常見越前面
-  return { p, P, nil, games, lv, mode: games[0].m }; }
+  const lm = Math.max(1, Math.min(3, +pv.lm || 1)); // 會爆的遊戲：除了最常見的獎，其他獎品機率 ×lm（總和不變，多出來的從最常見的獎扣）
+  return { p, P, nil, games, lv, mode: games[0].m, lm }; }
+function grLadW(c) { if (!(c.lm > 1) || c.P.length < 2) return c; const top = c.lv[0].i, tot = c.P.reduce((a, x) => a + x.w, 0); const P = c.P.map(x => x.i === top ? x : { ...x, w: Math.round(x.w * c.lm) }); const rare = P.reduce((a, x) => a + (x.i === top ? 0 : x.w), 0);
+  return { ...c, P: P.map(x => x.i === top ? { ...x, w: Math.max(0, tot - rare) } : x) }; }
 const grOut = x => ({ i: x.i, k: x.k || ('p' + x.i), t: x.t, d: x.d, ic: x.ic, ...(x.img ? { img: x.img } : {}), ...(x.pid ? { pid: x.pid } : {}) });
 // 從獎池抽一個（含銘謝惠顧）：回 null＝銘謝惠顧
 function grDraw(c) { const cr = require('crypto'), tot = c.P.reduce((a, x) => a + x.w, 0) + c.nil; let r = cr.randomInt(tot); if (r < c.nil) return null; r -= c.nil;
@@ -805,7 +808,7 @@ function grGame(c) { const cr = require('crypto'), tot = c.games.reduce((a, x) =
 // 擲骰：沒觸發回 null；觸發回 { pub（公開給畫面）, sec（只放伺服器的答案）}
 const GR_NILG = ['crash', 'cross', 'pump']; // 只有開飛機、刺蝟過馬路、熊貓吹氣球會有「銘謝惠顧」，其他遊戲一定有獎
 function grRoll(ev, priv) { const cr = require('crypto'), c0 = grCfg(ev, priv), now = Date.now(); if (cr.randomInt(1000) >= c0.p) return null; const m = grGame(c0), c = GR_NILG.includes(m) ? c0 : { ...c0, nil: 0 };
-  if (GR_LADDER.includes(m)) { const N = c.lv.length, x = grDraw(c), L = x ? c.lv.findIndex(y => y.i === x.i) + 1 : 0, lvl = c.lv.map(y => y.i);
+  if (GR_LADDER.includes(m)) { const N = c.lv.length, x = grDraw(grLadW(c)), L = x ? c.lv.findIndex(y => y.i === x.i) + 1 : 0, lvl = c.lv.map(y => y.i);
     if (m === 'crash') { const t0 = now + GR_CRASH_CD, step = GR_CRASH_STEP, crashT = L >= N ? null : t0 + L * step + 150 + cr.randomInt(step - 300);
       return { pub: { mode: 'crash', st: 'play', lv: 0, n: N, lvl, t0, step, by: t0 + N * step + 1500, at: now }, sec: { L, crashT, at: now } }; }
     return { pub: { mode: m, st: 'play', lv: 0, n: N, lvl, by: now + GR_STEP_MS, at: now }, sec: { L, at: now } }; }
@@ -834,7 +837,7 @@ function grMove(cur, g, sec, LV, a, uid, now) { if (!g || g.st !== 'play') retur
 function grAuto(cur, g, sec, LV, now) { if (g.mode === 'crash') { const r = grMove(cur, g, sec, LV, 'poll', '', Math.max(now, g.by)); return r.cur ? r : grEnd(cur, g, 'win', g.n, sec, LV, now); }
   return g.lv > 0 ? grEnd(cur, g, 'win', g.lv, sec, LV, now) : grEnd(cur, g, 'none', 0, sec, LV, now); }
 const grLV = (c, g) => Array.isArray(g && g.lvl) ? g.lvl.map(i => c.P.find(x => x.i === i)).filter(Boolean) : c.lv;
-exports._gr = { grRoll, grCfg, grPick, grDraw, GR_PRIZES, grOn, GR_FISH_MS, grMove, grAuto, grEnd, grLV };
+exports._gr = { grRoll, grCfg, grLadW, grPick, grDraw, GR_PRIZES, grOn, GR_FISH_MS, grMove, grAuto, grEnd, grLV };
 const lvSnipe = e => e.snipe != null && e.snipe !== '' && isFinite(+e.snipe) ? Math.max(0, Math.min(120, +e.snipe)) : 10; // 防尾刀秒數：0＝不延長
 function lvStep(ev, amt) { if (+ev.step > 0) return +ev.step; return amt < 1000 ? 50 : amt < 3000 ? 100 : amt < 10000 ? 200 : amt < 30000 ? 500 : 1000; }
 async function lvLots(id) { const s = await db.collection('lives/' + id + '/lots').where('status', 'in', ['ok', 'wait', 'live', 'sold', 'pass']).get();
@@ -1083,6 +1086,7 @@ exports.liveGuard = onDocumentCreated('lives/{id}/lots/{pid}', async ev => {
     const ps = await db.doc(`shops/${l.shop}/plants/${l.pid}`).get(); if (!ps.exists) return no('找不到這株'); const p = ps.data();
     if (p.status === 'sold' || p.mode === 'auction' || (p.lot === true)) return no('已售出、競標中或整盤商品不能報名');
     const st = twNum(l.start); if (!(st > 0)) return no('請填起拍價'); const R = e.rules || {};
+    if (Array.isArray(R.shops) && R.shops.length && !R.shops.includes(l.shop)) return no('這場只開放指定的賣場報名');
     if (R.kinds && R.kinds.length && !R.kinds.includes(p.kind || 'mother')) return no('這次不收這個類型');
     const g = String(p.species || '').trim().split(/\s+/)[0].toLowerCase(); if (R.genera && R.genera.length && !R.genera.map(x => String(x).toLowerCase()).includes(g)) return no('這次不收這個屬');
     if (R.smin && st < R.smin) return no('起拍價要在 NT$ ' + R.smin + ' 以上'); if (R.smax && st > R.smax) return no('起拍價要在 NT$ ' + R.smax + ' 以下');

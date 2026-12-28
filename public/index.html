@@ -4730,6 +4730,22 @@ body #playTabs.pt-story .ptb.hot>small{color:#B8430A!important}
 @media (prefers-reduced-motion:reduce){.gmx-c.shk,.gmx-c.shk2,.gmx-card{animation:none!important}}
 .gmx-wbox.gmx-scene{border:0!important;box-shadow:none!important;background:none!important}.gmx-wbox.gmx-scene::after{display:none}
 .gmx-left:empty{display:none!important}
+/* 去背圖示（禮物、角色）：不管彩蛋主題有沒有載入，都照框框大小等比例縮放 */
+.gi.gi-img,.gri.gri-art{display:inline-block;flex:none;overflow:hidden}.gi-img img,.gri-art img{display:block;width:100%;height:100%;object-fit:contain}
+/* ===== 拍賣會：小遊戲玩法說明 ===== */
+.gc-endnote{margin:8px auto 0;max-width:520px;background:#D2FF00;color:#0A0B0D;font-weight:800;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.55}
+.lv-gg{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:999px;background:#D2FF00;color:#0A0B0D;font:800 12px/1 inherit;padding:6px 10px;cursor:pointer;flex:none}
+.lv-gg .gi{width:16px;height:16px}
+.gr-rule-btn{width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;border:0}.gr-rule-more{display:block;margin-top:6px;font-weight:800;font-size:12.5px;color:#1F5E45}
+.grg{position:fixed;inset:0;z-index:9500;background:rgba(10,11,13,.55);display:flex;align-items:flex-end;justify-content:center}
+.grg-in{width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow:auto;background:var(--bg,#fff);border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.grg-h{display:flex;align-items:center;justify-content:space-between}.grg-h b{font-size:19px}.grg-x{border:0;background:#EEF0EC;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+.grg-t{margin:8px 0 4px;color:var(--fg2,#555);font-size:14px}.grg h4{margin:16px 0 8px;font-size:14.5px}
+.grg-p,.grg-g{display:grid;gap:8px}.grg-pi>.gri{flex:none;width:46px!important;height:46px!important}.grg-gi>.gi{flex:none;width:34px!important;height:34px!important}.grg-pi>.gri svg,.grg-gi>.gi svg{display:block;width:100%;height:100%}.grg-pi,.grg-gi{display:flex;align-items:center;gap:10px;background:#F3F5F1;border-radius:14px;padding:8px 10px}
+.grg-pi span,.grg-gi span{flex:1;min-width:0;display:grid}.grg-pi small,.grg-gi small{color:var(--fg2,#666);font-size:12.5px;line-height:1.5}
+.grg-pi em{font-style:normal;font-weight:900;font-size:12.5px;background:#0A0B0D;color:#D2FF00;border-radius:999px;padding:5px 9px;white-space:nowrap}
+.grg-gi b em{font-style:normal;font-size:11px;font-weight:800;margin-left:6px;background:#1F5E45;color:#fff;border-radius:999px;padding:2px 7px;vertical-align:1px}
+.grg-gi.lad b em{background:#B4463C}.grg-n{margin:10px 0 0;font-size:13px;font-weight:700;background:#FFF6D6;border-radius:12px;padding:8px 10px}.grg-f{margin:14px 0 0;font-size:12.5px;color:var(--fg2,#666)}
 /* ===== 交換禮物：匿名聊天室 ===== */
 .xm-cbtn{display:flex;align-items:center;gap:12px;width:100%;border:0;cursor:pointer;text-align:left;background:#D2FF00;color:#0A0B0D;border-radius:18px;padding:12px 14px;margin:0 0 12px;font:inherit;box-shadow:0 6px 18px -8px rgba(210,255,0,.7)}
 .xm-cbtn i{font-style:normal;font-size:24px;flex:none}
@@ -15284,7 +15300,7 @@ function mktOld(p){ return mktOn(p)?h('s',{class:'mk-old',text:money(p.mkt.orig)
 function mktRib(p){ return mktOn(p)?h('span',{class:'mk-rib'}, h('b',{text:'-'+offPct(p.mkt.orig,p.price)+'%'}), h('i',{text:zhe(p.mkt.orig,p.price)})):null; }
 const EV_TPL=[['flash','🔥 紅黃特賣'],['sweet','💗 甜甜價（粉紅霓虹）'],['night','🌙 夜市黑螢光'],['clean','🤍 簡約白']];
 const evState=x=>{ if(!x||x.phase==='draft') return 'draft'; const now=Date.now(); if(x.phase==='done'||(x.kind==='mkt'&&x.endAt&&now>=x.endAt)) return 'done'; if(x.phase==='on'||(x.startAt&&now>=x.startAt)) return 'on'; return 'soon'; };
-const regOn=x=>!!x&&!!x.regOpen&&x.phase!=='draft'&&evState(x)!=='done'&&(!x.regEnd||Date.now()<x.regEnd);
+const regOn=x=>!!x&&!!x.regOpen&&x.phase!=='draft'&&evState(x)!=='done'&&(!x.regEnd||Date.now()<x.regEnd)&&(!(x.rules?.shops||[]).length||x.rules.shops.includes(S.me));
 const regList=()=>[...S.mkts.values(),...S.lives.values()].filter(regOn).sort((a,b)=>(a.startAt||0)-(b.startAt||0));
 const evWhen=t=>{ if(!t) return '未定'; const d=new Date(t); return (d.getMonth()+1)+'/'+d.getDate()+'（'+'日一二三四五六'[d.getDay()]+'）'+p2(d.getHours())+':'+p2(d.getMinutes()); };
 let evSig='';
@@ -15521,11 +15537,25 @@ function grBox(){ const w=h('span',{class:'grb'}); w.innerHTML=`<span class="gj 
 const GR_M={multi:{e:'🎮',n:'彩蛋遊戲',v:'進入彩蛋遊戲'},rain:{e:'🎁',n:'禮物雨',v:'被禮物砸到'},fish:{e:'🎣',n:'釣魚',v:'獲得魚餌、自己選釣竿'},slot:{e:'🎰',n:'拉霸',v:'觸發拉霸機'},wheel:{e:'🎡',n:'轉盤',v:'觸發幸運轉盤'}};
 const GR_ICN={rq:'紅皇后',pup:'母本側芽',sd:'小苗',leaf:'花燭葉',pot:'盆器',mix:'介質',box:'神秘禮物',tix:'折價券'};
 const grMode=e=>{ const G=(e?.gr?.games||[]).filter(m=>GR_M[m]); return G.length>1?'multi':G.length?G[0]:GR_M[e?.gr?.mode]?e.gr.mode:'rain'; };
-const grPrizes=e=>{ const P=(e?.gr?.prizes||[]).filter(x=>x&&x.t); return P.length?P.map((x,i)=>({i,t:x.t,d:x.d||'',ic:x.ic||'box',img:x.img||''})):Object.entries(GR_P).map(([k,v],i)=>({i,t:v.t,d:v.d,ic:k})); };
+const grPrizes=e=>{ const P=(e?.gr?.prizes||[]).filter(x=>x&&x.t); return P.length?P.map((x,i)=>({i,t:x.t,d:x.d||'',ic:x.ic||'box',img:x.img||'',x:x.x||''})):Object.entries(GR_P).map(([k,v],i)=>({i,t:v.t,d:v.d,ic:k})); };
 function grRuleTxt(e){ e=e||LV.ev; const g=e?.gr||{}; if(g.txt) return g.txt; if(!(g.prizes||[]).length&&grMode(e)==='rain') return GR_RULE; const G=grGames(e), N=grPrizes(e).map(x=>x.t), nil=g.nil&&G.some(m=>GR_NILG.includes(m))?'（開飛機、過馬路、吹氣球也可能銘謝惠顧）':'';
   if(G.length>1) return '得標的人有機會進入彩蛋遊戲：'+G.map(m=>GR_M[m].n).join('、')+'（隨機一種）！獎品：'+N.join('、')+nil;
   const m=G[0]; if(GR_LAD.includes(m)) return '得標的人有機會'+GR_M[m].v+'！一關一個獎品，越往前越好：'+N.join('、')+'。隨時可能爆掉，要收手還是繼續由你決定！';
   return '得標的人有機會'+GR_M[m].v+'！可能拿到：'+N.join('、'); }
+// 拍賣會頁：小遊戲玩法說明（列出這場開的每一種遊戲＋獎池＋只公開倍數）
+const GR_HOW={rain:['一定有獎','禮物盒從天上砸下來，點 3 下拆開，裡面就是你的獎品。'],slot:['一定有獎','拉下拉桿，三個滾輪轉起來後一個一個按「停」，停在哪個獎就拿哪個。'],wheel:['一定有獎','按住按鈕蓄力，放開讓轉盤轉，指針停在哪一格就拿哪一格。'],plinko:['一定有獎','左右拖兔子選位置，放下彈珠，掉進哪一格就拿哪一格。'],fish:['一定有獎','從竹竿、碳纖竿、黃金竿選一支，連點收線把魚拉上來；釣起後會公開另外兩支原本會釣到什麼。'],
+ cross:['會爆','刺蝟每跳過一條車道就過一關，獎品一關比一關好；隨時可以收手拿目前這關的獎，被車撞到就什麼都沒有。'],mines:['會爆','25 個土堆藏著 3 條蛇，挖到橡實過一關；隨時可以收手，挖到蛇就結束。'],pump:['會爆','熊貓每打一次氣過一關，氣球越大獎品越好；隨時可以收手，破掉就什麼都沒有。'],crash:['會爆','飛機一路往上飛，每飛過一關獎品升級，要在爆炸前按「跳傘」才拿得到。']};
+function grGuide(e){ e=e||LV.ev; if(!e?.gr?.on) return; const G=grGames(e), P=grPrizes(e), g=e.gr, lad=G.filter(m=>GR_LAD.includes(m));
+  const close=()=>{ ovl.remove(); blDone('grg'); };
+  const ovl=h('div',{class:'grg',role:'dialog','aria-modal':'true','aria-label':'小遊戲玩法'}, h('div',{class:'grg-in'},
+    h('div',{class:'grg-h'}, h('b',{text:'得標小遊戲玩法'}), h('button',{type:'button',class:'grg-x','aria-label':'關閉',onclick:close,text:'✕'})),
+    h('p',{class:'grg-t',text:grRuleTxt(e)}),
+    h('h4',{text:'獎品'}), h('div',{class:'grg-p'}, ...P.map(x=>h('div',{class:'grg-pi'}, grPic(x,46), h('span',{}, h('b',{text:x.t}), x.d?h('small',{text:x.d}):null), x.x?h('em',{text:'機率 ×'+String(x.x).replace(/[^\d.]/g,'')}):null))),
+    lad.length&&g.lmx?h('p',{class:'grg-n',text:'會爆的遊戲（'+lad.map(m=>GR_M[m].n).join('、')+'）中獎機率再 ×'+g.lmx+'，但要自己決定什麼時候收手。'}):null,
+    h('h4',{text:'這場有 '+G.length+' 種遊戲（得標時隨機出現一種）'}),
+    h('div',{class:'grg-g'}, ...G.map(m=>h('div',{class:'grg-gi'+(GR_LAD.includes(m)?' lad':'')}, gi(GR_GI[m],34), h('span',{}, h('b',{}, GR_M[m].n, h('em',{text:(GR_HOW[m]||['',''])[0]})), h('small',{text:(GR_HOW[m]||['',GR_GDESC[m]])[1]}))))),
+    h('p',{class:'grg-f',text:'獎品會跟得標的植物一起寄出。得標者玩的時候，大家都會同步看到畫面。'})));
+  ovl.addEventListener('click',ev=>{ if(ev.target===ovl) close(); }); document.body.append(ovl); blPush('grg',()=>ovl.remove()); }
 function grRuleEls(e){ e=e||LV.ev; const k=grMode(e), m=GR_M[k]; return [h('b',{class:'gr-rule-h'}, gi(GR_GI[k]||'gift',20), m.n), h('span',{text:grRuleTxt(e)})]; }
 function grStamp(e){ e=e||LV.ev; const m=GR_M[grMode(e)]; return h('span',{class:'grs grs-'+grMode(e),'aria-label':m.n+'機會'}, h('span',{class:'grs-ring'}), gi(GR_GI[grMode(e)]||'gift',22,'grs-i'), h('b',{text:m.n}), h('small',{text:'機會'})); }
 const grGiftIc=g=>g?.nil?'none':(g?.ic||g?.k||'box');
@@ -16108,12 +16138,12 @@ function lvLinEl(p,lot){ const L=lvLin(p,lot); if(!L) return null; const pup=L.k
     return el; };
   return h('div',{class:'lvln'+(pup?' pup':'')}, pup?card(L.mom,'♀'):[card(L.mom,'♀'), h('i',{class:'lvln-x',text:'×'}), card(L.dad,'♂')]); }
 function lvPaint(){ const box=$('#livePage'), ev=LV.ev; if(!box||!ev) return; const c=ev.cur, L=lvLotList(), st=ev.phase==='done'?'done':c?'on':lvGath(ev)?'gather':'soon'; LV.st=st; if(st!=='gather'){ clearInterval(LV.gt); LV.gt=0; LV.gsig=null; }
-  const top=h('div',{class:'lv-top'}, h('a',{class:'lv-back',href:'#/raffle',onclick:e=>pageBack(e,'#/raffle'),text:'‹'}), h('div',{class:'lv-tt'}, h('b',{text:ev.title||'VEIN 拍賣會'}), h('small',{text:st==='on'?'第 '+((c.i||0)+1)+' / '+L.length+' 件':st==='soon'||st==='gather'?L.length+' 件拍品':'已結束'})), h('span',{class:'lv-vw',text:'👀 '+(LV.viewers||1)+' 人在看'}), st==='on'?h('em',{class:'lv-live',text:'● LIVE'}):st==='gather'?h('em',{class:'lv-live lv-gl',text:'● 集合中'}):null, evShareBtn(ev,'lv-inv lv-shr','↗'), st!=='done'&&S.admin?h('button',{type:'button',class:'lv-inv',onclick:()=>evInvite(ev),text:'📣 邀請'}):null, st!=='done'&&S.admin?h('button',{type:'button',class:'lv-inv',onclick:()=>evPushAll(ev),text:'🔔 推播'}):null);
+  const top=h('div',{class:'lv-top'}, h('a',{class:'lv-back',href:'#/raffle',onclick:e=>pageBack(e,'#/raffle'),text:'‹'}), h('div',{class:'lv-tt'}, h('b',{text:ev.title||'VEIN 拍賣會'}), h('small',{text:st==='on'?'第 '+((c.i||0)+1)+' / '+L.length+' 件':st==='soon'||st==='gather'?L.length+' 件拍品':'已結束'})), ev.gr?.on?h('button',{type:'button',class:'lv-gg',onclick:()=>grGuide(ev),'aria-label':'小遊戲玩法'}, gi('slot',18), '玩法'):null, h('span',{class:'lv-vw',text:'👀 '+(LV.viewers||1)+' 人在看'}), st==='on'?h('em',{class:'lv-live',text:'● LIVE'}):st==='gather'?h('em',{class:'lv-live lv-gl',text:'● 集合中'}):null, evShareBtn(ev,'lv-inv lv-shr','↗'), st!=='done'&&S.admin?h('button',{type:'button',class:'lv-inv',onclick:()=>evInvite(ev),text:'📣 邀請'}):null, st!=='done'&&S.admin?h('button',{type:'button',class:'lv-inv',onclick:()=>evPushAll(ev),text:'🔔 推播'}):null);
   if(st==='gather'){ const gs=L.map(l=>l.id+(S.plants.has(l.pid)?1:0)).join()+'|'+(ev.title||''); if(LV.gsig===gs&&box.querySelector('.lv-gat')) return; LV.gsig=gs; lvGather(box,top,L); return; }
   if(st!=='on'){ const sold=L.filter(l=>l.status==='sold');
     box.replaceChildren(h('div',{class:'lv lv-idle'}, top, h('div',{class:'lv-idlein'}, ev.html?h('div',{class:'lv-cust'}, evHtml(ev)):ev.cover?h('img',{class:'lv-cov',src:ev.cover,alt:''}):h('div',{class:'lv-cov ph',text:'🔴'}),
       st==='soon'?h('div',{class:'lv-start'}, h('small',{text:'距離開場'}), h('b',{class:'mono',text:lvWait()?'…':fmtLeft((ev.startAt||0)-lvNow())}), h('span',{text:evWhen(ev.startAt)+' 集合 · '+Math.round((lvGU(ev)-ev.startAt)/6e4)+' 分鐘後開拍 · 每件 '+(ev.dur||60)+' 秒'})):h('div',{class:'lv-start'}, h('small',{text:'本場結束'}), h('b',{text:sold.length+' 件成交'}), h('span',{text:'總成交 '+money(sold.reduce((n,l)=>n+(+l.final||0),0))})),
-      ev.gr?.on&&st!=='done'?h('div',{class:'gr-rule'}, ...grRuleEls()):null,
+      ev.gr?.on&&st!=='done'?h('button',{type:'button',class:'gr-rule gr-rule-btn',onclick:()=>grGuide(ev)}, ...grRuleEls(), h('span',{class:'gr-rule-more',text:'看全部遊戲玩法 ›'})):null,
       h('div',{class:'lv-idb'}, h('button',{type:'button',class:'btn soft',onclick:lvLotsSheet,text:'🗂 看全部拍品（'+L.length+'）'}), st==='done'&&ev.chatPurged?null:h('button',{type:'button',class:'btn lv-ichat',onclick:lvChatOpen}, '💬 聊天室', h('span',{class:'lv-cbn',hidden:true}))))));
     return; }
   const p=S.plants.get(c.pid), lot=LV.lots.get(c.lid)||{}, M=p?((p.media||[]).filter(x=>x.url&&x.type!=='video').map(x=>x.url)):[]; (LV.hist?.[c.pid]||[]).forEach(u=>{ if(!M.includes(u)) M.push(u); }); if(p&&!M.length) M.push(cover(p)); if(!M.length) M.push(lot.thumb||'m/p1.jpg');
@@ -16255,11 +16285,11 @@ function grEditor(d,x,shops){ const G=d.gr=d.gr||{on:false,by:''}; if(!Array.isA
       const fi=h('input',{type:'file',accept:'image/*',hidden:true}); fi.onchange=async()=>{ const f=fi.files?.[0]; if(!f) return; up.disabled=true; up.textContent='上傳中…'; try{ const m=await uploadMediaFile(f); p.img=m.thumb||m.url; drawL(); prev(); }catch(e){ toast('上傳失敗：'+(e?.message||'請再試一次')); up.disabled=false; up.textContent='📷 照片'; } };
       const up=h('button',{type:'button',class:'btn soft sm',onclick:()=>fi.click(),text:p.img?'📷 換照片':'📷 照片'});
       const pk=h('button',{type:'button',class:'btn soft sm',onclick:()=>grPickItem(G.by||S.me,it=>{ p.t=it.t; p.d=it.d; p.img=it.img; p.pid=it.pid; drawL(); prev(); }),text:'🪴 選現有植物／周邊'});
-      const t=h('input',{maxlength:30,placeholder:'獎品名稱',value:p.t||'','aria-label':'獎品名稱'}), dd=h('input',{maxlength:60,placeholder:'說明（選填）',value:p.d||'','aria-label':'說明'}), w=h('input',{type:'number',min:'0',max:'10000',step:'1',inputmode:'numeric',value:String(p.w??10),'aria-label':'比重'});
+      const xi=h('input',{maxlength:8,placeholder:'例：3 倍',value:p.x||'','aria-label':'公開的機率倍數',style:'width:90px'}); xi.oninput=()=>{ p.x=xi.value.trim(); }; const t=h('input',{maxlength:30,placeholder:'獎品名稱',value:p.t||'','aria-label':'獎品名稱'}), dd=h('input',{maxlength:60,placeholder:'說明（選填）',value:p.d||'','aria-label':'說明'}), w=h('input',{type:'number',min:'0',max:'10000',step:'1',inputmode:'numeric',value:String(p.w??10),'aria-label':'比重'});
       t.oninput=()=>{ p.t=t.value; prev(); refPc(); }; dd.oninput=()=>{ p.d=dd.value; }; w.oninput=()=>{ p.w=Math.max(0,Math.floor(+w.value)||0); refPc(); };
       const pct=()=>{ const tt=pTot(); return tt&&p.t&&+p.w>0?r1(+p.w/tt*100)+'%':'—'; }; const pc=h('em',{class:'gmx-ed-pc',text:pct()}); pc.__f=pct;
       return h('div',{class:'gmx-ed-r'}, h('div',{class:'gmx-ed-hd'}, icv, t, G.prizes.length>1?h('button',{type:'button',class:'gmx-ed-del','aria-label':'刪除這個獎品',onclick:()=>{ G.prizes.splice(i,1); drawL(); prev(); refPc(); },text:'✕'}):null),
-        h('div',{class:'gmx-ed-bt'}, up, pk, p.img?h('button',{type:'button',class:'btn soft sm',onclick:()=>{ p.img=''; drawL(); },text:'改用圖示'}):ic, fi), dd, h('label',{class:'gmx-ed-w'}, h('span',{text:'比重'}), w, pc)); }),
+        h('div',{class:'gmx-ed-bt'}, up, pk, p.img?h('button',{type:'button',class:'btn soft sm',onclick:()=>{ p.img=''; drawL(); },text:'改用圖示'}):ic, fi), dd, h('label',{class:'gmx-ed-w'}, h('span',{text:'比重'}), w, pc), h('label',{class:'gmx-ed-w'}, h('span',{text:'公開倍數'}), xi, h('small',{class:'hint',text:'選填，前台只顯示「機率 ×3」這種倍數，不顯示百分比'}))); }),
       (()=>{ const w=h('input',{type:'number',min:'0',max:'10000',step:'1',inputmode:'numeric',value:String(G.nilw||0),'aria-label':'銘謝惠顧比重'}); const pct=()=>{ const tt=pTot()+(+G.nilw>0?+G.nilw:0); return tt&&+G.nilw>0?r1(+G.nilw/tt*100)+'%':'—'; }; const pc=h('em',{class:'gmx-ed-pc',text:pct()}); pc.__f=pct;
         w.oninput=()=>{ G.nilw=Math.max(0,Math.floor(+w.value)||0); refPc(); prev(); };
         return h('div',{class:'gmx-ed-r nil'}, h('div',{class:'gmx-ed-hd'}, h('span',{class:'gmx-ed-iv'}, grIcon('none',40)), h('b',{text:'銘謝惠顧（沒中）'})), h('label',{class:'gmx-ed-w'}, h('span',{text:'比重'}), w, pc), h('small',{class:'hint',text:'只有開飛機、刺蝟過馬路、熊貓吹氣球會用到（抽到＝第 1 關就爆）；其他遊戲一定有獎。設 0＝都一定有獎。'})); })(),
@@ -16270,11 +16300,12 @@ function grEditor(d,x,shops){ const G=d.gr=d.gr||{on:false,by:''}; if(!Array.isA
     h('div',{class:'field'}, h('span',{text:'① 進遊戲的機率（每件得標，%）'}), h('div',{class:'row',style:'gap:8px;align-items:center'}, pIn, h('b',{text:'%'}), pOut)),
     h('div',{class:'field'}, h('span',{text:'② 要開哪些遊戲（打勾）＋出現比重'}), games),
     h('div',{class:'field'}, h('span',{text:'③ 獎池（所有遊戲共用，最多 8 個獎品）'}), list), sum,
+    h('div',{class:'field'}, h('span',{text:'④ 會爆的遊戲（過馬路／挖寶／吹氣球／開飛機）中獎機率倍數'}), (()=>{ const i=h('input',{type:'number',min:'1',max:'3',step:'0.1',inputmode:'decimal',value:String(G.lm||1),'aria-label':'會爆遊戲倍數'}); i.oninput=()=>{ G.lm=Math.max(1,Math.min(3,+i.value||1)); }; G.__lmIn=i; return h('div',{class:'row',style:'gap:8px;align-items:center'}, h('b',{text:'×'}), i, h('small',{class:'hint',text:'1＝跟其他遊戲一樣；1.5＝除了最常見的獎，其他獎品的機率都是一定有獎遊戲的 1.5 倍'})); })()),
     field('對外說明（顯示在拍賣會頁）',txt), h('small',{class:'hint',text:'預覽：'}), pv,
     h('p',{class:'hint',text:'🔒 機率和比重只有管理員看得到，前台只會看到遊戲和獎品名稱。獎品會加進得標訂單，由提供彩蛋的賣場一起寄出。'}));
   const sy=()=>{ G.on=on.checked; body.hidden=!on.checked; }; on.addEventListener('change',sy); sel.addEventListener('change',()=>{ G.by=sel.value; }); sy(); drawG(); drawL(); paintP(); prev();
   if(x?.id) S.db.doc('lives/'+x.id+'/gsec/cfg').get().then(sn=>{ const v=sn.exists?sn.data():null; if(!v) return; if(v.p!=null){ G.p=v.p/10; pIn.value=String(G.p); }
-    if(!(G._pdef&&!(x.gr?.prizes||[]).length)) (v.w||[]).forEach((w,i)=>{ if(G.prizes[i]) G.prizes[i].w=w; }); if(v.nil!=null) G.nilw=v.nil; if(v.gw) Object.assign(G.gw,v.gw); drawG(); drawL(); paintP(); prev(); }).catch(()=>{});
+    if(!(G._pdef&&!(x.gr?.prizes||[]).length)) (v.w||[]).forEach((w,i)=>{ if(G.prizes[i]) G.prizes[i].w=w; }); if(v.nil!=null) G.nilw=v.nil; if(v.gw) Object.assign(G.gw,v.gw); if(v.lm){ G.lm=v.lm; if(G.__lmIn) G.__lmIn.value=String(v.lm); } drawG(); drawL(); paintP(); prev(); }).catch(()=>{});
   return h('div',{class:'gr-ed'}, h('label',{class:'row',style:'gap:10px;align-items:center'}, on, h('span',{}, h('b',{text:'🎉 得標彩蛋'}), h('small',{class:'hint',text:'　9 種小遊戲，共用一個獎池'}))), body); }
 // 選現有的植物或周邊當彩蛋獎品：帶入名稱與照片（實際出貨由賣場處理）
 function grPickItem(shop,done){ const host=[...document.querySelectorAll('dialog[open]')].pop()||document.body; let q='', tab='all';
@@ -16289,9 +16320,9 @@ function grPickItem(shop,done){ const host=[...document.querySelectorAll('dialog
   ovl.append(h('div',{class:'gmx-pk-in'}, h('div',{class:'gmx-pk-h'}, h('b',{text:'🪴 選一個當獎品'}), h('button',{type:'button',class:'gmx-pk-x','aria-label':'關閉',onclick:close,text:'✕'})), h('small',{class:'hint',text:'會帶入名稱和照片，名稱之後還能改。'}), qi, tabs, grid));
   ovl.addEventListener('click',e=>{ if(e.target===ovl) close(); }); host.append(ovl); blPush('grpk',()=>ovl.remove()); paint(); setTimeout(()=>{ try{ qi.focus({preventScroll:true}); }catch(e){} },200); }
 // 存檔用：公開的放活動、不公開的另外存
-function grSplit(G){ if(!G) return {pub:null,priv:null}; const P=(G.prizes||[]).map(p=>({t:String(p.t||'').trim().slice(0,30),d:String(p.d||'').trim().slice(0,60),ic:p.ic||'box',img:/^https:\/\//.test(p.img||'')?p.img:'',pid:p.pid||'',w:Math.max(0,Math.floor(+p.w)||0)})).filter(p=>p.t&&p.w>0).slice(0,8);
-  const games=(G.games||[]).filter(m=>GR_GDESC[m]&&+((G.gw||{})[m])>0), gw=Object.fromEntries(games.map(m=>[m,Math.max(1,Math.floor(+G.gw[m])||1)])), nil=Math.max(0,Math.floor(+G.nilw)||0);
-  return {pub:{on:!!G.on,by:G.by||'',mode:games[0]||'rain',games,prizes:P.map(({t,d,ic,img,pid})=>({t,d,ic,...(img?{img}:{}),...(pid?{pid}:{})})),nil:nil>0,txt:String(G.txt||'').slice(0,120)},priv:{p:Math.max(1,Math.min(1000,Math.round((+G.p||0)*10))),w:P.map(p=>p.w),nil,gw,at:Date.now()},n:P.length,ng:games.length}; }
+function grSplit(G){ if(!G) return {pub:null,priv:null}; const P=(G.prizes||[]).map(p=>({t:String(p.t||'').trim().slice(0,30),d:String(p.d||'').trim().slice(0,60),ic:p.ic||'box',img:/^https:\/\//.test(p.img||'')?p.img:'',pid:p.pid||'',x:String(p.x||'').trim().slice(0,8),w:Math.max(0,Math.floor(+p.w)||0)})).filter(p=>p.t&&p.w>0).slice(0,8);
+  const lm=Math.max(1,Math.min(3,Math.round((+G.lm||1)*10)/10)), games=(G.games||[]).filter(m=>GR_GDESC[m]&&+((G.gw||{})[m])>0), gw=Object.fromEntries(games.map(m=>[m,Math.max(1,Math.floor(+G.gw[m])||1)])), nil=Math.max(0,Math.floor(+G.nilw)||0);
+  return {pub:{on:!!G.on,by:G.by||'',mode:games[0]||'rain',games,prizes:P.map(({t,d,ic,img,pid,x})=>({t,d,ic,...(img?{img}:{}),...(pid?{pid}:{}),...(x?{x}:{})})),nil:nil>0,txt:String(G.txt||'').slice(0,120),...(lm>1&&games.some(m=>GR_LAD.includes(m))?{lmx:lm}:{})},priv:{p:Math.max(1,Math.min(1000,Math.round((+G.p||0)*10))),w:P.map(p=>p.w),nil,gw,lm,at:Date.now()},n:P.length,ng:games.length}; }
 function evEdit(kind,x){ const isM=kind==='mkt', d=JSON.parse(JSON.stringify(x||{title:'',sub:'',tpl:'flash',regOpen:true,approve:'auto',rules:{},dur:60,snipe:10,step:0,phase:'draft'})), R=d.rules=d.rules||{};
   const inp=(k,ph,type,obj)=>{ const o=obj||d, i=h('input',{type:type||'text',placeholder:ph||'',value:o[k]??''}); i.addEventListener('input',()=>{ o[k]=type==='number'?(i.value===''?0:Number(i.value)):i.value; }); return i; };
   const dt=k=>{ const i=h('input',{type:'datetime-local',value:d[k]?tsLocal(d[k]):''}); i.addEventListener('change',()=>{ d[k]=i.value?new Date(i.value).getTime():null; }); return i; };
@@ -21369,7 +21400,7 @@ function gcRender(force){ const box=$('#gachaPage'); if(!box) return; const [gid
   gcMachine(box,g); }
 function gcMachine(box,g){ const T=g.prizes||[], left=gLeft(g), r4=T.filter(p=>tierOf(p.n,g.total)==='r4').reduce((a,p)=>a+(+g.left?.[p.k]||0),0);
   const pend=myTicketOrders().filter(o=>tOrdG(o).id===g.id&&(o.status==='apply'||(['confirmed','paid'].includes(o.status)&&!ordSo(o)?.granted)));
-  const hero=h('div',{class:'gc-hero'}, h('div',{class:'glow'}), h('button',{type:'button',class:'gc-q','aria-label':'怎麼玩',onclick:()=>gcHelp(g),text:'?'}), g.status!=='draft'?h('button',{type:'button',class:'gc-shb','aria-label':'轉發',onclick:()=>openGcShare(g)}, h('i',{text:'↗'}), '轉發'):null, gShow(g), h('h1',{text:g.title}), h('div',{class:'who'}, avatar(g.shop,22), h('a',{href:'#/seller/'+g.shop,style:'color:inherit',text:shopName(g.shop)}), isVerified(g.shop)?h('span',{class:'vf',text:'認證賣家'}):null),
+  const hero=h('div',{class:'gc-hero'}, h('div',{class:'glow'}), h('button',{type:'button',class:'gc-q','aria-label':'怎麼玩',onclick:()=>gcHelp(g),text:'?'}), g.status!=='draft'?h('button',{type:'button',class:'gc-shb','aria-label':'轉發',onclick:()=>openGcShare(g)}, h('i',{text:'↗'}), '轉發'):null, gShow(g), h('h1',{text:g.title}), g.status==='end'&&g.endNote?h('p',{class:'gc-endnote',text:g.endNote}):null, h('div',{class:'who'}, avatar(g.shop,22), h('a',{href:'#/seller/'+g.shop,style:'color:inherit',text:shopName(g.shop)}), isVerified(g.shop)?h('span',{class:'vf',text:'認證賣家'}):null),
     g.desc?h('div',{class:'desc',text:g.desc}):null,
     h('div',{class:'gc-hst'}, h('div',{}, h('b',{text:String(left)}), h('small',{text:'剩餘抽數'})), h('div',{}, h('b',{text:'$'+g.price}), h('small',{text:'每抽'})), h('div',{}, h('b',{text:String(r4)}), h('small',{text:'極稀有還在'}))),
     h('div',{class:'gc-bar'}, h('i',{style:'width:'+(left/g.total*100)+'%'})));
