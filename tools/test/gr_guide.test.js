@@ -11,7 +11,7 @@ const docs = { 'shops/S1': { name: 'SlowLeaf', owner: 'S1' }, 'site/sellers': { 
   await ctx.route('**/*', r => { const u = r.request().url(); if (u.includes('/js/vein-firebase.js')) return r.fulfill({ contentType: 'text/javascript', body: FAKE }); if (u.startsWith('http://localhost:8767')) return r.continue(); return r.abort(); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8767/#/live/E1'); await p.waitForTimeout(3500);
-  ok(await p.locator('.lv-gg').count() === 1, '拍賣會頁頂端有「玩法」按鈕');
+  ok(await p.locator('.lv-gg').count() === 0, '頂端不再有「玩法」按鈕（排版不會爆）');
   const tw = await p.locator('.lv-tt').evaluate(e => e.getBoundingClientRect().width); ok(tw >= 90, '管理員看時標題沒有被擠扁（寬 ' + Math.round(tw) + 'px）');
   const ov = await p.locator('.lv-top').evaluate(e => e.scrollWidth <= e.clientWidth + 1); ok(ov, '頂端按鈕沒有超出螢幕');
   const sc = await p.locator('.lv-idlein').evaluate(e => ({ h: e.scrollHeight, c: e.clientHeight })); ok(sc.h > sc.c, '開場前頁面內容比螢幕長（' + sc.h + '>' + sc.c + '）');
@@ -20,7 +20,8 @@ const docs = { 'shops/S1': { name: 'SlowLeaf', owner: 'S1' }, 'site/sellers': { 
   ok(!/×/.test(await p.locator('.lv-idlein').innerText()), '頁面上的倍數都寫「幾倍」，沒有「×」');
   await p.screenshot({ path: path.join(__dirname, 'out/lv_idle_mid.png') }); await p.locator('.lv-idlein').evaluate(e => e.scrollTop = 1e5); await p.waitForTimeout(300); await p.screenshot({ path: path.join(__dirname, 'out/lv_idle_end.png') }); await p.locator('.lv-idlein').evaluate(e => e.scrollTop = 0); await p.waitForTimeout(200); await p.screenshot({ path: path.join(__dirname, 'out/lv_idle_top.png') });
   ok(await p.locator('.gr-rule-btn').count() === 1, '說明卡片可以點開看全部玩法');
-  await p.locator('.lv-gg').click(); await p.waitForTimeout(500);
+  await p.locator('.gr-rule-btn').click(); await p.waitForTimeout(250); await p.screenshot({ path: path.join(__dirname, 'out/gr_guide_anim.png') }); await p.waitForTimeout(1300);
+  ok(await p.locator('.grg-gi').first().evaluate(e => getComputedStyle(e).animationName.includes('grgIn')), '說明頁有進場動畫');
   const t = await p.locator('.grg').innerText().catch(() => '');
   ok(/這場有 8 種遊戲/.test(t), '列出這場 8 種遊戲'); ok(!/開飛機/.test(t), '沒有開飛機');
   ok(['禮物雨', '拉霸', '轉盤', '彈珠台', '釣魚', '過馬路', '挖寶', '吹氣球'].every(k => t.includes(k)), '每種遊戲都有名稱與玩法');
@@ -28,6 +29,17 @@ const docs = { 'shops/S1': { name: 'SlowLeaf', owner: 'S1' }, 'site/sellers': { 
   ok(!/\d+(\.\d+)?\s*%/.test(t), '說明裡沒有任何百分比'); ok(!/×/.test(t), '說明裡沒有「×」');
   ok(/再 1\.5 倍/.test(t), '會爆的遊戲標示中獎機率再 1.5 倍');
   await p.screenshot({ path: path.join(__dirname, 'out/gr_guide.png') });
+  ok(await p.locator('.grg-gi .grg-play').count() === 8, '每個遊戲都有播放鍵');
+  await p.locator('.grg-gi').nth(5).click(); await p.waitForTimeout(900);
+  const v = await p.locator('.grv video').evaluate(e => ({ src: e.getAttribute('src') || e.src, muted: e.muted, inl: e.playsInline, poster: e.poster }));
+  ok(/\/assets\/games\/demo\/cross\.mp4$/.test(v.src) && v.muted && v.inl, '點「過馬路」播放過馬路實機影片（靜音、不跳全螢幕）');
+  ok(/過馬路/.test(await p.locator('.grv-cap').innerText()), '影片下方顯示遊戲名稱與玩法');
+  const st = await p.evaluate(async () => { const r = []; for (const m of ['rain', 'slot', 'wheel', 'plinko', 'fish', 'cross', 'mines', 'pump']) { const a = await fetch('/assets/games/demo/' + m + '.mp4'), b = await fetch('/assets/games/demo/' + m + '.jpg'); r.push(a.ok && b.ok && +(a.headers.get('content-length') || 1) > 50000); } return r; });
+  ok(st.every(Boolean), '8 支實機影片與封面都在');
+  await p.screenshot({ path: path.join(__dirname, 'out/gr_demo_player.png') });
+  await p.locator('.grv-nx').click(); await p.waitForTimeout(300); ok(/mines\.mp4$/.test(await p.locator('.grv video').getAttribute('src')), '「下一個」切到挖寶');
+  await p.locator('.grv-x').click(); await p.waitForTimeout(300); ok(await p.locator('.grv').count() === 0 && await p.locator('.grg').count() === 1, '關掉影片回到玩法說明');
+  await p.locator('.grg-gi').nth(0).click(); await p.waitForTimeout(400); await p.goBack(); await p.waitForTimeout(500); ok(await p.locator('.grv').count() === 0 && await p.locator('.grg').count() === 1, '按上一頁只關影片（退一步）');
   await p.keyboard.press('Escape').catch(() => {}); await p.locator('.grg-x').click().catch(() => {}); await p.waitForTimeout(300);
   ok(await p.locator('.grg').count() === 0, '關閉後回到拍賣會頁');
   ok(!errs.length, '沒有錯誤 ' + errs.join(' | '));
