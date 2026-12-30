@@ -1,10 +1,7 @@
-// 禮物雨診斷（只印統計）
-const admin = require('firebase-admin'); admin.initializeApp(); const db = admin.firestore();
-(async () => { const id = 'VPlYy1slwz841X4mufVs'; const e = (await db.doc('lives/' + id).get()).data() || {};
-  const nm = async u => ((await db.doc('shops/' + u).get()).data() || {}).name || '?';
-  console.log('EV phase', e.phase, 'gr', JSON.stringify(e.gr ? { on: e.gr.on, by: e.gr.by ? await nm(e.gr.by) : 'ALL' } : null), 'nGift', e.nGift || 0, 'cur', e.cur ? (e.cur.i + ' ' + (e.cur.result || '') + ' gift=' + JSON.stringify(e.cur.gift || null)) : '-');
-  const L = (await db.collection('lives/' + id + '/lots').get()).docs.map(d => d.data()); const by = {};
-  for (const l of L) { const s = await nm(l.shop); by[s] = by[s] || { n: 0, sold: 0, gift: 0, st: {} }; by[s].n++; by[s].st[l.status] = (by[s].st[l.status] || 0) + 1; if (l.status === 'sold' || l.win) by[s].sold++; if (l.gift) by[s].gift++; }
-  console.log('LOTS', JSON.stringify(by));
-  console.log('KEYS sample', JSON.stringify(Object.keys(L.find(l => l.status === 'sold') || {})));
-})().finally(() => { process.exitCode = 0; });
+// 小遊戲統計：跨年場與模擬場的遊戲比重、實際出現次數（只印統計）
+const admin = require('firebase-admin'); if (!admin.apps.length) admin.initializeApp(); const db = admin.firestore();
+(async () => { const ids = ['l1tcN7JQDfkptNiHKaJb', ...(await db.collection('lives').where('sim', '==', true).get()).docs.map(d => d.id)];
+  for (const id of ids) { const e = (await db.doc('lives/' + id).get()).data(), c = (await db.doc('lives/' + id + '/gsec/cfg').get()).data() || {};
+    const lots = (await db.collection('lives/' + id + '/lots').get()).docs.map(d => d.data()); const by = {}; lots.forEach(l => { if (l.gift) by[l.gift.mode] = (by[l.gift.mode] || 0) + 1; });
+    const sec = (await db.collection('lives/' + id + '/gsec').get()).docs.filter(d => d.id !== 'cfg' && d.id !== 'rare').map(d => d.data()); const kinds = {}; sec.forEach(s => { const k = s.rods ? 'fish' : s.L != null ? 'ladder' : 'other'; kinds[k] = (kinds[k] || 0) + 1; });
+    console.log('EV', e.sim ? 'sim' : 'real', 'phase', e.phase, 'games', JSON.stringify(e.gr && e.gr.games), 'gw', JSON.stringify(c.gw), 'lotsGift', JSON.stringify(by), 'gsec', JSON.stringify(kinds), 'nGift', e.nGift || 0, 'cur', e.cur && e.cur.gift ? e.cur.gift.mode : '-'); } })().catch(x => console.log('ERR', x.message));
