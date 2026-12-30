@@ -811,14 +811,11 @@ function grDraw(c) { const cr = require('crypto'), tot = c.P.reduce((a, x) => a 
   for (const x of c.P) { if (r < x.w) return x; r -= x.w; } return c.P[c.P.length - 1]; }
 function grPick(P) { return grOut(grDraw({ P, nil: 0 })); }
 const grNil = (mode, now) => ({ mode, nil: true, t: '銘謝惠顧', at: now });
-function grGame(c, bag) { const cr = require('crypto'); let G = c.games;
-  // 抽籤袋：同一場會先把每種遊戲都輪過一次才重複（避免一直出現同一種）；袋子空了再裝滿
-  if (Array.isArray(bag)) { const left = G.filter(x => bag.includes(x.m)); if (left.length) G = left; }
-  const tot = G.reduce((a, x) => a + x.w, 0); let r = cr.randomInt(tot); for (const x of G) { if (r < x.w) return x.m; r -= x.w; } return G[0].m; }
-const grBagNext = (c, bag, m) => { const all = c.games.map(x => x.m); const left = (Array.isArray(bag) && bag.some(k => all.includes(k)) ? bag.filter(k => all.includes(k)) : all).filter(k => k !== m); return left.length ? left : all; };
+// 每次得標都獨立隨機抽遊戲（依遊戲比重；比重都一樣＝每種機率一樣）
+function grGame(c) { const cr = require('crypto'), G = c.games, tot = G.reduce((a, x) => a + x.w, 0); let r = cr.randomInt(tot); for (const x of G) { if (r < x.w) return x.m; r -= x.w; } return G[0].m; }
 // 擲骰：沒觸發回 null；觸發回 { pub（公開給畫面）, sec（只放伺服器的答案）}
 const GR_NILG = ['crash', 'cross', 'pump']; // 只有開飛機、刺蝟過馬路、熊貓吹氣球會有「銘謝惠顧」，其他遊戲一定有獎
-function grRoll(ev, priv, noRare, bag) { const cr = require('crypto'), cA = grCfg(ev, priv), at = Date.now(), now = at + GR_INTRO; if (cr.randomInt(1000) >= cA.p) return null; const c0 = noRare ? grNoRare(cA) : cA, m = grGame(c0, bag), c = GR_NILG.includes(m) ? c0 : { ...c0, nil: 0 }; const go = { at, go: now }; const R = grRoll1(cr, c, m, at, now, go); if (R) R.bag = grBagNext(c0, bag, m); return R; }
+function grRoll(ev, priv, noRare) { const cr = require('crypto'), cA = grCfg(ev, priv), at = Date.now(), now = at + GR_INTRO; if (cr.randomInt(1000) >= cA.p) return null; const c0 = noRare ? grNoRare(cA) : cA, m = grGame(c0), c = GR_NILG.includes(m) ? c0 : { ...c0, nil: 0 }; const go = { at, go: now }; return grRoll1(cr, c, m, at, now, go); }
 function grRoll1(cr, c, m, at, now, go) {
   if (GR_LADDER.includes(m)) { const N = c.lv.length, x = grDraw(grLadW(c)), L = x ? c.lv.findIndex(y => y.i === x.i) + 1 : 0, lvl = c.lv.map(y => y.i);
     if (m === 'crash') { const t0 = now + GR_CRASH_CD, step = GR_CRASH_STEP, crashT = L >= N ? null : t0 + L * step + 150 + cr.randomInt(step - 300);
@@ -906,10 +903,9 @@ async function lvAdvance(id) {
     if (now < cur.endsAt) return;
     // 結標：伺服器時間已超過結束時間，之後的出價都不會被接受
     const lref = eref.collection('lots').doc(cur.lid);
-    let roll = null, cfR = null; if (cur.top && grOn(ev, cur.shop)) { const ps = await tx.get(eref.collection('gsec').doc('cfg')), rs = await tx.get(grRareRef(eref)); cfR = grCfg(ev, ps.exists ? ps.data() : null); const got = rs.exists && rs.data().u && rs.data().u[cur.top.uid], bs = await tx.get(eref.collection('gsec').doc('bag')); roll = grRoll(ev, ps.exists ? ps.data() : null, !!got, bs.exists ? bs.data().left : null); }
+    let roll = null, cfR = null; if (cur.top && grOn(ev, cur.shop)) { const ps = await tx.get(eref.collection('gsec').doc('cfg')), rs = await tx.get(grRareRef(eref)); cfR = grCfg(ev, ps.exists ? ps.data() : null); const got = rs.exists && rs.data().u && rs.data().u[cur.top.uid]; roll = grRoll(ev, ps.exists ? ps.data() : null, !!got); }
     const gift = roll ? roll.pub : null, lad = gift && GR_LADDER.includes(gift.mode), ex = gift ? (lad ? gift.by - now + GR_END : GR_INTRO + (gift.mode === 'fish' ? GR_FISH_MS + GR_EXTRA.fish : (GR_EXTRA[gift.mode] || 9000))) : 0;
     if (roll && roll.sec) tx.set(eref.collection('gsec').doc(cur.lid), roll.sec);
-    if (roll && roll.bag) tx.set(eref.collection('gsec').doc('bag'), { left: roll.bag, at: now });
     if (gift && gift.mode !== 'fish' && !lad && !gift.nil && grIsRare(cfR, gift.i)) grRareMark(tx, eref, cur.top.uid);
     if (cur.top) { tx.update(lref, { status: 'sold', final: cur.top.amt, winner: cur.top.uid, n: cur.n || 0, endedAt: now, ...(gift && gift.mode !== 'fish' && !lad && !gift.nil ? { gift: grLot(gift) } : {}) }); result = { sold: true, lot: cur, gift }; }
     else { tx.update(lref, { status: 'pass', n: 0, endedAt: now }); result = { sold: false, lot: cur }; }
