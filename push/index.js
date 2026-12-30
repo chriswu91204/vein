@@ -858,13 +858,13 @@ async function lvArrange(id) {
   b.update(eref, { ordered: true, orderedAt: Date.now(), nLots: N }); await b.commit();
   // 通知每位賣家他的植物排在第幾件
   const by = new Map(); out.forEach((l, i) => { if (!by.has(l.shop)) by.set(l.shop, []); by.get(l.shop).push(i + 1); });
-  for (const [u, A] of by) { try { await push(u, '🔨 拍賣順序出爐：' + (e.title || 'VEIN 拍賣會'), '你的植物排在第 ' + A.sort((a, b) => a - b).join('、') + ' 件（共 ' + N + ' 件）', '/#/live/' + id, 'lvord-' + id); } catch (x) {} } }
+  if (!e.sim) for (const [u, A] of by) { try { await push(u, '🔨 拍賣順序出爐：' + (e.title || 'VEIN 拍賣會'), '你的植物排在第 ' + A.sort((a, b) => a - b).join('、') + ' 件（共 ' + N + ' 件）', '/#/live/' + id, 'lvord-' + id); } catch (x) {} } }
 async function lvAdvance(id) {
-  const eref = db.doc('lives/' + id); let result = null, started = null;
+  const eref = db.doc('lives/' + id); let result = null, started = null, simE = false;
   try { const e0 = (await eref.get()).data(); if (e0 && !e0.ordered && e0.startAt && Date.now() >= e0.startAt) await lvArrange(id); } catch (x) { logger.warn('lvArrange', String(x)); }
   const lots = await lvLots(id);
   await db.runTransaction(async tx => {
-    const es = await tx.get(eref); if (!es.exists) return; const ev = es.data(), now = Date.now(), cur = ev.cur || null;
+    const es = await tx.get(eref); if (!es.exists) return; const ev = es.data(), now = Date.now(), cur = ev.cur || null; simE = !!ev.sim;
     if (ev.phase === 'done') return;
     // 下一件：跳過已經在別處賣掉、下架或轉走的植物（標成 gone，不拍）
     const pick = async skip => { const gone = []; for (const l of lots) { if (skip.has(l.id) || !(l.status === 'ok' || l.status === 'wait')) continue; const ps = await tx.get(db.doc(`shops/${l.shop}/plants/${l.pid}`)); const p = ps.exists ? ps.data() : null;
@@ -900,9 +900,10 @@ async function lvAdvance(id) {
   });
   if (started) { try { const ws = await db.collection('liveWatch').where('eid', '==', id).where('pid', '==', started.lot.pid).get();
     for (const w of ws.docs) { await push(w.data().uid, '🔔 輪到你關注的植物了！', (started.lot.name || started.lot.code || '植物') + ' 15 秒後開拍，起拍 NT$ ' + Number(started.lot.start || 0).toLocaleString('zh-TW'), '/#/live/' + id, 'lvw-' + id + started.lot.pid); await w.ref.delete().catch(() => {}); } } catch (e) { logger.warn('liveWatch', String(e)); } }
-  if (result && result.sold) { try { await db.doc(`shops/${result.lot.shop}/plants/${result.lot.pid}`).update({ status: 'sold', buyer: result.lot.top.uid, soldPrice: result.lot.top.amt }); } catch (e) {} }
+  // 模擬拍賣會：植物不會變成已售出、不會轉給得標者
+  if (result && result.sold && !simE) { try { await db.doc(`shops/${result.lot.shop}/plants/${result.lot.pid}`).update({ status: 'sold', buyer: result.lot.top.uid, soldPrice: result.lot.top.amt }); } catch (e) {} }
   if (result && result.gift) { const g = result.gift, T = { rain: '🎁 你被禮物砸到了！', fish: '🎣 你獲得了魚餌！', slot: '🎰 你觸發了拉霸機！', wheel: '🎡 你觸發了幸運轉盤！', plinko: '🐰 你觸發了彈珠台！', cross: '🦔 刺蝟過馬路開始了！', crash: '🐸 青蛙飛行員要起飛了！', mines: '🐿️ 松鼠挖寶開始了！', pump: '🐼 熊貓吹氣球開始了！' };
-    try { await push(result.lot.top.uid, T[g.mode] || T.rain, g.mode === 'fish' ? '快回拍賣會選一支釣竿，25 秒內沒選會幫你隨機選' : GR_LADDER.includes(g.mode) ? '快回拍賣會闖關！越往前獎品越好，但隨時可能爆掉' : '快回拍賣會開獎！獎品會跟得標的植物一起寄出', '/#/live/' + id, 'gr-' + id + result.lot.lid); } catch (e) {} }
+    try { if (simE) await push(result.lot.top.uid, '🧪 ' + (T[g.mode] || T.rain), '模擬拍賣會：快回去試玩小遊戲（不會成立訂單、獎品不會寄出）', '/#/live/' + id, 'gr-' + id + result.lot.lid); else await push(result.lot.top.uid, T[g.mode] || T.rain, g.mode === 'fish' ? '快回拍賣會選一支釣竿，25 秒內沒選會幫你隨機選' : GR_LADDER.includes(g.mode) ? '快回拍賣會闖關！越往前獎品越好，但隨時可能爆掉' : '快回拍賣會開獎！獎品會跟得標的植物一起寄出', '/#/live/' + id, 'gr-' + id + result.lot.lid); } catch (e) {} }
   return result;
 }
 const LV_GATHER = 5 * 60000; // 開場集合時間：預設 5 分鐘（活動可用 gather 欄位設分鐘數）
@@ -914,6 +915,8 @@ function lvCur(ev, l, now, i, base) { const dur = Math.max(10, twNum(ev.dur) || 
 // 整場結束後才成立訂單：同一位買家、同一個賣家的得標品合併成一筆訂單（不同賣家就各一筆）
 async function lvFinalize(id) {
   const eref = db.doc('lives/' + id), es = await eref.get(); if (!es.exists) return; const ev = es.data(); if (ev.finalized) return;
+  // 模擬拍賣會：不成立訂單、不通知賣家／買家付款、不動植物狀態
+  if (ev.sim) { await eref.update({ finalized: true, finalizedAt: Date.now(), chatPurged: false }); return; }
   const sold = (await db.collection('lives/' + id + '/lots').where('status', '==', 'sold').get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(l => l.winner && l.final);
   const groups = new Map(); for (const l of sold) { const k = l.winner + '|' + l.shop; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(l); }
   const now = Date.now(), byBuyer = new Map();
@@ -943,7 +946,7 @@ exports.liveDone = onDocumentUpdated('lives/{id}', async ev => {
 });
 // 報名中／排隊中的拍品：在賣場上鎖（不能直接買走）；流標、退出、不通過、提前結束就解鎖
 exports.liveLotSync = onDocumentWritten('lives/{id}/lots/{pid}', async ev => {
-  const a = ev.data.after.exists ? ev.data.after.data() : null, id = ev.params.id, l = a || ev.data.before.data() || {}; if (!l.shop || !l.pid) return;
+  const a = ev.data.after.exists ? ev.data.after.data() : null, id = ev.params.id, l = a || ev.data.before.data() || {}; if (!l.shop || !l.pid || l.sim) return; // 模擬拍品不鎖賣場裡的植物
   const pref = db.doc(`shops/${l.shop}/plants/${l.pid}`), want = !!a && ['ok', 'pending', 'wait', 'live'].includes(a.status);
   try { await db.runTransaction(async tx => { const s = await tx.get(pref); if (!s.exists) return; const p = s.data();
     if (want) { if (!p.lv || p.lv.id !== id) tx.update(pref, { lv: { id, at: Date.now() } }); }
@@ -962,7 +965,7 @@ exports.liveBid = onDocumentCreated({ document: 'liveBid/{id}', ...HOT }, async 
       if (!cur || cur.lid !== b.lid || cur.gapUntil) return { res: 'late' };
       if (cur.previewUntil && now < cur.previewUntil) return { res: 'soon' };
       if (now >= cur.endsAt) return { res: 'late' };
-      if (cur.shop === b.uid) return { res: 'own' };
+      if (cur.shop === b.uid && !e.sim) return { res: 'own' }; // 模擬場：賣家自己也可以出價測試
       const need = cur.top ? cur.top.amt + lvStep(e, cur.top.amt) : (cur.start || lvStep(e, 0));
       if (twNum(b.amt) !== need) return { res: 'outbid', need };
       if (cur.top && cur.top.uid === b.uid) return { res: 'lead' };
@@ -1041,7 +1044,7 @@ exports.liveSweep = onSchedule({ schedule: 'every 1 minutes', timeZone: 'Asia/Ta
   for (const d of ls.docs) { const e = d.data();
     if (!e.ordered && ((e.regEnd && Date.now() > e.regEnd) || (e.startAt && Date.now() >= e.startAt - 5 * 60000))) { try { await lvArrange(d.id); } catch (x) { logger.warn('lvArrange', String(x)); } }
     if (!e.startAt || Date.now() < e.startAt) continue; for (let k = 0; k < 3; k++) { try { const r = await lvAdvance(d.id); if (!r) break; } catch (x) { break; } }
-    if (!e.bcast && Date.now() - e.startAt < 15 * 60000) { try { await d.ref.update({ bcast: Date.now() }); } catch (x) {} try { await broadcast('🔴 ' + (e.title || 'VEIN 拍賣會') + ' 集合囉！', Math.round((lvGather(e) - e.startAt) / 60000) + ' 分鐘後開拍，先進場看拍品', '/#/live/' + d.id, 'live-' + d.id); } catch (x) {} } }
+    if (!e.bcast && !e.sim && !e.hidden && Date.now() - e.startAt < 15 * 60000) { try { await d.ref.update({ bcast: Date.now() }); } catch (x) {} try { await broadcast('🔴 ' + (e.title || 'VEIN 拍賣會') + ' 集合囉！', Math.round((lvGather(e) - e.startAt) / 60000) + ' 分鐘後開拍，先進場看拍品', '/#/live/' + d.id, 'live-' + d.id); } catch (x) {} } }
 });
 // 市集進行中賣家退出（或管理員移除）→ 價格立刻換回原價
 exports.mktUnreg = onDocumentDeleted('mkts/{id}/e/{pid}', async ev => {
@@ -1082,6 +1085,7 @@ exports.liveGuard = onDocumentCreated('lives/{id}/lots/{pid}', async ev => {
   const no = why => ref.update({ status: 'no', why, checkedAt: Date.now() }).catch(() => {});
   try {
     const es = await db.doc('lives/' + id).get(); if (!es.exists) return no('活動不存在'); const e = es.data(), now = Date.now();
+    if (e.sim) return l.sim ? undefined : no('模擬拍賣會不開放報名'); // 模擬拍品由站長從正式場複製進來
     if (!e.regOpen || (e.regEnd && now > e.regEnd) || e.phase === 'done') return no('報名已截止');
     const ps = await db.doc(`shops/${l.shop}/plants/${l.pid}`).get(); if (!ps.exists) return no('找不到這株'); const p = ps.data();
     if (p.status === 'sold' || p.mode === 'auction' || (p.lot === true)) return no('已售出、競標中或整盤商品不能報名');
