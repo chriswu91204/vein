@@ -797,7 +797,9 @@ function grCfg(ev, priv) { const g = (ev && ev.gr) || {}, pv = priv || {};
   const nil = Math.max(0, Math.min(10000, Math.round(+pv.nil || 0)));
   const list = Array.isArray(g.games) && g.games.length ? g.games.filter(m => GR_MODES.includes(m)) : [GR_MODES.includes(g.mode) ? g.mode : 'rain'];
   let games = list.map(m => ({ m, w: list.length === 1 ? 1 : Math.max(0, Math.min(10000, Math.round(+((pv.gw || {})[m]) || 0))) })).filter(x => x.w > 0); if (!games.length) games = [{ m: list[0] || 'rain', w: 1 }];
-  const lv = P.map((x, k) => ({ ...x, k0: k })).sort((a, b) => (b.w - a.w) || (a.k0 - b.k0)); // 關卡順序：越常見越前面
+  let lv = P.map((x, k) => ({ ...x, k0: k })).sort((a, b) => (b.w - a.w) || (a.k0 - b.k0)); // 關卡順序：越常見越前面
+  // 也可以在私密設定指定關卡順序（ord＝獎品編號，由第 1 關排到最後一關），例如照獎品價值由低到高，讓最貴的獎品放在最後一關
+  if (Array.isArray(pv.ord)) { const o = pv.ord.map(Number), L2 = o.map(i => lv.find(x => x.i === i)).filter(Boolean); if (L2.length === lv.length && new Set(o).size === o.length) lv = L2; }
   const lm = Math.max(1, Math.min(3, +pv.lm || 1)); // 會爆的遊戲：除了最常見的獎，其他獎品機率 ×lm（總和不變，多出來的從最常見的獎扣）
   const tw = P.reduce((a, x) => a + x.w, 0) + nil, rare = new Set(P.filter(x => tw > 0 && x.w / tw < GR_RARE).map(x => x.i));
   return { p, P, nil, games, lv, mode: games[0].m, lm, rare }; }

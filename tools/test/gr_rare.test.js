@@ -32,6 +32,14 @@ const c = G.grCfg({ gr: { prizes: PR } }, { p: 1000, w: W }); ok([...c.rare].sor
   { const c8 = { games: ['rain', 'slot', 'wheel', 'plinko', 'fish', 'cross', 'mines', 'pump'] }, by = {}, N = 80000;
     for (let i = 0; i < N; i++) { const r = G.grRoll({ gr: { on: true, games: c8.games, prizes: PR } }, { p: 1000, w: W, gw: Object.fromEntries(c8.games.map(m => [m, 10])) }, false); by[r.pub.mode] = (by[r.pub.mode] || 0) + 1; }
     ok(Object.values(by).every(n => Math.abs(n / N - 1 / 8) < .006), '8 種遊戲每次隨機、機率都是 12.5%：' + c8.games.map(m => m + ' ' + (by[m] / N * 100).toFixed(1) + '%').join('、')); }
+  // 關卡順序照獎品價值（花牌放最後一關）：每種收手策略的期望成本都 ≤ 200
+  { const COST = [4490, 13000, 1000, 100, 5]; const cf = { p: 1000, w: W, lm: 1.5, ord: [4, 3, 2, 0, 1] }; const cc = G.grCfg({ gr: { prizes: PR } }, cf);
+    ok(cc.lv.map(x => x.t).join('>') === '科培基>花燭小苗>紅皇后>AirPods>花牌', '關卡順序：' + cc.lv.map(x => x.t).join(' > '));
+    const N = 200000, cnt = Array(6).fill(0); for (let i = 0; i < N; i++) { const r = G.grRoll({ gr: { on: true, mode: 'pump', prizes: PR } }, cf, false); cnt[r.sec.L]++; }
+    const ge = k => cnt.slice(k).reduce((a, b) => a + b, 0) / N, worst = Math.max(...[1, 2, 3, 4, 5].map(k => ge(k) * COST[cc.lv[k - 1].i]));
+    ok(worst <= 200, '會爆的遊戲：不管在第幾關收手，一局期望成本最多 ' + worst.toFixed(0) + ' 元（≤200）');
+    const safe = W.reduce((a, w, i) => a + w / 10000 * COST[i], 0); ok(safe <= 200, '一定有獎的遊戲：一局期望成本 ' + safe.toFixed(0) + ' 元（≤200）');
+    ok(Math.abs(ge(5) - .0135) < .0012 && Math.abs((cnt[4] / N) - .009) < .001, '機率沒變：花牌 1.35%、AirPods 0.9%（＝一定有獎遊戲的 1.5 倍）'); }
   // 前台看不到這條規則
   const html = fs.readFileSync(path.join(__dirname, '../../public/index.html'), 'utf8'); ok(!/3%|百分之三/.test(html.slice(html.indexOf('const GR_HOW'), html.indexOf('function grPlayIc'))), '玩法說明裡沒有寫這條規則');
   console.log('PASS', pass, 'FAIL', fail); process.exit(fail ? 1 : 0); })().catch(e => { console.log('ERR', e.stack); process.exit(1); });
