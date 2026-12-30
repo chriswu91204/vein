@@ -46,9 +46,13 @@ const base = (gr, now) => ({ 'lives/E1': { phase: 'on', startAt: 1, ordered: tru
   const handler = new Function('exports', 'onDocumentCreated', 'HOT', 'db', 'logger', 'require', blk + '\n' + pickSrc + '; return exports.livePick;')({}, (o, f) => f, {}, db, { warn() {} }, require);
   const call = async b => { const R = { v: null }; await handler({ data: { data: () => b, ref: { update: async v => { R.v = v; } } } }); return R.v; };
   let r = await call({ uid: 'U9', eid: 'E1', lid: 'L1', rod: 1 }); ok(r.res === 'notyou', '別人不能幫得標者選竿');
+  ok(cur.gift.go - cur.gift.at === 11000 && cur.gift.pickBy - cur.gift.go === 25000, '開場（觸發→輪盤→教學）11 秒，選竿 25 秒從開場結束才開始算');
+  r = await call({ uid: 'U2', eid: 'E1', lid: 'L1', rod: 1 }); ok(r.res === 'early', '開場還沒結束不能先選竿');
+  D['lives/E1'].cur.gift.go = Date.now() - 1;
   r = await call({ uid: 'U2', eid: 'E1', lid: 'L1', rod: 7 }); ok(r.res === 'bad', '不存在的第 8 支竿：拒絕');
   r = await call({ uid: 'U2', eid: 'E1', lid: 'L1', rod: 1 }); const rods = D['lives/E1/gsec/L1'].rods;
   ok(r.res === 'ok' && D['lives/E1'].cur.gift.pick === 1 && D['lives/E1'].cur.gift.t === rods[1].t, '得標者選第 2 支 → 拿到第 2 支竿事先決定好的獎品：' + rods[1].t);
+  ok(Math.abs(D['lives/E1'].cur.gapUntil - Date.now() - 16000) < 1500, '選好竿：收線＋揭曉約 16 秒就換下一件（不再等原本選竿的時間）');
   ok(D['lives/E1/lots/L1'].gift?.t === rods[1].t, '拍品記下獎品（之後會進訂單）');
   ok(JSON.stringify(D['lives/E1'].cur.gift.all.map(x => x.t)) === JSON.stringify(rods.map(x => x.t)), '選完才公開其他兩支竿的結果');
   r = await call({ uid: 'U2', eid: 'E1', lid: 'L1', rod: 0 }); ok(r.res === 'picked' && D['lives/E1'].cur.gift.pick === 1, '已經選過不能改');

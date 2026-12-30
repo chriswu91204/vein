@@ -785,7 +785,11 @@ const GR_MODES = ['rain', 'fish', 'slot', 'wheel', 'plinko', 'cross', 'crash', '
 const GR_LADDER = ['cross', 'crash', 'mines', 'pump'];
 const GR_STEP_MS = 45000, GR_CRASH_STEP = 2600, GR_CRASH_CD = 3500, GR_END = 6500;
 const GR_EXTRA = { rain: 9000, slot: 12000, wheel: 12000, plinko: 12000, fish: 8000 };
-const GR_FISH_MS = 25000, GR_REVEAL = 10000;
+const GR_FISH_MS = 25000, GR_REVEAL = 10000, GR_FISH_AFTER = 16000;
+// 觸發小遊戲的開場：「觸發小遊戲！」→ 輪盤跳格子決定遊戲 → 輪播玩法教學 → 倒數開始。這段時間大家都看同一個畫面，遊戲的計時從開場結束（go）才開始算
+const GR_INTRO = 11000;
+// 稀有獎品（內部規則，不公開）：基本機率低於 3% 的獎品，同一場同一位得標者抽中過一次之後，之後就不會再抽到低於 3% 的獎品
+const GR_RARE = 0.03;
 function grCfg(ev, priv) { const g = (ev && ev.gr) || {}, pv = priv || {};
   let P = Array.isArray(g.prizes) ? g.prizes.slice(0, 8).map((x, i) => ({ i, t: String((x && x.t) || '').slice(0, 30).trim(), d: String((x && x.d) || '').slice(0, 60), ic: GR_IC.includes(x && x.ic) ? x.ic : 'box', img: typeof (x && x.img) === 'string' && /^https:\/\//.test(x.img) ? x.img.slice(0, 600) : '', pid: typeof (x && x.pid) === 'string' ? x.pid.slice(0, 60) : '', w: Math.max(0, Math.min(10000, Math.round(+((pv.w || [])[i]) || 0))) })).filter(x => x.t && x.w > 0) : [];
   if (!P.length) P = GR_PRIZES.map(([k, w, t, d], i) => ({ i, t, d, ic: k, w, k }));
@@ -795,7 +799,10 @@ function grCfg(ev, priv) { const g = (ev && ev.gr) || {}, pv = priv || {};
   let games = list.map(m => ({ m, w: list.length === 1 ? 1 : Math.max(0, Math.min(10000, Math.round(+((pv.gw || {})[m]) || 0))) })).filter(x => x.w > 0); if (!games.length) games = [{ m: list[0] || 'rain', w: 1 }];
   const lv = P.map((x, k) => ({ ...x, k0: k })).sort((a, b) => (b.w - a.w) || (a.k0 - b.k0)); // 關卡順序：越常見越前面
   const lm = Math.max(1, Math.min(3, +pv.lm || 1)); // 會爆的遊戲：除了最常見的獎，其他獎品機率 ×lm（總和不變，多出來的從最常見的獎扣）
-  return { p, P, nil, games, lv, mode: games[0].m, lm }; }
+  const tw = P.reduce((a, x) => a + x.w, 0) + nil, rare = new Set(P.filter(x => tw > 0 && x.w / tw < GR_RARE).map(x => x.i));
+  return { p, P, nil, games, lv, mode: games[0].m, lm, rare }; }
+const grIsRare = (c, i) => !!(c && c.rare && i != null && c.rare.has(+i));
+const grNoRare = c => { const P = c.P.filter(x => !c.rare.has(x.i)); return P.length ? { ...c, P } : c; };
 function grLadW(c) { if (!(c.lm > 1) || c.P.length < 2) return c; const top = c.lv[0].i, tot = c.P.reduce((a, x) => a + x.w, 0); const P = c.P.map(x => x.i === top ? x : { ...x, w: Math.round(x.w * c.lm) }); const rare = P.reduce((a, x) => a + (x.i === top ? 0 : x.w), 0);
   return { ...c, P: P.map(x => x.i === top ? { ...x, w: Math.max(0, tot - rare) } : x) }; }
 const grOut = x => ({ i: x.i, k: x.k || ('p' + x.i), t: x.t, d: x.d, ic: x.ic, ...(x.img ? { img: x.img } : {}), ...(x.pid ? { pid: x.pid } : {}) });
@@ -807,21 +814,21 @@ const grNil = (mode, now) => ({ mode, nil: true, t: '銘謝惠顧', at: now });
 function grGame(c) { const cr = require('crypto'), tot = c.games.reduce((a, x) => a + x.w, 0); let r = cr.randomInt(tot); for (const x of c.games) { if (r < x.w) return x.m; r -= x.w; } return c.games[0].m; }
 // 擲骰：沒觸發回 null；觸發回 { pub（公開給畫面）, sec（只放伺服器的答案）}
 const GR_NILG = ['crash', 'cross', 'pump']; // 只有開飛機、刺蝟過馬路、熊貓吹氣球會有「銘謝惠顧」，其他遊戲一定有獎
-function grRoll(ev, priv) { const cr = require('crypto'), c0 = grCfg(ev, priv), now = Date.now(); if (cr.randomInt(1000) >= c0.p) return null; const m = grGame(c0), c = GR_NILG.includes(m) ? c0 : { ...c0, nil: 0 };
+function grRoll(ev, priv, noRare) { const cr = require('crypto'), cA = grCfg(ev, priv), at = Date.now(), now = at + GR_INTRO; if (cr.randomInt(1000) >= cA.p) return null; const c0 = noRare ? grNoRare(cA) : cA, m = grGame(c0), c = GR_NILG.includes(m) ? c0 : { ...c0, nil: 0 }; const go = { at, go: now };
   if (GR_LADDER.includes(m)) { const N = c.lv.length, x = grDraw(grLadW(c)), L = x ? c.lv.findIndex(y => y.i === x.i) + 1 : 0, lvl = c.lv.map(y => y.i);
     if (m === 'crash') { const t0 = now + GR_CRASH_CD, step = GR_CRASH_STEP, crashT = L >= N ? null : t0 + L * step + 150 + cr.randomInt(step - 300);
-      return { pub: { mode: 'crash', st: 'play', lv: 0, n: N, lvl, t0, step, by: t0 + N * step + 1500, at: now }, sec: { L, crashT, at: now } }; }
-    return { pub: { mode: m, st: 'play', lv: 0, n: N, lvl, by: now + GR_STEP_MS, at: now }, sec: { L, at: now } }; }
-  if (m === 'fish') { const rods = [0, 1, 2].map(() => { const x = grDraw(c); return x ? grOut(x) : { nil: true, t: '銘謝惠顧' }; }); return { pub: { mode: 'fish', n: 3, pickBy: now + GR_FISH_MS, pick: null, at: now }, sec: { rods, at: now } }; }
+      return { pub: { mode: 'crash', st: 'play', lv: 0, n: N, lvl, t0, step, by: t0 + N * step + 1500, ...go }, sec: { L, crashT, at } }; }
+    return { pub: { mode: m, st: 'play', lv: 0, n: N, lvl, by: now + GR_STEP_MS, ...go }, sec: { L, at } }; }
+  if (m === 'fish') { const rods = [0, 1, 2].map(() => { const x = grDraw(c); return x ? grOut(x) : { nil: true, t: '銘謝惠顧' }; }); return { pub: { mode: 'fish', n: 3, pickBy: now + GR_FISH_MS, pick: null, ...go }, sec: { rods, at } }; }
   const x = grDraw(c), ord = m === 'plinko' ? { lvl: c.lv.map(y => y.i) } : {}; // 彈珠台：常見的放中間、稀有的放兩邊（只給順序，不給機率）
-  return { pub: x ? { mode: m, ...grOut(x), ...ord, at: now } : { ...grNil(m, now), ...ord }, sec: null }; }
+  return { pub: x ? { mode: m, ...grOut(x), ...ord, ...go } : { ...grNil(m, at), ...ord, go: now }, sec: null }; }
 const grOn = (ev, shop) => !!(ev && ev.gr && ev.gr.on && (!ev.gr.by || ev.gr.by === shop));
 const grLot = g => ({ mode: g.mode || 'rain', k: g.k, t: g.t, d: g.d || '', ic: g.ic || g.k, i: g.i == null ? null : g.i, img: g.img || '', gpid: g.pid || '' });
 // 闖關結算：win＝拿第 lv 關的獎品；bust／none＝沒有獎品
 function grEnd(cur, g, st, lv, sec, LV, now) { const out = { ...g, st, lv, L: sec ? sec.L : null, endAt: now }; if (st === 'win' && LV[lv - 1]) Object.assign(out, grOut(LV[lv - 1])); if (st === 'bust') out.bustLv = lv + 1;
   return { cur: { ...cur, gift: out, gapUntil: now + GR_END }, lot: st === 'win' && LV[lv - 1] ? grLot({ ...grOut(LV[lv - 1]), mode: g.mode }) : null }; }
 // 一個動作（前進／收手／看飛機爆了沒）；LV＝關卡順序的獎品
-function grMove(cur, g, sec, LV, a, uid, now) { if (!g || g.st !== 'play') return { res: 'over' };
+function grMove(cur, g, sec, LV, a, uid, now) { if (!g || g.st !== 'play') return { res: 'over' }; if (g.go && now < g.go - 500 && g.mode !== 'crash') return { res: 'early' };
   if (g.mode === 'crash') { const reach = Math.min(g.n, Math.floor((now - g.t0) / g.step));
     if (sec.crashT && now >= sec.crashT) return { res: 'bust', ...grEnd(cur, g, 'bust', Math.floor((sec.crashT - g.t0) / g.step), sec, LV, now) };
     if (a === 'stop') { if (uid !== cur.top.uid) return { res: 'notyou' }; if (reach < 1) return { res: 'early' }; return { res: 'win', ...grEnd(cur, g, 'win', reach, sec, LV, now) }; }
@@ -835,9 +842,12 @@ function grMove(cur, g, sec, LV, a, uid, now) { if (!g || g.st !== 'play') retur
   return { res: 'ok', cur: { ...cur, gift: { ...g, lv: nx, mvAt: now } } }; }
 // 時間到還在玩：飛機看有沒有爆／到頂；闖關型＝自動收手
 function grAuto(cur, g, sec, LV, now) { if (g.mode === 'crash') { const r = grMove(cur, g, sec, LV, 'poll', '', Math.max(now, g.by)); return r.cur ? r : grEnd(cur, g, 'win', g.n, sec, LV, now); }
-  return g.lv > 0 ? grEnd(cur, g, 'win', g.lv, sec, LV, now) : grEnd(cur, g, 'none', 0, sec, LV, now); }
+  // 會爆的遊戲時間到：領「目前這一關」的獎品；一關都還沒走的話，系統幫他走第 1 關（走得過就領第 1 關）
+  if (g.lv > 0) return grEnd(cur, g, 'win', g.lv, sec, LV, now); return sec && sec.L >= 1 ? grEnd(cur, g, 'win', 1, sec, LV, now) : grEnd(cur, g, 'none', 0, sec, LV, now); }
 const grLV = (c, g) => Array.isArray(g && g.lvl) ? g.lvl.map(i => c.P.find(x => x.i === i)).filter(Boolean) : c.lv;
-exports._gr = { grRoll, grCfg, grLadW, grPick, grDraw, GR_PRIZES, grOn, GR_FISH_MS, grMove, grAuto, grEnd, grLV };
+const grRareRef = eref => eref.collection('gsec').doc('rare');
+const grRareMark = (tx, eref, uid) => { if (uid) tx.set(grRareRef(eref), { u: { [uid]: Date.now() } }, { merge: true }); };
+exports._gr = { grRoll, grCfg, grLadW, grPick, grDraw, GR_PRIZES, grOn, GR_FISH_MS, grMove, grAuto, grEnd, grLV, grIsRare, grNoRare, GR_INTRO };
 const lvSnipe = e => e.snipe != null && e.snipe !== '' && isFinite(+e.snipe) ? Math.max(0, Math.min(120, +e.snipe)) : 10; // 防尾刀秒數：0＝不延長
 function lvStep(ev, amt) { if (+ev.step > 0) return +ev.step; return amt < 1000 ? 50 : amt < 3000 ? 100 : amt < 10000 ? 200 : amt < 30000 ? 500 : 1000; }
 async function lvLots(id) { const s = await db.collection('lives/' + id + '/lots').where('status', 'in', ['ok', 'wait', 'live', 'sold', 'pass']).get();
@@ -878,12 +888,12 @@ async function lvAdvance(id) {
     if (cur.gapUntil) { if (now < cur.gapUntil) return;
       // 闖關型：時間到了還在玩 → 自動結算
       if (cur.gift && GR_LADDER.includes(cur.gift.mode) && cur.gift.st === 'play') { const ss = await tx.get(eref.collection('gsec').doc(cur.lid)), ps = await tx.get(eref.collection('gsec').doc('cfg'));
-        if (ss.exists) { const r = grAuto(cur, cur.gift, ss.data(), grLV(grCfg(ev, ps.exists ? ps.data() : null), cur.gift), now); if (r.lot) tx.update(eref.collection('lots').doc(cur.lid), { gift: r.lot }); tx.update(eref, { cur: r.cur, now }); return; } }
+        if (ss.exists) { const cf = grCfg(ev, ps.exists ? ps.data() : null), r = grAuto(cur, cur.gift, ss.data(), grLV(cf, cur.gift), now); if (r.lot) { tx.update(eref.collection('lots').doc(cur.lid), { gift: r.lot }); if (grIsRare(cf, r.lot.i)) grRareMark(tx, eref, cur.top && cur.top.uid); } tx.update(eref, { cur: r.cur, now }); return; } }
       // 釣魚：時間到了得標者還沒選 → 系統幫他隨機選一支，再多停一下讓大家看結果
-      if (cur.gift && cur.gift.mode === 'fish' && cur.gift.pick == null) { const ss = await tx.get(eref.collection('gsec').doc(cur.lid)); const rods = ss.exists ? ss.data().rods : null;
+      if (cur.gift && cur.gift.mode === 'fish' && cur.gift.pick == null) { const ss = await tx.get(eref.collection('gsec').doc(cur.lid)), ps = await tx.get(eref.collection('gsec').doc('cfg')); const rods = ss.exists ? ss.data().rods : null;
         if (rods && rods.length) { const k = require('crypto').randomInt(rods.length), r = rods[k];
-          if (!r.nil) tx.update(eref.collection('lots').doc(cur.lid), { gift: grLot({ ...r, mode: 'fish' }) });
-          tx.update(eref, { cur: { ...cur, gift: { ...cur.gift, ...r, pick: k, auto: true, all: rods, pickedAt: now }, gapUntil: now + GR_REVEAL }, now }); return; } }
+          if (!r.nil) { tx.update(eref.collection('lots').doc(cur.lid), { gift: grLot({ ...r, mode: 'fish' }) }); if (grIsRare(grCfg(ev, ps.exists ? ps.data() : null), r.i)) grRareMark(tx, eref, cur.top && cur.top.uid); }
+          tx.update(eref, { cur: { ...cur, gift: { ...cur.gift, ...r, pick: k, auto: true, all: rods, pickedAt: now }, gapUntil: now + GR_FISH_AFTER }, now }); return; } }
       const done = new Set(lots.filter(l => l.status === 'sold' || l.status === 'pass').map(l => l.id)); done.add(cur.lid);
       const { nx, gone } = await pick(done); markGone(gone);
       if (!nx) { tx.update(eref, { phase: 'done', doneAt: now, cur: { ...cur, over: true }, now }); return; }
@@ -891,9 +901,10 @@ async function lvAdvance(id) {
     if (now < cur.endsAt) return;
     // 結標：伺服器時間已超過結束時間，之後的出價都不會被接受
     const lref = eref.collection('lots').doc(cur.lid);
-    let roll = null; if (cur.top && grOn(ev, cur.shop)) { const ps = await tx.get(eref.collection('gsec').doc('cfg')); roll = grRoll(ev, ps.exists ? ps.data() : null); }
-    const gift = roll ? roll.pub : null, lad = gift && GR_LADDER.includes(gift.mode), ex = gift ? (lad ? gift.by - now + GR_END : gift.mode === 'fish' ? GR_FISH_MS + GR_EXTRA.fish : (GR_EXTRA[gift.mode] || 9000)) : 0;
+    let roll = null, cfR = null; if (cur.top && grOn(ev, cur.shop)) { const ps = await tx.get(eref.collection('gsec').doc('cfg')), rs = await tx.get(grRareRef(eref)); cfR = grCfg(ev, ps.exists ? ps.data() : null); const got = rs.exists && rs.data().u && rs.data().u[cur.top.uid]; roll = grRoll(ev, ps.exists ? ps.data() : null, !!got); }
+    const gift = roll ? roll.pub : null, lad = gift && GR_LADDER.includes(gift.mode), ex = gift ? (lad ? gift.by - now + GR_END : GR_INTRO + (gift.mode === 'fish' ? GR_FISH_MS + GR_EXTRA.fish : (GR_EXTRA[gift.mode] || 9000))) : 0;
     if (roll && roll.sec) tx.set(eref.collection('gsec').doc(cur.lid), roll.sec);
+    if (gift && gift.mode !== 'fish' && !lad && !gift.nil && grIsRare(cfR, gift.i)) grRareMark(tx, eref, cur.top.uid);
     if (cur.top) { tx.update(lref, { status: 'sold', final: cur.top.amt, winner: cur.top.uid, n: cur.n || 0, endedAt: now, ...(gift && gift.mode !== 'fish' && !lad && !gift.nil ? { gift: grLot(gift) } : {}) }); result = { sold: true, lot: cur, gift }; }
     else { tx.update(lref, { status: 'pass', n: 0, endedAt: now }); result = { sold: false, lot: cur }; }
     tx.update(eref, { cur: { ...cur, gapUntil: Math.max(cur.endsAt + LV_GAP + ex, now + 2000 + ex), result: cur.top ? 'sold' : 'pass', ...(gift ? { gift } : {}) }, now, ...(gift ? { nGift: admin.firestore.FieldValue.increment(1) } : {}), [cur.top ? 'nSold' : 'nPass']: admin.firestore.FieldValue.increment(1), ...(cur.top ? { gmv: admin.firestore.FieldValue.increment(cur.top.amt) } : {}) });
@@ -988,11 +999,13 @@ exports.livePick = onDocumentCreated({ document: 'livePick/{id}', ...HOT }, asyn
       if (!cur || cur.lid !== b.lid || !cur.gift || cur.gift.mode !== 'fish') return { res: 'gone' };
       if (!cur.top || cur.top.uid !== b.uid) return { res: 'notyou' };
       if (cur.gift.pick != null) return { res: 'picked', pick: cur.gift.pick };
+      if (cur.gift.go && now < cur.gift.go - 500) return { res: 'early' };
       const k = Math.floor(+b.rod); if (!(k >= 0 && k < 3)) return { res: 'bad' };
-      const ss = await tx.get(eref.collection('gsec').doc(cur.lid)); const rods = ss.exists ? ss.data().rods : null; if (!rods || !rods[k]) return { res: 'gone' };
+      const ss = await tx.get(eref.collection('gsec').doc(cur.lid)), ps = await tx.get(eref.collection('gsec').doc('cfg')); const rods = ss.exists ? ss.data().rods : null; if (!rods || !rods[k]) return { res: 'gone' };
       const r = rods[k];
-      if (!r.nil) tx.update(eref.collection('lots').doc(cur.lid), { gift: grLot({ ...r, mode: 'fish' }) });
-      tx.update(eref, { cur: { ...cur, gift: { ...cur.gift, ...r, pick: k, all: rods, pickedAt: now }, gapUntil: Math.max(cur.gapUntil || 0, now + GR_REVEAL) }, now });
+      if (!r.nil) { tx.update(eref.collection('lots').doc(cur.lid), { gift: grLot({ ...r, mode: 'fish' }) }); if (grIsRare(grCfg(e, ps.exists ? ps.data() : null), r.i)) grRareMark(tx, eref, b.uid); }
+      // 選好竿子：收線＋揭曉大約 16 秒，揭曉完就換下一件（不用等原本選竿的時間跑完）
+      tx.update(eref, { cur: { ...cur, gift: { ...cur.gift, ...r, pick: k, all: rods, pickedAt: now }, gapUntil: now + GR_FISH_AFTER }, now });
       return { res: 'ok', pick: k }; });
     await done(out);
   } catch (x) { logger.warn('livePick', String(x)); await done({ res: 'err' }); }
@@ -1006,7 +1019,8 @@ exports.liveMove = onDocumentCreated({ document: 'liveMove/{id}', ...HOT }, asyn
       if (!cur || cur.lid !== b.lid || !cur.gift || !GR_LADDER.includes(cur.gift.mode)) return { res: 'gone' };
       if (cur.gift.st !== 'play') return { res: 'over' };
       const ss = await tx.get(eref.collection('gsec').doc(cur.lid)), ps = await tx.get(eref.collection('gsec').doc('cfg')); if (!ss.exists) return { res: 'gone' };
-      const r = grMove(cur, cur.gift, ss.data(), grLV(grCfg(e, ps.exists ? ps.data() : null), cur.gift), b.a, b.uid, now);
+      const cf = grCfg(e, ps.exists ? ps.data() : null), r = grMove(cur, cur.gift, ss.data(), grLV(cf, cur.gift), b.a, b.uid, now);
+      if (r.lot && grIsRare(cf, r.lot.i)) grRareMark(tx, eref, cur.top && cur.top.uid);
       if (r.cur && b.x != null && isFinite(+b.x)) r.cur.gift.mx = Math.max(0, Math.min(99, Math.floor(+b.x))); // 挖寶：挖了哪一格，讓旁觀者畫在同一格
       if (r.lot) tx.update(eref.collection('lots').doc(cur.lid), { gift: r.lot }); if (r.cur) tx.update(eref, { cur: r.cur, now });
       return { res: r.res, lv: r.cur ? r.cur.gift.lv : null }; });

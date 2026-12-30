@@ -29,7 +29,9 @@ g = { mode: 'pump', st: 'play', lv: 2, n: 3 }; r = G.grMove(cur(g), g, { L: 3 },
 g = { mode: 'mines', st: 'bust', lv: 1, n: 3 }; r = G.grMove(cur(g), g, { L: 1 }, P, 'go', 'U2', now); ok(r.res === 'over', '已經結束：不能再按');
 // 時間到自動結算
 g = { mode: 'mines', st: 'play', lv: 1, n: 3 }; r = G.grAuto(cur(g), g, { L: 3 }, P, now); ok(r.cur.gift.st === 'win' && r.cur.gift.t === '介質', '時間到還沒收手：自動用目前的關卡領獎');
-g = { mode: 'mines', st: 'play', lv: 0, n: 3 }; r = G.grAuto(cur(g), g, { L: 3 }, P, now); ok(r.cur.gift.st === 'none', '時間到一關都沒過：沒有獎品');
+g = { mode: 'mines', st: 'play', lv: 0, n: 3 }; r = G.grAuto(cur(g), g, { L: 3 }, P, now); ok(r.cur.gift.st === 'win' && r.cur.gift.lv === 1 && r.lot && r.lot.t === P[0].t, '時間到一關都沒動：系統幫忙走第 1 關，領第 1 關的獎品（不是最高）');
+g = { mode: 'mines', st: 'play', lv: 2, n: 3 }; r = G.grAuto(cur(g), g, { L: 3 }, P, now); ok(r.cur.gift.st === 'win' && r.cur.gift.lv === 2 && r.lot.t === P[1].t, '時間到停在第 2 關：領第 2 關（目前這關）的獎品，不是最高');
+g = { mode: 'cross', st: 'play', lv: 0, n: 3 }; r = G.grAuto(cur(g), g, { L: 0 }, P, now); ok(r.cur.gift.st === 'none', '時間到、第 1 關就會爆的情況：沒有獎品');
 // 飛機
 const st = G.GR_CRASH_STEP, t0 = now; g = { mode: 'crash', st: 'play', lv: 0, n: 3, t0, step: st, by: t0 + 3 * st + 1500 };
 sec = { L: 1, crashT: t0 + st + 1000 };

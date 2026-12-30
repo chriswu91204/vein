@@ -4730,6 +4730,37 @@ body #playTabs.pt-story .ptb.hot>small{color:#B8430A!important}
 @media (prefers-reduced-motion:reduce){.gmx-c.shk,.gmx-c.shk2,.gmx-card{animation:none!important}}
 .gmx-wbox.gmx-scene{border:0!important;box-shadow:none!important;background:none!important}.gmx-wbox.gmx-scene::after{display:none}
 .gmx-left:empty{display:none!important}
+/* 觸發小遊戲開場 */
+.gm-intro .gmi{position:absolute;inset:0;display:grid;place-items:center;padding:calc(54px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));z-index:2}
+.gm-intro .gmi>div{grid-area:1/1;width:min(100%,420px);display:grid;justify-items:center;text-align:center;color:#F4EFE4}
+.gm-intro .gmi>div.in{animation:gmiIn .45s cubic-bezier(.2,1.25,.3,1) both}
+.gmi-hit{gap:12px;position:relative}.gmi-hit>.gi{width:120px!important;height:120px!important;animation:gmiBounce 1s ease-in-out infinite;filter:drop-shadow(0 10px 30px rgba(200,169,106,.55))}
+.gmi-hit b{font-size:42px;font-weight:900;letter-spacing:.04em;background:linear-gradient(180deg,#FFF6DC,#F3E6C4 40%,#C8A96A);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(200,169,106,.5))}
+.gmi-hit small{font-size:15px;color:#E6CF9C;font-weight:700}
+.gmi-rays{position:absolute;left:50%;top:60px;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(rgba(243,230,196,.16) 0 9deg,transparent 9deg 22deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:gmiRot 9s linear infinite;pointer-events:none;z-index:-1}
+.gmi-k{margin:0 0 6px;font-size:16px;font-weight:800;color:#E6CF9C;letter-spacing:.06em}
+.gmi-ring{position:relative;width:min(92vw,330px);height:min(92vw,330px)}
+.gmi-t{position:absolute;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:20px;display:grid;place-items:center;align-content:center;gap:2px;background:linear-gradient(180deg,#232226,#141417);border:1.5px solid rgba(200,169,106,.35);box-shadow:0 8px 20px rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s,background .08s}
+.gmi-t>.gi{width:40px!important;height:40px!important}.gmi-t small{font-size:11px;font-weight:800;color:#CFC6B4;line-height:1}
+.gmi-t.lit{transform:scale(1.18);background:linear-gradient(180deg,#F3E6C4,#C8A96A);border-color:#FFF6DC;box-shadow:0 0 0 3px rgba(210,255,0,.85),0 0 30px rgba(243,230,196,.7)}.gmi-t.lit small{color:#14110A}
+.gmi-ring.done .gmi-t:not(.win){opacity:.35;transform:scale(.9)}.gmi-t.win{animation:gmiWin .7s ease-in-out infinite alternate}
+.gmi-hub{position:absolute;left:50%;top:50%;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:50%;display:grid;place-items:center;align-content:center;gap:2px;background:radial-gradient(circle at 35% 30%,#3A2F1A,#111);border:2px solid #C8A96A;box-shadow:0 0 40px rgba(200,169,106,.35)}
+.gmi-hub b{font-size:34px;font-weight:900;color:#F3E6C4}.gmi-hub small{font-size:12px;color:#CFC6B4;font-weight:700}.gmi-hub.win{animation:gmiIn .5s cubic-bezier(.2,1.4,.3,1) both;background:radial-gradient(circle at 35% 30%,#F3E6C4,#C8A96A);border-color:#FFF6DC}.gmi-hub.win b{font-size:17px;color:#14110A}.gmi-hub.win>.gi{width:56px!important;height:56px!important}
+.gmi-tut{gap:10px}.gmi-tt{display:flex;align-items:center;gap:10px}.gmi-tt>.gi{width:44px!important;height:44px!important}.gmi-tt span{display:grid;justify-items:start;gap:3px}.gmi-tt b{font-size:24px;font-weight:900;color:#FFF8EA}
+.gmi-tt em{font-style:normal;font-size:12px;font-weight:800;background:#1F5E45;color:#fff;border-radius:999px;padding:2px 9px}.gmi-tt em.lad{background:#B4463C}
+.gmi-vid{width:min(54vw,200px);aspect-ratio:390/845;max-height:38vh;border-radius:18px;overflow:hidden;border:1.5px solid rgba(200,169,106,.6);box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 30px rgba(200,169,106,.2);background:#0F1115}.gmi-vid video{width:100%;height:100%;object-fit:cover;display:block}
+.gmi-steps{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:7px;width:100%}
+.gmi-st{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(200,169,106,.22);color:#B9B09E;font-size:14.5px;font-weight:700;transition:all .3s}
+.gmi-st em{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;background:rgba(200,169,106,.25);color:#F3E6C4}
+.gmi-st.on{background:linear-gradient(90deg,rgba(210,255,0,.16),rgba(255,255,255,.06));border-color:#D2FF00;color:#FFF8EA;transform:scale(1.03)}.gmi-st.on em{background:#D2FF00;color:#0A0B0D}
+.gmi-note{margin:2px 0 0;font-size:13px;color:#E6CF9C;font-weight:700}
+.gmi-cd{position:absolute;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none;background:radial-gradient(circle,rgba(0,0,0,.35),transparent 60%)}
+.gmi-cd b{font-size:120px;font-weight:900;color:#D2FF00;text-shadow:0 0 40px rgba(210,255,0,.6),0 6px 0 rgba(0,0,0,.4)}.gmi-cd.gogo b{font-size:64px;color:#F3E6C4;text-shadow:0 0 40px rgba(243,230,196,.7)}
+.gmi-cd.pop b{animation:gmiCd .9s cubic-bezier(.2,1.3,.3,1) both}
+@keyframes gmiIn{from{opacity:0;transform:scale(.8) translateY(14px)}}@keyframes gmiBounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}@keyframes gmiRot{to{transform:rotate(360deg)}}
+@keyframes gmiWin{from{transform:scale(1.12)}to{transform:scale(1.26)}}@keyframes gmiCd{0%{opacity:0;transform:scale(2.2)}40%{opacity:1;transform:scale(.95)}100%{opacity:.9;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.gm-intro *{animation:none!important;transition:none!important}}
+
 /* 去背圖示（禮物、角色）：不管彩蛋主題有沒有載入，都照框框大小等比例縮放 */
 .gi.gi-img,.gri.gri-art{display:inline-block;flex:none;overflow:hidden}.gi-img img,.gri-art img{display:block;width:100%;height:100%;object-fit:contain}
 /* ===== 拍賣會：小遊戲玩法說明 ===== */
@@ -15987,12 +16018,56 @@ const GT_V='20261226c'; let GTP=null, GT_RAB=false;
 function gtLoad(){ if(GTP) return GTP; if(!document.getElementById('gt-css')){ const l=document.createElement('link'); l.id='gt-css'; l.rel='stylesheet'; l.href='/css/game-theme.css?v='+GT_V; document.head.append(l); }
   try{ const im=new Image(); im.onload=()=>{ GT_RAB=true; }; im.src='/assets/games/rabbit.webp?v='+GT_V; }catch(e){}
   GTP=window.gsap?Promise.resolve(window.gsap):new Promise(res=>{ const s=document.createElement('script'); s.src='/js/vendor/gsap.min.js?v=3.15.1'; s.async=true; s.onload=()=>res(window.gsap||null); s.onerror=()=>res(null); document.head.append(s); }); return GTP; }
+// 觸發小遊戲的開場（伺服器的 gift.at → gift.go，約 11 秒，大家看到同一個畫面）：
+// ① 「觸發小遊戲！」 → ② 輪盤一直跳格子、慢慢停在這次的遊戲 → ③ 輪播玩法教學（實機影片＋步驟） → ④ 3、2、1 開始，接著進遊戲
+const GR_TUT={rain:['🎁 禮物盒會從天上砸下來','👆 連點 3 下把它拆開','🏆 裡面就是你的獎品'],slot:['🎰 拉下拉桿','✋ 三個滾輪一個一個按「停」','🏆 停在哪個獎就拿哪個'],wheel:['👆 按住按鈕蓄力','🎡 放開讓轉盤轉起來','🏆 指針停在哪格就拿哪格'],
+  plinko:['👈 👉 左右拖兔子選位置','⚪ 放下彈珠','🏆 掉進哪一格就拿哪一格'],fish:['🎣 從三支釣竿選一支','👆 連點收線把魚拉上來','👀 釣起後公開另外兩支會釣到什麼'],cross:['🦔 按「前進」跳過一條車道','🎁 每過一關，獎品更好','✋ 隨時按「收手」領目前這關的獎品，被車撞到就沒了'],
+  mines:['⛏️ 挖開土堆找橡實','🎁 每挖到一顆橡實過一關','✋ 隨時收手領目前的獎；挖到蛇就結束'],pump:['🐼 按「打氣」讓氣球變大','🎁 每打一次氣過一關','✋ 隨時收手領目前的獎；氣球破掉就沒了'],crash:['✈️ 飛機起飛後一直往上','🎁 飛越高獎品越好','🪂 隨時跳傘領目前的獎；爆炸就沒了']};
+function grIntro(c,ev,me,who){ const st=grOv('gm-intro','觸發小遊戲'), ov=st.ov; let g=c.gift; const m=g.mode||'rain', G0=grGames(ev), G=G0.includes(m)?G0:[...G0,m], tgt=G.indexOf(m), lad=GR_LAD.includes(m);
+  const at=+g.at||lvNow(), go=+g.go||lvNow(), now0=lvNow(), T=x=>Math.max(0,at+x-now0); // 以伺服器時間排程：晚進來的人直接跳到目前的階段
+  ov.querySelector('.gmx-x')?.remove();
+  // ① 觸發
+  const hit=h('div',{class:'gmi-hit'}, h('i',{class:'gmi-rays','aria-hidden':'true'}), gi('gift',96), h('b',{text:'觸發小遊戲！'}), h('small',{text:me?'🏆 你以 '+money(c.top?.amt||0)+' 得標！馬上抽一個遊戲':'🎉 '+who+' 以 '+money(c.top?.amt||0)+' 得標'}));
+  // ② 輪盤：外圈一格一格跳，越跳越慢，停在這次的遊戲
+  const ring=h('div',{class:'gmi-ring'}), tiles=G.map((k,i)=>{ const a=-Math.PI/2+i*2*Math.PI/G.length, R=118; const t=h('div',{class:'gmi-t',style:`left:calc(50% + ${Math.round(Math.cos(a)*R)}px);top:calc(50% + ${Math.round(Math.sin(a)*R)}px)`}, gi(GR_GI[k]||'gift',40), h('small',{text:GR_M[k]?.n||k})); ring.append(t); return t; });
+  const hub=h('div',{class:'gmi-hub'}, h('b',{text:'?'}), h('small',{text:'抽遊戲中'})); ring.append(hub);
+  const spin=h('div',{class:'gmi-spin',hidden:true}, h('p',{class:'gmi-k',text:'這次玩的遊戲是…'}), ring);
+  // ③ 教學
+  const steps=(GR_TUT[m]||[GR_HOW[m]?.[1]||'']).map((t,i)=>h('li',{class:'gmi-st'+(i?'':' on')}, h('em',{text:String(i+1)}), h('span',{text:t})));
+  const vid=document.createElement('video'); vid.muted=true; vid.loop=true; vid.playsInline=true; vid.setAttribute('playsinline',''); vid.setAttribute('muted',''); vid.preload='auto'; vid.poster='/assets/games/demo/'+m+'.jpg'; vid.src='/assets/games/demo/'+m+'.mp4';
+  const tut=h('div',{class:'gmi-tut',hidden:true}, h('div',{class:'gmi-tt'}, gi(GR_GI[m]||'gift',44), h('span',{}, h('b',{text:GR_M[m]?.n||'小遊戲'}), h('em',{class:lad?'lad':'',text:(GR_HOW[m]||['',''])[0]||''}))),
+    h('div',{class:'gmi-vid'}, vid), h('ol',{class:'gmi-steps'}, ...steps),
+    h('p',{class:'gmi-note',text:me?(lad?'⏰ 時間到沒動作：自動領「目前這一關」的獎品':'⏰ 時間到沒動作：系統會幫你玩'):'👀 '+who+' 要開始玩了，大家一起看'}));
+  const cd=h('div',{class:'gmi-cd',hidden:true}, h('b',{text:'3'}));
+  ov.append(h('div',{class:'gmi'}, hit, spin, tut), cd);
+  const show=el=>{ [hit,spin,tut].forEach(x=>x.hidden=x!==el); el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); };
+  // 時間軸
+  const tSpin=1800, tLand=4700, tTut=5600;
+  if(lvNow()<at+tSpin){ show(hit); SFX.pop(); st.later(()=>{ try{ GFX.sparkleEl(hit.querySelector('.gi'),{n:26,v:360,g:260,c:GX_GOLD||['#CFB277','#E4D4B4','#BD9442']}); gxFlash(ov,'rgba(243,230,196,.45)'); }catch(e){} },120); try{ navigator.vibrate?.([40,30,80]); }catch(e){} }
+  // 輪盤跳格子的時間表：總共跳 N 格（至少兩圈），間隔由快到慢，最後一格剛好是這次的遊戲
+  const n=G.length, hops=n*2+((tgt-0+n)%n)+1, sched=[]; { let t=0; for(let i=0;i<hops;i++){ const k=i/(hops-1); t+=55+Math.pow(k,2.6)*330; sched.push(t); } const sc=(tLand-tSpin)/sched[sched.length-1]; for(let i=0;i<sched.length;i++) sched[i]=tSpin+sched[i]*sc; }
+  st.later(()=>{ show(spin); sched.forEach((t,i)=>{ const at2=at+t-lvNow(); const go2=()=>{ tiles.forEach(x=>x.classList.remove('lit')); const tt=tiles[i%n]; tt.classList.add('lit'); if(i<hops-1) SFX.tick(Math.min(20,4+Math.round(i/hops*14))); }; if(at2>0) st.later(go2,at2); else if(i===hops-1) go2(); }); },T(tSpin));
+  st.later(()=>{ show(spin); tiles.forEach(x=>x.classList.remove('lit')); tiles[tgt].classList.add('lit','win'); ring.classList.add('done'); hub.replaceChildren(gi(GR_GI[m]||'gift',56), h('b',{text:GR_M[m]?.n||''})); hub.classList.add('win'); SFX.coin(); try{ GFX.sparkleEl(tiles[tgt],{n:18,v:260,c:GX_GOLD||['#CFB277','#E4D4B4']}); }catch(e){} },T(tLand));
+  st.later(()=>{ show(tut); vid.play()?.catch?.(()=>{}); },T(tTut));
+  // 步驟輪播
+  const stepMs=1500; steps.forEach((s,i)=>{ if(!i) return; st.later(()=>{ steps.forEach(x=>x.classList.remove('on')); s.classList.add('on'); SFX.soft?.(); },T(tTut+i*stepMs)); });
+  // ④ 倒數
+  [3,2,1].forEach((k,j)=>st.later(()=>{ cd.hidden=false; cd.firstChild.textContent=String(k); cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop'); SFX.tick(10+j*4); },Math.max(0,go-(3-j)*1000-now0)));
+  st.later(()=>{ cd.firstChild.textContent='開始！'; cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop','gogo'); },Math.max(0,go-250-now0));
+  st.upd=c2=>{ if(c2?.gift) { c=c2; g=c2.gift; } };
+  st.cur=()=>c; st.go=go; st.offs.push(()=>{ try{ vid.pause(); vid.removeAttribute('src'); vid.load(); }catch(e){} });
+  return st; }
+// 成交列上那行小字（跟著伺服器狀態更新）
+function grWonTxt(g){ if(!g) return ''; if(g.go&&lvNow()<g.go) return '🎰 觸發小遊戲！抽遊戲中…'; return g.mode==='fish'&&g.pick==null?'🎣 獲得魚餌！正在選釣竿…':g.nil?'🙈 彩蛋：銘謝惠顧':g.st==='play'?(GR_M[g.mode]||GR_M.rain).e+' 挑戰中…第 '+(g.lv||0)+' 關':g.st==='bust'?'💥 彩蛋挑戰爆掉了':g.st==='none'?'🙈 沒拿到彩蛋':(GR_M[g.mode||'rain']||GR_M.rain).e+' 彩蛋：'+grGiftT(g); }
 function grShow(c,ev){ gtLoad(); const me=c.top?.uid===S.me, who=me?'你':pubName(c.top?.uid,c.shop), m=c.gift?.mode||'rain'; return grShow0(c,ev,me,who,m); }
 function grShow0(c,ev,me,who,m){
   return m==='fish'?gmFish(c,ev,me,who):m==='slot'?gmSlot(c,ev,me,who):m==='wheel'?gmWheel(c,ev,me,who):m==='plinko'?gmPlinko(c,ev,me,who):m==='cross'?gmCross(c,ev,me,who):m==='crash'?gmCrash(c,ev,me,who):m==='mines'?gmMines(c,ev,me,who):m==='pump'?gmPump(c,ev,me,who):gmRain(c,ev,me,who); }
-function grCheck(ev){ if(ev?.gr?.on&&!GTP) (window.requestIdleCallback||setTimeout)(()=>gtLoad(),{timeout:3000}); const c=ev?.cur; if(!c||!c.gapUntil||c.result!=='sold'||!c.gift) return; const k=c.lid+':'+c.endsAt;
+function grCheck(ev){ if(ev?.gr?.on&&!GTP) (window.requestIdleCallback||setTimeout)(()=>gtLoad(),{timeout:3000}); const c=ev?.cur; if(!c||!c.gapUntil||c.result!=='sold'||!c.gift) return; { const w=document.querySelector('#livePage .gr-won'); const t=grWonTxt(c.gift); if(w&&w.textContent!==t) w.textContent=t; } const k=c.lid+':'+c.endsAt;
   if(LV.gx&&LV.gx.k===k){ try{ LV.gx.st.upd?.(c); }catch(e){} return; } if(LV.grSeen===k) return; LV.grSeen=k; if(lvNow()>c.gapUntil-1500) return;
-  if(LV.gx) try{ LV.gx.st.close(); }catch(e){} const st=grShow(c,ev); LV.gx={k,st}; }
+  if(LV.gx) try{ LV.gx.st.close(); }catch(e){}
+  // 剛觸發：先播開場（觸發→輪盤→教學→倒數），時間到才進遊戲
+  if(c.gift.go&&lvNow()<c.gift.go-400){ gtLoad(); const me=c.top?.uid===S.me, who=me?'你':pubName(c.top?.uid,c.shop); const it=grIntro(c,ev,me,who); LV.gx={k,st:it}; it.later(()=>{ const c2=it.cur(); it.close(); if(!document.getElementById('livePage')) return; const s2=grShow(c2,ev); LV.gx={k,st:s2}; },Math.max(0,c.gift.go-lvNow())); return; }
+  const st=grShow(c,ev); LV.gx={k,st}; }
 // 拍賣會畫面以伺服器為準：快照比手上的舊就不用；最後幾秒、時間到時主動向伺服器再要一次最新狀態（避免手機網路慢，看到自己領先但其實已經被別人超過）
 function lvApplyEv(d){ if(!d?.exists) return; const ev={id:d.id,...d.data(),kind:'live'}; const o=LV.ev;
   if(o&&o.id===ev.id&&(+o.now||0)>(+ev.now||0)) return; // 舊資料晚到：不要蓋掉新的
@@ -16002,7 +16077,7 @@ function lvFresh(key){ if(!LV.id||!S.db) return; LV.fr=LV.fr||{}; if(LV.fr[key])
 const lvSettling=c=>!!c&&!c.gapUntil&&!lvPrev(c)&&lvNow()>=c.endsAt;
 function lvOnEv(ev){ const c=ev.cur;
   if(c&&c.lid!==LV.lastLid){ lvSnap(); if(LV.lastLid!==null&&lvWatchSet().has(c.pid)){ navigator.vibrate?.([60,40,60]); evFx('🔔 輪到你關注的了！',(c.name||c.code||'')+' · 15 秒後開拍','live'); } LV.lastLid=c.lid; { const p0=S.plants.get(c.pid); lvSys('st'+c.lid,(+c.startedAt||lvNow()),'🔨 第 '+((c.i||0)+1)+' 件開拍：'+(p0?pName(p0):c.name||c.code||'植物')+' · 起拍 '+money(c.start||0)); } LV.photo=0; LV.feed=[]; LV.lastTop=null; LV.lastGap=false; LV.ext=c.ext||0; lvPaint(); lvSubBids(c.lid); return; }
-  if(c&&c.gapUntil&&!LV.lastGap){ LV.lastGap=true; lvSys('rs'+c.lid,(+c.endsAt||lvNow())+1,c.result==='sold'?'🏆 成交！'+pubName(c.top?.uid,c.shop)+' 以 '+money(c.top?.amt||0)+' 得標':'💨 流標，下一件馬上開始'); lvPaint(); if(c.result==='sold'){ const p=S.plants.get(c.pid); evFx((c.top?.uid===S.me?(c.gift?'':'🏆 ')+'你得標了！':'成交！'),(p?pName(p):c.code||'')+' · '+money(c.top?.amt||0),c.gift?'gold':'live'); } return; }
+  if(c&&c.gapUntil&&!LV.lastGap){ LV.lastGap=true; lvSys('rs'+c.lid,(+c.endsAt||lvNow())+1,c.result==='sold'?'🏆 成交！'+pubName(c.top?.uid,c.shop)+' 以 '+money(c.top?.amt||0)+' 得標':'💨 流標，下一件馬上開始'); lvPaint(); if(c.result==='sold'&&!(c.gift?.go&&lvNow()<c.gift.go)){ const p=S.plants.get(c.pid); evFx((c.top?.uid===S.me?(c.gift?'':'🏆 ')+'你得標了！':'成交！'),(p?pName(p):c.code||'')+' · '+money(c.top?.amt||0),c.gift?'gold':'live'); } return; }
   if(c&&c.top&&(!LV.lastTop||LV.lastTop.amt!==c.top.amt)){ const prev=LV.lastTop; LV.lastTop=c.top; resolveNames([c.top.uid]); lvBump(prev,c.top); }
   lvFeed();
   if(c&&(c.ext||0)>LV.ext){ LV.ext=c.ext||0; const t=$('#livePage .lv-ext'); if(t){ t.textContent='⏱ 防尾刀！+'+lvSn(ev)+' 秒'; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); } const cd=$('#livePage .lv-cd'); if(cd){ cd.classList.remove('extf'); void cd.offsetWidth; cd.classList.add('extf'); } }
@@ -16200,7 +16275,7 @@ function lvPaint(){ const box=$('#livePage'), ev=LV.ev; if(!box||!ev) return; co
   const imgs=lot.vid?h('div',{class:'lv-ph lv-vid'}, h('video',{src:lot.vid,autoplay:true,muted:true,loop:true,playsinline:true,'webkit-playsinline':'',preload:'auto',poster:p?cover(p):''}), h('span',{class:'lv-vtag',text:'🎬 影片'})):h('div',{class:'lv-ph'}, ...M.slice(0,8).map((u,i)=>h('img',{src:u,alt:'',class:i===LV.photo%M.length?'on':''})), M.length>1?h('div',{class:'lv-dots'}, ...M.slice(0,8).map((_,i)=>h('i',{class:i===LV.photo%M.length?'on':''}))):null);
   clearInterval(LV.pt); if(!lot.vid&&M.length>1) LV.pt=setInterval(()=>{ const ph=$('#livePage .lv-ph'); if(!ph) return; LV.photo++; const n=Math.min(8,M.length), k=LV.photo%n; ph.querySelectorAll('img').forEach((im,i)=>im.classList.toggle('on',i===k)); ph.querySelectorAll('.lv-dots i').forEach((d,i)=>d.classList.toggle('on',i===k)); },3200);
   const gap=!!c.gapUntil;
-  const res=gap?h('div',{class:'lv-res '+(c.result==='sold'?'ok':'pass')}, c.result==='sold'?[h('b',{class:'lv-stampbig',text:'成交'}), h('span',{class:'lv-rs',text:(c.top?.uid===S.me?'🏆 你':pubName(c.top?.uid,c.shop))+' 以 '+money(c.top?.amt||0)+' 得標'}), c.gift?h('span',{class:'lv-rs gr-won',text:c.gift.mode==='fish'&&c.gift.pick==null?'🎣 獲得魚餌！正在選釣竿…':c.gift.nil?'🙈 彩蛋：銘謝惠顧':c.gift.st==='play'?(GR_M[c.gift.mode]||GR_M.rain).e+' 挑戰中…第 '+(c.gift.lv||0)+' 關':c.gift.st==='bust'?'💥 彩蛋挑戰爆掉了':c.gift.st==='none'?'🙈 沒拿到彩蛋':(GR_M[c.gift.mode||'rain']||GR_M.rain).e+' 彩蛋：'+grGiftT(c.gift)}):null, h('small',{text:'下一件馬上開始…'})]:[h('b',{class:'lv-stampbig',text:'流標'}), h('small',{text:'下一件馬上開始…'})]):null;
+  const res=gap?h('div',{class:'lv-res '+(c.result==='sold'?'ok':'pass')}, c.result==='sold'?[h('b',{class:'lv-stampbig',text:'成交'}), h('span',{class:'lv-rs',text:(c.top?.uid===S.me?'🏆 你':pubName(c.top?.uid,c.shop))+' 以 '+money(c.top?.amt||0)+' 得標'}), c.gift?h('span',{class:'lv-rs gr-won',text:grWonTxt(c.gift)}):null, h('small',{text:'下一件馬上開始…'})]:[h('b',{class:'lv-stampbig',text:'流標'}), h('small',{text:'下一件馬上開始…'})]):null;
   const pvEl=h('div',{class:'lv-pv',hidden:true}, h('small',{text:'下一件 · 先看看照片和履歷'}), h('b',{text:'15'}), h('span',{text:'秒後開拍 · 起拍 '+money(c.start||0)}), h('button',{type:'button',class:'lv-pvh',onclick:()=>lvHist(c.pid),text:'📜 看履歷'}));
   const stage=h('div',{class:'lv-stage'}, imgs, grOn(ev,c.shop)&&!gap?grStamp(ev):null, pvEl, lvChatBox(), h('div',{class:'lv-lead2'}), h('div',{class:'lv-side'},
     h('button',{type:'button',class:'lv-cbtn',onclick:lvChatOpen}, h('i',{text:'💬'}), h('small',{text:'聊天'}), h('em',{class:'lv-cbn',hidden:true})),
@@ -16349,7 +16424,7 @@ function grEditor(d,x,shops){ const G=d.gr=d.gr||{on:false,by:''}; if(!Array.isA
     h('div',{class:'field'}, h('span',{text:'① 進遊戲的機率（每件得標，%）'}), h('div',{class:'row',style:'gap:8px;align-items:center'}, pIn, h('b',{text:'%'}), pOut)),
     h('div',{class:'field'}, h('span',{text:'② 要開哪些遊戲（打勾）＋出現比重'}), games),
     h('div',{class:'field'}, h('span',{text:'③ 獎池（所有遊戲共用，最多 8 個獎品）'}), list), sum,
-    h('div',{class:'field'}, h('span',{text:'④ 會爆的遊戲（過馬路／挖寶／吹氣球／開飛機）中獎機率倍數'}), (()=>{ const i=h('input',{type:'number',min:'1',max:'3',step:'0.1',inputmode:'decimal',value:String(G.lm||1),'aria-label':'會爆遊戲倍數'}); i.oninput=()=>{ G.lm=Math.max(1,Math.min(3,+i.value||1)); }; G.__lmIn=i; return h('div',{class:'row',style:'gap:8px;align-items:center'}, h('b',{text:'×'}), i, h('small',{class:'hint',text:'1＝跟其他遊戲一樣；1.5＝除了最常見的獎，其他獎品的機率都是一定有獎遊戲的 1.5 倍'})); })()),
+    h('div',{class:'field'}, h('span',{text:'④ 會爆的遊戲（過馬路／挖寶／吹氣球／開飛機）中獎機率倍數'}), h('p',{class:'hint',style:'color:#8A5A00;font-weight:700',text:'內部規則（不公開）：基本機率低於 3% 的獎品，同一場同一位得標者抽中過一次之後，就不會再抽到低於 3% 的獎品。'}), (()=>{ const i=h('input',{type:'number',min:'1',max:'3',step:'0.1',inputmode:'decimal',value:String(G.lm||1),'aria-label':'會爆遊戲倍數'}); i.oninput=()=>{ G.lm=Math.max(1,Math.min(3,+i.value||1)); }; G.__lmIn=i; return h('div',{class:'row',style:'gap:8px;align-items:center'}, h('b',{text:'×'}), i, h('small',{class:'hint',text:'1＝跟其他遊戲一樣；1.5＝除了最常見的獎，其他獎品的機率都是一定有獎遊戲的 1.5 倍'})); })()),
     field('對外說明（顯示在拍賣會頁）',txt), h('small',{class:'hint',text:'預覽：'}), pv,
     h('p',{class:'hint',text:'🔒 機率和比重只有管理員看得到，前台只會看到遊戲和獎品名稱。獎品會加進得標訂單，由提供彩蛋的賣場一起寄出。'}));
   const sy=()=>{ G.on=on.checked; body.hidden=!on.checked; }; on.addEventListener('change',sy); sel.addEventListener('change',()=>{ G.by=sel.value; }); sy(); drawG(); drawL(); paintP(); prev();
