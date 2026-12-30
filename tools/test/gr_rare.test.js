@@ -1,4 +1,4 @@
-// 內部規則：基本機率低於 3% 的獎品，同一場同一位得標者抽中過一次後，就不會再抽到低於 3% 的獎品（不公開）
+// 抽籤袋（每種遊戲輪過一次才重複）＋內部規則：基本機率低於 3% 的獎品，同一場同一位得標者抽中過一次後，就不會再抽到低於 3% 的獎品（不公開）
 const fs = require('fs'), path = require('path'); let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(c ? '✓' : '✗', m); };
 const src = fs.readFileSync(path.join(__dirname, '../../push/index.js'), 'utf8');
 const blk = src.slice(src.indexOf('const GR_PRIZES'), src.indexOf('exports._gr'));
@@ -28,6 +28,11 @@ const c = G.grCfg({ gr: { prizes: PR } }, { p: 1000, w: W }); ok([...c.rare].sor
   let maxL = 0; for (let i = 0; i < 2000; i++) { const r = G.grRoll({ gr: { on: true, mode: 'pump', prizes: PR } }, { p: 1000, w: W, lm: 1.5 }, true); maxL = Math.max(maxL, r.sec.L); }
   ok(maxL === 2, '會爆的遊戲：中過的人最多只能過到第 2 關（科培基、花燭小苗），稀有關卡一定會爆');
   let fishBad = 0; for (let i = 0; i < 1000; i++) { const r = G.grRoll({ gr: { on: true, mode: 'fish', prizes: PR } }, { p: 1000, w: W }, true); if (r.sec.rods.some(x => c.rare.has(x.i))) fishBad++; } ok(fishBad === 0, '釣魚：中過的人三支竿都不會有稀有獎品');
+  // 抽籤袋：8 種遊戲，16 件得標 → 每種剛好 2 次
+  { const D = { 'lives/E1/gsec/cfg': { p: 1000, w: W, gw: { rain: 10, slot: 10, wheel: 10, plinko: 10, fish: 10, cross: 10, mines: 10, pump: 10 } } }, by = {};
+    for (let i = 0; i < 16; i++) { const now = Date.now(); D['lives/E1'] = { phase: 'on', startAt: 1, ordered: true, gr: { on: true, by: 'S1', games: ['rain', 'slot', 'wheel', 'plinko', 'fish', 'cross', 'mines', 'pump'], prizes: PR }, cur: { lid: 'L' + i, pid: 'P', shop: 'S1', i, top: { uid: 'U' + i, amt: 1 }, n: 1, endsAt: now - 10 } }; D['lives/E1/lots/L' + i] = { status: 'live' };
+      await mkAdv(mkDb(D))('E1'); const m = D['lives/E1'].cur.gift.mode; by[m] = (by[m] || 0) + 1; }
+    ok(Object.keys(by).length === 8 && Object.values(by).every(n => n === 2), '抽籤袋：16 件得標，8 種遊戲每種剛好出現 2 次 ' + JSON.stringify(by)); }
   // 前台看不到這條規則
   const html = fs.readFileSync(path.join(__dirname, '../../public/index.html'), 'utf8'); ok(!/3%|百分之三/.test(html.slice(html.indexOf('const GR_HOW'), html.indexOf('function grPlayIc'))), '玩法說明裡沒有寫這條規則');
   console.log('PASS', pass, 'FAIL', fail); process.exit(fail ? 1 : 0); })().catch(e => { console.log('ERR', e.stack); process.exit(1); });
