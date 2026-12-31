@@ -4321,7 +4321,7 @@ body #playTabs.pt-story .ptb.hot>small{color:#B8430A!important}
 .lvln-p{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;background:#FCEAF1;border:1.5px solid #F4C6D7;border-radius:14px;padding:6px 8px 6px 6px;color:#111312;text-align:left;font:inherit}
 .lvln-p.dad{background:#E7EFFC;border-color:#C5D7F6}
 .lvln-p.pupm{background:#EAF6EC;border-color:#BFE3C7}
-.lvln-p.tap{cursor:pointer}.lvln-p.tap:active{transform:scale(.98)}
+.lvln-p.tap{cursor:pointer;position:relative}.lvln-zm{position:absolute;left:27px;bottom:6px;font-style:normal;font-size:10px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#D2FF00;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none}.lvln-p.tap:active{transform:scale(.98)}
 .lvln-im{width:42px;height:42px;border-radius:10px;object-fit:cover;flex:none;display:grid;place-items:center;background:#fff;color:#111312;font-style:normal;font-weight:900;font-size:18px}
 .lvln-p>span{display:grid;min-width:0;line-height:1.25}
 .lvln-p small{font-size:10.5px;font-weight:900;color:#B0174F;letter-spacing:.02em}
@@ -16250,9 +16250,13 @@ function lvLin(p,lot){ const L0=lot?.lin; if(L0&&(L0.mom||L0.dad)){ // 拍品存
   return (mom||dad)?{kind,mom,dad}:null; }
 function lvLinEl(p,lot){ const L=lvLin(p,lot); if(!L) return null; const pup=L.kind==='pup';
   const card=(x,sex)=>{ if(!x) return h('span',{class:'lvln-p none'+(sex==='♂'?' dad':'')}, h('i',{class:'lvln-im',text:sex==='♂'?'?':'?'}), h('span',{}, h('small',{text:sex+' '+(sex==='♀'?'母本':'父本')}), h('b',{text:'未知'})));
-    const open=x.id&&S.plants.get(x.id); const el=h(open?'button':'span',{class:'lvln-p'+(pup?' pupm':sex==='♂'?' dad':'')+(open?' tap':''),type:open?'button':null,onclick:open?(e=>{ e.stopPropagation(); const P=S.plants.get(x.id); const M=(P.media||[]).filter(m=>m.url&&m.type!=='video').map(m=>({type:'image',url:m.url})); lightbox(M.length?M:[{type:'image',url:cover(P)}],0); }):null},
+    // 點父本／母本看大圖：VEIN 上的植物看它全部照片；不在 VEIN 上的親本看登錄時上傳的照片；都沒有就放大縮圖（隱藏的親本沒有照片，不能點）
+    const ext=sex==='♂'?p?.dadExt:p?.momExt, P0=x.id&&S.plants.get(x.id);
+    const pics=(P0?(P0.media||[]).filter(m=>m.url&&m.type!=='video').map(m=>({type:'image',url:m.url})):[]).concat(!P0&&ext?(ext.media||[]).filter(m=>m&&m.url&&m.type!=='video').map(m=>({type:'image',url:m.url})):[]);
+    if(!pics.length&&P0&&cover(P0)) pics.push({type:'image',url:cover(P0)}); if(!pics.length&&ext?.img) pics.push({type:'image',url:ext.img}); if(!pics.length&&x.img) pics.push({type:'image',url:x.img});
+    const open=pics.length>0; const el=h(open?'button':'span',{class:'lvln-p'+(pup?' pupm':sex==='♂'?' dad':'')+(open?' tap':''),type:open?'button':null,'aria-label':open?'看'+(pup?'母株':sex==='♀'?'母本':'父本')+'照片':null,onclick:open?(e=>{ e.stopPropagation(); lightbox(pics,0); }):null},
       x.img?h('img',{class:'lvln-im',src:x.img,alt:''}):h('i',{class:'lvln-im',text:pup?'🌿':sex}),
-      h('span',{}, h('small',{text:pup?'側芽・母株':sex+(sex==='♀'?' 母本':' 父本')}), h('b',{text:x.name||x.code}), x.name&&x.code&&x.code!==x.name?h('em',{class:'mono',text:x.code}):null));
+      h('span',{}, h('small',{text:pup?'側芽・母株':sex+(sex==='♀'?' 母本':' 父本')}), h('b',{text:x.name||x.code}), x.name&&x.code&&x.code!==x.name?h('em',{class:'mono',text:x.code}):null), open?h('i',{class:'lvln-zm','aria-hidden':'true',text:'🔍'}):null);
     return el; };
   return h('div',{class:'lvln'+(pup?' pup':'')}, pup?card(L.mom,'♀'):[card(L.mom,'♀'), h('i',{class:'lvln-x',text:'×'}), card(L.dad,'♂')]); }
 // 模擬拍賣會（ev.sim）：列表看不到、只有拿到連結的人進得去；不成立訂單、不轉移植物、不鎖賣場、小遊戲照常抽但獎品不寄出
