@@ -5,5 +5,6 @@ const admin = require('firebase-admin'); if (!admin.apps.length) admin.initializ
   const cnt = (a, f) => a.filter(f).length;
   console.log('CFG on', c.on, 'phase', c.phase, 'nOk', c.nOk, 'nRcv', c.nRcv, 'shipBy', c.shipBy ? new Date(c.shipBy).toISOString() : '-');
   console.log('PAIRS', M.length, 'shipped', cnt(M, x => x.shipAt), 'received', cnt(M, x => x.rcvAt || x.doneAt), 'entries', E.length);
+  const IN = (await db.collection('xgIn').get()).docs.map(d => d.data()); console.log('IN', IN.length, 'shipped', cnt(IN, x => x.shipAt), 'received', cnt(IN, x => x.rcvAt || x.done));
   if (mode === 'off') { await db.doc('xg/main').update({ on: false, offAt: Date.now() }); console.log('OFF', (await db.doc('xg/main').get()).data().on); }
 })().catch(x => console.log('ERR', x.message));
