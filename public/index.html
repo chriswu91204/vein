@@ -13276,8 +13276,8 @@ async function aucPoster(p,fmt){
   const nl=K.wrap(pName(p),W-120,'italic 900 '+(K.sq?64:76)+'px '+F,2); let y=PH-(K.sq?40:50)-(nl.length-1)*(K.sq?70:82);
   nl.forEach(l=>{ K.text(l,K.L-4,y,'italic 900 '+(K.sq?64:76)+'px '+F,'#fff'); y+=K.sq?70:82; });
   y=PH+(K.sq?44:56); K.text(p.code+'  ·  '+kindLabel(p),K.L,y,'700 32px '+MONO,VOLT);
-  y+=K.sq?56:68; K.text(t?(L?'目前最高出價':'得標價'):'起標價',K.L,y,'700 28px '+F,'rgba(255,255,255,.62)');
-  y+=K.sq?100:118; K.text(money(amt),K.L-4,y,'italic 900 '+(K.sq?96:120)+'px '+F,VOLT);
+  y+=K.sq?56:68; K.text(t?(L?'目前最高出價':'競標結果'):'起標價',K.L,y,'700 28px '+F,'rgba(255,255,255,.62)');
+  y+=K.sq?100:118; K.text(t&&!L?'已結標':money(amt),K.L-4,y,'italic 900 '+(K.sq?96:120)+'px '+F,VOLT); // 結標後的分享圖不放成交價
   const QS=K.sq?180:200, sw=W-112-QS-30, sy=K.B-112-(K.sq?66:70);
   const info=[hasElig(p)?'出價資格：'+eligText(p):'登入就能出價',par.length?(p.kind==='pup'?'分株自 ':'親本 ')+par.join(' × '):'',(p.photoCount||0)+' 筆成長紀錄・原始拍攝時間可查'].filter(Boolean);
   let iy=y+(K.sq?52:64); const room=Math.max(0,Math.floor((sy-24-iy)/46)+1); info.slice(0,Math.min(room,K.story?3:2)).forEach(tx=>{ K.text(K.wrap(tx,W-112,'600 29px '+F,1)[0],K.L,iy,'600 29px '+F,'rgba(255,255,255,.82)'); iy+=46; });
@@ -13289,7 +13289,7 @@ function aucText(p,fmt){ const bs=bidsFor(p.id), t=bs[0], L=live(p), par=parList
   if (fmt==='story') return (L?'⚡ 限時競標中｜':'🔨 競標結束｜')+pName(p)+'\n到 VEIN 出價 👉 '+plantUrl(p);
   const tags=['#VEIN','#植物競標','#植物溯源',gz?'#'+gz:'',g?'#'+g:''].filter(Boolean);
   return [(L?'⚡ 限時競標中｜':'🔨 競標結束｜')+pName(p),
-    L?'💰 '+(t?'目前最高 ':'起標 ')+money(t?t.amt:p.startPrice)+'（每口 +'+money(p.step||100)+'）':'💰 '+(t?'得標價 '+money(t.amt):'流標'),
+    L?'💰 '+(t?'目前最高 ':'起標 ')+money(t?t.amt:p.startPrice)+'（每口 +'+money(p.step||100)+'）':(t?'🔨 已結標':'流標'),
     L?'⏰ 截止 '+fmtMD(p.endsAtMs)+'（還剩 '+fmtLeftZh(p.endsAtMs-Date.now())+'）':'',
     '🏷 編號 '+p.code+' · '+kindLabel(p), par.length?'🧬 '+(p.kind==='pup'?'分株自 ':'親本 ')+par.join(' × '):'',
     hasElig(p)?'🛡 出價資格：'+eligText(p):'', '📸 '+(p.photoCount||0)+' 筆成長紀錄，原始拍攝時間都查得到', '',
@@ -13407,7 +13407,7 @@ async function renderBatch(key){ const box=$('#batchPage'); if(!box) return; con
 function shareFmts(o){ const mk=(k,label,sub,aspect)=>({k,label,sub,aspect,image:st=>o.draw(k,st),text:o.text(k),file:o.file+'-'+k});
   return shareDialog({title:o.title,lead:o.lead,url:o.url,start:o.start,styles:o.styles,modes:[mk('post','貼文 4:5','IG／FB／Threads'),mk('story','限動 9:16','IG／FB 限動','916'),mk('square','方形 1:1','LINE／訊息','11')]}); }
 async function aucMagData(p){ const ph=sdPhotos(p).slice(0,6), imgs=await Promise.all(ph.map(async(u,i)=>(i===0?await sdImg(await hiPhoto(p,u)):null)||sdImg(u))); const bs=bidsFor(p.id), t=bs[0], L=live(p), amt=t?t.amt:p.startPrice;
-  return {imgs,caps:ph.map((u,i)=>({t:pName(p),s:i?'#'+(i+1):p.code||''})),title:pName(p),sub:(L?'目前出價 ':'得標價 ')+money(amt)+(p.code?' · '+p.code:''),lines:[L&&p.endsAtMs?'倒數 '+fmtLeft(p.endsAtMs-Date.now()):'已結標',bs.length+' 次出價',...(parList(p)||[]).filter(Boolean).length?['親本 '+parList(p).filter(Boolean).join(' × ')]:[]],price:money(amt),kicker:L?'限時競標':'競標結果',brand:'VEIN',mast:magGenus([p]),url:plantUrl(p),acc:'#FF5A2A'}; }
+  return {imgs,caps:ph.map((u,i)=>({t:pName(p),s:i?'#'+(i+1):p.code||''})),title:pName(p),sub:(L?'目前出價 '+money(amt):t?'已結標':'起標價 '+money(amt))+(p.code?' · '+p.code:''),lines:[L&&p.endsAtMs?'倒數 '+fmtLeft(p.endsAtMs-Date.now()):'已結標',bs.length+' 次出價',...(parList(p)||[]).filter(Boolean).length?['親本 '+parList(p).filter(Boolean).join(' × ')]:[]],price:money(amt),kicker:L?'限時競標':'競標結果',brand:'VEIN',mast:magGenus([p]),url:plantUrl(p),acc:'#FF5A2A'}; }
 function openAucShare(p){ lsSet('vein.didShare',true);
   return shareFmts({title:live(p)?'轉發這場競標':'分享競標結果',url:plantUrl(p),file:p.code+'-auction',draw:(f,st)=>MAGK.has(st)?aucMagData(p).then(o=>magPoster(f,st,o)):aucPoster(p,f),styles:[['std','原版'],...MAG_TPL],text:f=>aucText(p,f),
     lead:h('div',{}, h('span',{text:live(p)?'圖上會放目前出價、截止時間和 QR code，朋友掃了就能直接出價。':'圖上會放得標價與完整履歷的 QR code。'}), ' ', h('button',{class:'link',type:'button',onclick:()=>openShare(p,'auction'),text:'想自己排版？用分享圖設計工具'}))}); }
@@ -14345,7 +14345,7 @@ function refreshDetail(first){
     if (SN&&!S.soonT){ S.soonT=setTimeout(()=>{ S.soonT=null; refreshDetail(); },Math.min(2147e6,p.startsAtMs-Date.now()+300)); }
     deal.replaceChildren(h('div',{class:'deal auc'+(SN?' soon':'')},
       h('div',{class:'row',style:'justify-content:space-between'}, h('span',{class:'tag '+(L?'live':SN?'lime':'grey'),text:L?'LIVE 競標中':SN?'⏰ 即將開始':'競標已結束'}), h('span',{class:'lbl',text:'每口 +'+money(p.step||100)})),
-      h('div',{class:'row',style:'margin-top:14px'}, h('div',{}, h('div',{class:'lbl',text:t?(L?'目前最高':'得標價'):'起標價'}), h('div',{class:'bp',text:money(t?t.amt:p.startPrice)})),
+      h('div',{class:'row',style:'margin-top:14px'}, h('div',{}, h('div',{class:'lbl',text:t?(L?'目前最高':'得標價'):'起標價'}), h('div',{class:'bp',text:t&&!L&&!amtVis(t.uid,p.shop)?'已結標':money(t?t.amt:p.startPrice)})),
         h('div',{style:'text-align:right'}, h('div',{class:'lbl',text:SN?'開始倒數':L?'剩餘時間':'結束於'}), h('div',{class:'cd','data-ends':SN?String(p.startsAtMs):L?String(p.endsAtMs):null,text:SN?fmtLeft(p.startsAtMs-Date.now()):L?fmtLeft(p.endsAtMs-Date.now()):fmtDate(tsLocal(p.endsAtMs))}))),
       SN?h('p',{class:'hint',style:'margin-top:8px',text:'🗓 '+fmtDate(tsLocal(p.startsAtMs))+' 開始'}):null,
       t?h('div',{class:'lbl',style:'margin-top:8px',text:(L?'領先：':'得標：')+pubName(t.uid,p.shop)}):null, snipeNote(p),
@@ -16135,11 +16135,13 @@ function lvHist(pid){ const ov=h('div',{class:'lv-hist'}, h('div',{class:'lv-hh'
 function lvWatchSet(){ try{ return new Set(JSON.parse(localStorage.getItem('vein.lvw.'+LV.id)||'[]')); }catch(e){ return new Set(); } }
 async function lvWatch(l,on){ if(needLogin()) return; const W=lvWatchSet(); on?W.add(l.pid):W.delete(l.pid); try{ localStorage.setItem('vein.lvw.'+LV.id,JSON.stringify([...W])); }catch(e){}
   const ref=S.db.doc('liveWatch/'+LV.id+'_'+l.pid+'_'+S.me); try{ if(on) await ref.set({eid:LV.id,pid:l.pid,uid:S.me,at:Date.now()}); else await ref.delete(); }catch(e){} toast(on?'🔔 輪到這件時會通知你':'已取消提醒'); lvLotsRefresh(); }
+// 過往成交金額不公開：只有站長、賣家自己、得標者看得到
+const amtVis=(win,shop)=>!!(S.admin||(S.me&&(S.me===shop||S.me===win)));
 function lvLotsRefresh(){ const ov=document.querySelector('.lv-lots'); if(ov&&ov.__draw) ov.__draw(); }
 function lvLotsSheet(){ const ov=h('div',{class:'lv-hist lv-lots'}), list=h('div',{class:'lv-ll'});
   const draw=()=>{ const L=lvLotList(), ev=LV.ev, c=ev?.cur, W=lvWatchSet(), ci=L.findIndex(l=>l.id===c?.lid), per=(15+(+ev?.dur||60))*1000+5000;
     list.replaceChildren(...L.map((l,i)=>{ const p=S.plants.get(l.pid), done=l.status==='sold'||l.status==='pass'||l.status==='skip'||ev?.phase==='done', now2=l.status==='live', ahead=ci>=0?i-ci:i, gb=!c&&ev&&lvGath(ev)?Math.max(0,lvGU(ev)-lvNow()):0, eta=!done&&!now2&&ev?.phase==='on'&&(ahead>0||gb>0)?Math.round((gb+ahead*per)/60000):null, on=W.has(l.pid);
-      const stx=l.status==='sold'?'成交 '+money(l.final||0):l.status==='pass'?'流標':l.status==='skip'||ev?.phase==='done'&&!now2?'未開拍':now2?'● 拍賣中':eta!=null?'約 '+Math.max(1,eta)+' 分後':'等待中';
+      const stx=l.status==='sold'?(ev?.phase==='done'&&!amtVis(l.winner,l.shop)?'成交':'成交 '+money(l.final||0)):l.status==='pass'?'流標':l.status==='skip'||ev?.phase==='done'&&!now2?'未開拍':now2?'● 拍賣中':eta!=null?'約 '+Math.max(1,eta)+' 分後':'等待中';
       const grk=grOn(ev,l.shop)&&!['sold','pass','skip','gone'].includes(l.status);
       return h('div',{class:'lv-lt st-'+l.status+(now2?' now':'')+(on?' wt':'')+(grk?' grk':'')},
         h('button',{type:'button',class:'lv-lt-im',onclick:()=>lvHist(l.pid),'aria-label':'看履歷'}, h('img',{src:p?cover(p):l.thumb||'m/p1.jpg',alt:'',loading:'lazy'}), h('span',{class:'lv-lt-no',text:String(i+1)}), h('span',{class:'lv-lt-st',text:stx}), h('span',{class:'lv-lt-h',text:'📜 履歷'}), grk?grStamp():null, l.gift?h('span',{class:'gr-lt-won',text:'🎁 '+grGiftT(l.gift)}):null),
@@ -16273,7 +16275,7 @@ function lvPaint(){ const box=$('#livePage'), ev=LV.ev; if(!box||!ev) return; co
   if(st==='gather'){ const gs=L.map(l=>l.id+(S.plants.has(l.pid)?1:0)).join()+'|'+(ev.title||''); if(LV.gsig===gs&&box.querySelector('.lv-gat')) return; LV.gsig=gs; lvGather(box,top,L); return; }
   if(st!=='on'){ const sold=L.filter(l=>l.status==='sold');
     box.replaceChildren(h('div',{class:'lv lv-idle'}, top, h('div',{class:'lv-idlein'}, ev.sim?lvSimBar(ev,st):null, ev.html?h('div',{class:'lv-cust'}, evHtml(ev)):ev.cover?h('img',{class:'lv-cov',src:ev.cover,alt:''}):h('div',{class:'lv-cov ph',text:'🔴'}),
-      st==='soon'&&ev.sim?h('div',{class:'lv-start'}, h('small',{text:'模擬場'}), h('b',{text:'等站長按開始'}), h('span',{text:'按下後 15 秒預覽就開拍第一件 · 每件 '+(ev.dur||60)+' 秒'})):st==='soon'?h('div',{class:'lv-start'}, h('small',{text:'距離開場'}), h('b',{class:'mono',text:lvWait()?'…':fmtLeft((ev.startAt||0)-lvNow())}), h('span',{text:evWhen(ev.startAt)+' 集合 · '+Math.round((lvGU(ev)-ev.startAt)/6e4)+' 分鐘後開拍 · 每件 '+(ev.dur||60)+' 秒'})):h('div',{class:'lv-start'}, h('small',{text:'本場結束'}), h('b',{text:sold.length+' 件成交'}), h('span',{text:'總成交 '+money(sold.reduce((n,l)=>n+(+l.final||0),0))})),
+      st==='soon'&&ev.sim?h('div',{class:'lv-start'}, h('small',{text:'模擬場'}), h('b',{text:'等站長按開始'}), h('span',{text:'按下後 15 秒預覽就開拍第一件 · 每件 '+(ev.dur||60)+' 秒'})):st==='soon'?h('div',{class:'lv-start'}, h('small',{text:'距離開場'}), h('b',{class:'mono',text:lvWait()?'…':fmtLeft((ev.startAt||0)-lvNow())}), h('span',{text:evWhen(ev.startAt)+' 集合 · '+Math.round((lvGU(ev)-ev.startAt)/6e4)+' 分鐘後開拍 · 每件 '+(ev.dur||60)+' 秒'})):h('div',{class:'lv-start'}, h('small',{text:'本場結束'}), h('b',{text:sold.length+' 件成交'}), S.admin?h('span',{text:'總成交 '+money(sold.reduce((n,l)=>n+(+l.final||0),0))+'（只有站長看得到）'}):h('span',{text:'謝謝大家參與'})),
       ev.gr?.on&&st!=='done'?h('button',{type:'button',class:'gr-rule gr-rule-btn',onclick:()=>grGuide(ev)}, ...grRuleEls(), h('span',{class:'gr-rule-more',text:'看全部遊戲玩法 ›'})):null,
       h('div',{class:'lv-idb'}, h('button',{type:'button',class:'btn soft',onclick:lvLotsSheet,text:'🗂 看全部拍品（'+L.length+'）'}), st==='done'&&ev.chatPurged?null:h('button',{type:'button',class:'btn lv-ichat',onclick:lvChatOpen}, '💬 聊天室', h('span',{class:'lv-cbn',hidden:true}))))));
     return; }
@@ -16372,7 +16374,7 @@ async function evShare(x){ const isM=x.kind==='mkt', col=(isM?'mkts/':'lives/')+
     const pl=L.map(e=>{ const p=S.plants.get(e.pid); const nm=e.name||(p?short(p.species)+(p.cultivar?' '+p.cultivar:''):e.code||'植物'); const th=(p&&(sdPhotos(p)[0]||cover(p)))||e.thumb||'m/p1.jpg';
       return p||{id:e.pid,shop:e.shop,species:nm,cultivar:'',code:e.code||'',status:'available',media:[{type:'image',url:th}],coverThumb:th}; });
     pl.forEach((p,i)=>{ const e=L[i]; let u=sdPhotos(p)[0]||cover(p)||e.thumb; if(urls.includes(u)) u+='#pk'+urls.length; urls.push(u); src.set(u,p);
-      caps.set(u,[e.name||short(p.species)+(p.cultivar?' '+p.cultivar:''),isM?(e.deal?money(e.deal):''):(e.status==='sold'?'成交 '+money(e.final||0):'起拍 '+money(e.start||0))]); });
+      caps.set(u,[e.name||short(p.species)+(p.cultivar?' '+p.cultivar:''),isM?(e.deal?money(e.deal):''):(e.status==='sold'?(x.phase==='done'&&!amtVis(e.winner,e.shop)?'已成交':'成交 '+money(e.final||0)):'起拍 '+money(e.start||0))]); });
     const same=L.every(e=>e.shop===L[0].shop), when=evWhen(x.startAt)+(isM?' 開賣':' 開拍');
     const lines=L.map((e,i)=>{ const p=pl[i]; const nm=e.name||short(p.species); return (i+1)+'. '+nm+'　'+(isM?(e.orig?money(e.orig)+' → ':'')+money(e.deal||0)+(e.orig&&e.deal?'（'+zhe(e.orig,e.deal)+'）':''):'起拍 '+money(e.start||0)); });
     const text=(isM?'🎪 VEIN 市集':'🔴 VEIN 拍賣會')+'「'+(x.title||'')+'」\n🗓 '+when+'\n'+(onlyMine?'🌿 '+shopName(S.me)+' 這次帶來 '+L.length+' 株：\n':'')+lines.join('\n')+(all.length>L.length&&!onlyMine?'\n…還有 '+(all.length-L.length)+' 株':'')+'\n\n👉 '+url;
